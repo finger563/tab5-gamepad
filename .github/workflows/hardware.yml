@@ -32,7 +32,7 @@ jobs:
           python mechanical/check.py
       - name: Check circuits and generate board manufacturing and placement files
         run: |
-          docker run --rm --entrypoint /bin/bash -v "$PWD:/work" -w /work \
+          docker run --rm --user "$(id -u):$(id -g)" --entrypoint /bin/bash -v "$PWD:/work" -w /work \
             -e HOME=/tmp -e GITHUB_SHA -e INTERACTIVE_HTML_BOM_NO_DISPLAY=1 \
             kicad/kicad:10.0.9@sha256:a76312572fee46b01e877c387935de542c5715d5c538ae7a6b3557663e92cc10 \
             -ec 'kicad-cli version && /usr/bin/python3 electrical/publish.py'

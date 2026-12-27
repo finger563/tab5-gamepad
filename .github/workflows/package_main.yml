@@ -3,7 +3,7 @@ name: Build and Package Main
 on:
   push:
     branches: [main]
-    paths: ["main/**", "CMakeLists.txt", "sdkconfig.defaults", ".github/workflows/**", "dependencies.lock"]
+    paths: ["main/**", "CMakeLists.txt", "sdkconfig.defaults", ".github/workflows/package_main.yml", "dependencies.lock"]
   release:
     types: [published]
   workflow_dispatch:
