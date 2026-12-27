@@ -15,6 +15,10 @@ cli = os.environ.get('KICAD_CLI') or shutil.which('kicad-cli') or r'C:\Program F
 def run(*args):
     subprocess.run([cli,*args],check=True)
 
+def archive_name(name, thickness):
+    revision = 'A3.1' if name == 'Grip' else 'A3'
+    return f'{name}-{revision}-{thickness}mm.zip'
+
 for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:
     base = (here if name == 'Tab5' else here / name) / name
     pcb = base.with_suffix('.kicad_pcb')
@@ -34,6 +38,6 @@ for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:
         assert {'.gtl','.gbl','.gts','.gbs','.gto','.gbo','.gm1','.drl'} <= {p.suffix.lower() for p in files},files
         if name!='Tab5':
             assert any('NPTH' in p.name for p in files)
-        with ZipFile(out/f'{name}-A3-{thickness}mm.zip','w',ZIP_DEFLATED) as archive:
+        with ZipFile(out/archive_name(name, thickness),'w',ZIP_DEFLATED) as archive:
             for path in sorted(files):
                 archive.write(path,path.name)

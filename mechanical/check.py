@@ -3,6 +3,12 @@ import collections, struct, math
 from pathlib import Path
 files=sorted(Path(__file__).with_name('print').glob('*.stl'))
 assert len(files)==7
+quick=Path(__file__).with_name('quick')
+parts=sorted(quick.glob('*.stl'))
+assert len(parts)==6
+for rail in ['North.stl','South.stl']:
+    assert (quick/rail).read_bytes()==(quick.parent/'print'/rail).read_bytes()
+files.extend(parts)
 for path in files:
     data=path.read_bytes()
     edges=collections.Counter()
@@ -25,6 +31,19 @@ for path in files:
     print(path.name,count,'triangles',bad,'bad directed edges',len(adj)-len(visited),'disconnected vertices')
     assert not bad and len(visited)==len(adj)
 
+    if path.parent==quick and ' ' in path.name:
+        assert abs(min(z for x,y,z in adj))<.001
+        left=path.name.startswith('Left')
+        shaft=-118 if left else 104
+        if 'controls' in path.name:
+            cap=[(x,y) for x,y,z in adj if z>7.37]
+            assert cap and abs(max(z for x,y,z in adj)-7.38)<.001
+            for axis,target in enumerate((shaft,14 if left else -24)):
+                values=[v[axis] for v in cap]
+                assert abs((min(values)+max(values))/2-target)<.001
+        else:
+            assert abs(max(z for x,y,z in adj)-38)<.001
+            assert abs(min(y for x,y,z in adj)+49)<.001
     if 'tub' in path.name:
         # The A3 inner rail land has concentric rear radii of 9.5 and 6.5.
         # Test a real triangle slice at y=0 to catch gaps even on a closed mesh.

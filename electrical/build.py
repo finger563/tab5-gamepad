@@ -38,8 +38,8 @@ if custom:
     if nameplate=="Grip":
         width,height=42,74
         # Viewed from component side, unrotated left deck. 5628 pin 1 is north.
-        add("JS1","Adafruit_5628","AD1 GND CLICK AD2 GND V33",[(30.6,9.30+2*j) for j in range(6)],"AD1 GND SW AD2 GND VCC")
-        holes=[(8.85,25.1,1.25),(25.05,7.05,1.25)]
+        add("JS1","Adafruit_5628","AD1 GND CLICK AD2 GND V33",[(33.6,9.30+2*j) for j in range(6)],"AD1 GND SW AD2 GND VCC")
+        holes=[(11.85,25.1,1.25),(28.05,7.05,1.25)]
         holes += [(x,y,2.9) for x in (4,38) for y in (4,70)]
         holes += [(8,33,2.9),(35,33,2.9)]
         keys=[(26,39,"N"),(37,50,"E"),(26,61,"S"),(15,50,"W"),(7,58,"AUX")]
@@ -66,7 +66,7 @@ for ref,(name,signals,pos,pins) in parts.items():
     fp=p.FOOTPRINT(board);fp.SetReference(ref);fp.SetValue(name);fp.SetFPID(p.LIB_ID(nameplate,ref))
     x,y=pos[0]
     center=tuple(sum(axis)/len(pos) for axis in zip(*pos))
-    fp.SetPosition(xy(*(center if ref!='JS1' else (18,18))))
+    fp.SetPosition(xy(*(center if ref!='JS1' else (21,18))))
     fp.Value().SetVisible(False)
     filename=model(name)
     if filename:
@@ -89,9 +89,9 @@ for ref,(name,signals,pos,pins) in parts.items():
                 drill.SetSize(p.VECTOR2I(mm(d),mm(d)));drill.SetDrillSize(drill.GetSize())
                 drill.SetPosition(xy(hx,hy));fp.Add(drill)
         if ref=="JS1":
-            field.SetPosition(xy(18,4))
+            field.SetPosition(xy(21,4))
         if ref.startswith("SW") or ref=="JS1":
-            cx,cy,r=(18,18,9) if ref=="JS1" else (x+3.25,y+2.25,3)
+            cx,cy,r=(21,18,9) if ref=="JS1" else (x+3.25,y+2.25,3)
             corners=[(cx-r,cy-r),(cx+r,cy-r),(cx+r,cy+r),(cx-r,cy+r)]
             for u,v in zip(corners,corners[1:]+corners[:1]):
                 line=p.PCB_SHAPE(board);line.SetShape(p.SHAPE_T_SEGMENT);line.SetStart(xy(*u));line.SetEnd(xy(*v));line.SetWidth(mm(.12));line.SetLayer(p.F_Fab);board.Add(line)
@@ -125,7 +125,7 @@ for ref,(name,signals,pos,pins) in parts.items():
         pad.SetNet(nets[net]);pads[net].append((round(steps*px),round(steps*py)))
     lib.append(symbol+'))')
     items.append(inst+f'(instances(project "{nameplate}"(path "/{root}"(reference "{ref}")(unit 1)))))')
-open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "A3"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
+open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "{"A3.1" if nameplate=="Grip" else "A3"}"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
 open(nameplate+'.kicad_pro','w').write(json.dumps({'meta':{'filename':nameplate+'.kicad_pro','version':1}}))
 # Route through-hole pairs on two copper layers, changing sides at pads only.
 blocked=[{},{}]

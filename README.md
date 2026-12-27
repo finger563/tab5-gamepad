@@ -8,11 +8,13 @@ A landscape USB HID controller for the M5Stack Tab5. Two fixed grips flank an op
 
 ![Assembled controller](renders/assembled.png)
 
-**A3 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five PCBs and all enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
+**[Quick-print fit kit](https://finger563.github.io/tab5-gamepad/quick.zip)** · [Print instructions](mechanical/quick/PRINT.md) · Six pieces with fixed sticks and buttons. Start with the two faceplates to check thumb reach.
+
+**A3.1 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five PCBs and all enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
 
 ![Rear view with the battery in the side bay](renders/rear.png)
 
-The [A3 hardware review](HARDWARE_REVIEW.md) covers thumb reach, grip shape, battery clearance and electrical changes. Pair A3 Grip PCBs with A3 decks. The button centers moved 4 mm.
+The [A3 hardware review](HARDWARE_REVIEW.md) covers thumb reach, grip shape, battery clearance and electrical changes. Pair A3.1 Grip PCBs with A3.1 decks. Both sticks moved 3 mm inward from A3. The carrier, shoulder boards and rails remain A3.
 
 | Start here | Contents |
 | --- | --- |

@@ -1,4 +1,4 @@
-# A3 shopping list · one Tab5 gamepad
+# A3.1 shopping list · one Tab5 gamepad
 
 US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Start with the control samples and a test print.
 
@@ -29,7 +29,7 @@ Upload each ZIP separately to [JLCPCB](https://cart.jlcpcb.com/quote) or [PCBWay
 | Install | Gerber and Excellon ZIP | Finished size | Thickness |
 |---:|---|---|---|
 | 1 | [Carrier](electrical/fabrication/Tab5-A3-1.6mm.zip) | 38.10 × 55.88 mm | 1.6 mm |
-| 2 | [Grip](electrical/fabrication/Grip-A3-1.2mm.zip) | 42 × 74 mm | **1.2 mm** |
+| 2 | [Grip](electrical/fabrication/Grip-A3.1-1.2mm.zip) | 42 × 74 mm | **1.2 mm** |
 | 2 | [Shoulder](electrical/fabrication/Shoulder-A3-1.6mm.zip) | 35 × 12 mm | 1.6 mm |
 
 ## Printed parts and fasteners

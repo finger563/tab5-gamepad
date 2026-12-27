@@ -43,13 +43,15 @@ def label(t,x,y,z,size,a=light):
     b.ops.object.text_add(location=(x,y,z));o=b.context.object;o.name=t
     o.data.body=t;o.data.align_x='CENTER';o.data.align_y='CENTER';o.data.size=size;o.data.extrude=.025;o.data.materials.append(a)
     return o
-def export(o):
+quick=root/'mechanical/quick'
+quick.mkdir(exist_ok=True)
+def export(o,folder=root/'mechanical/print'):
     bm=bmesh.new();bm.from_mesh(o.data)
     bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.00015)
     bm.to_mesh(o.data);o.data.update()
     assert len(bm.faces) and all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>0,o.name
     bm.free();active(o)
-    b.ops.wm.stl_export(filepath=str(root/'mechanical/print'/(o.name+'.stl')),export_selected_objects=True)
+    b.ops.wm.stl_export(filepath=str(folder/(o.name+'.stl')),export_selected_objects=True)
 def rounded(n,x,y,z,w,h,t,r,a):
     v=[]
     for u,k in [(1,1),(-1,1),(-1,-1),(1,-1)]:
@@ -90,6 +92,7 @@ for d,n in [(1,'North'),(-1,'South')]:
         boolean(rail,cyl('clear',(bolt,y,4),1.55,11))
         boolean(rail,cyl('counterbore',(bolt,y,6.85),2.65,6))
     export(rail)
+    export(rail,quick)
     box('Edge stripe',(0,d*44,2.53),(112,.55,.12),orange,.05)
 tablet=rounded('Tab5',0,0,-6,128,80,12,4,light)
 boolean(tablet,box('Battery well',(battery_x,3.5,-10),(40.4,76,10),body,.8))
@@ -175,8 +178,13 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         r=9.5-wall
         return [(wall+r*(1-m.sin(i*m.pi/32)),-21.5-r*m.cos(i*m.pi/32)) for i in range(17)]+[(wall,top)]
     tub=loft(n+' tub',back(0,-1),body,True)
+    # Split the fit model on the flat deck joint. Let the slicer make sparse infill.
+    palm=tub.copy();palm.data=tub.data.copy();s.collection.objects.link(palm)
+    palm.name=n+' palm'
     boolean(tub,loft('cavity',back(3,3),body,True))
     lid=loft(n+' deck',[(0,-1)]+[(2.3*(1-m.cos(i*m.pi/20)),-.3+2.3*m.sin(i*m.pi/20)) for i in range(11)],face)
+    dummy=lid.copy();dummy.data=lid.data.copy();s.collection.objects.link(dummy)
+    dummy.name=n+' controls'
     for outer,dy in [(False,39),(True,39),(False,-51),(True,-51)]:
         u=x+k*((22 if dy>0 else 24) if outer else (-22 if dy>0 else -19))
         if outer and dy<0:dy=-50.4
@@ -189,6 +197,9 @@ for k,n in [(-1,'Left'),(1,'Right')]:
             boolean(lid,cyl('collar',(u,dy,-1.7),3.72,2.95,face),'UNION')
             boolean(lid,cyl('counterbore',(u,dy,2.35),2.65,6))
         boolean(lid,cyl('clear',(u,dy,0),1.5,9))
+        if not outer:
+            boolean(palm,cyl('rail pilot',(u,dy,-6),1.06,12))
+            boolean(dummy,cyl('rail clearance',(u,dy,0),1.5,9))
         seat=-.65 if outer else 3.85
         cyl('M2.5',(u,dy,seat+1.25),2.25,2.5,black,.4)
         box('Drive',(u,dy,seat+2.51),(2.3,.5,.06),face)
@@ -230,12 +241,15 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         boolean(shoulder,cyl('mount',(u,36,-9.5),1.45,5,side=True))
         cyl('Shoulder screw',(u,33.85,-9.5),2.25,2.5,metal,.25,True)
     for j,u in enumerate((x-k*7,x+k*7)):
+        boolean(palm,cyl('fixed shoulder',(u,46.75,-9.5),4.15,4.5,face,.55,True),'UNION')
         boolean(tub,cyl('shoulder',(u,44,-9.5),4.45,12,side=True))
         box('Shoulder B3F',(u,38.45,-9.5),(6,3.5,6),black,.3)
         cyl('Shoulder actuator',(u,40.6,-9.5),1.75,.8,metal,side=True)
         cap=cyl('Shoulder cap',(u,45.7,-9.5),4.15,6.6,orange if j else face,.55,True)
         boolean(cap,cyl('retainer',(u,42.1,-9.5),5.1,1.8,body,side=True),'UNION')
-    sx,sy=x-3*rot,-5+19*rot
+    sx,sy=x,-5+19*rot
+    boolean(dummy,cyl('fixed stick',(sx,sy,3.78),7.5,4.7,black,1.4),'UNION')
+    boolean(dummy,cyl('pad crown',(sx,sy,6.13),6,.5,black,.2),'UNION')
     boolean(lid,cyl('stick aperture',(sx,sy,0),9.6,9))
     for ox,oy in [(-9.15,-7.1),(7.05,10.95)]:
         # Board clearances at the two JP19 mounting ears.
@@ -254,6 +268,7 @@ for k,n in [(-1,'Left'),(1,'Right')]:
     ax,ay=x+5*rot,-5-13*rot
     for dx,dy,t in [(0,11,'Y'),(11,0,'B'),(0,-11,'A'),(-11,0,'X'),(0,0,'−' if k<0 else '+')]:
         u,v=(ax+dx,ay+dy) if dx or dy else (x-14*rot,-5-21*rot)
+        boolean(dummy,cyl('fixed button',(u,v,3.25),4.15,3.5,black,.55),'UNION')
         boolean(lid,cyl('bore',(u,v,0),4.45,9))
         box('B3F-1000',(u,v,-5.55),(6,6,3.5),black,.3)
         cyl('Actuator',(u,v,-3.4),1.75,.8,metal)
@@ -267,6 +282,13 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         else:label(t,u,v,5.03,4.4,black if t=='A' else light)
     for j in range(4):
         box('Inlay',(k*(93+j*3)+shift,-45,2.08),(1.35,4,.18),orange if j==0 else body,.08).rotation_euler.z=-.28
+    # Print both broad joining faces on the bed, with the seam exactly at zero.
+    palm.rotation_euler.x=m.pi
+    palm.location.z=-1
+    dummy.location.z=1
+    for part in (palm,dummy):
+        export(part,quick)
+        b.data.objects.remove(part,do_unlink=True)
     export(tub);export(lid)
 # Flexible harness, approximate low-profile overmould
 def lead(name,points,r):

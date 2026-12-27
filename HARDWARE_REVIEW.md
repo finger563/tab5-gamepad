@@ -1,4 +1,8 @@
-# A3 hardware review
+# A3.1 fit update
+
+Both stick centers moved 3 mm toward the screen to (−118, 14) and (104, −24) mm. Each is centered on its grip. The USB bay adds 14 mm to the left gap. The stick-to-button-group distance is now 32.4 mm. Use matching A3.1 decks and Grip boards. The carrier, shoulders and rails are unchanged. Start with the [fixed-control fit model](mechanical/quick/PRINT.md).
+
+## A3 hardware review history
 
 **Prototype status** — Print and test the fit before ordering a batch. Use matching A3 decks and Grip PCBs. The five face switches on each side moved 4 mm relative to A2. The carrier adds six parts. The harness pin order stayed the same.
 

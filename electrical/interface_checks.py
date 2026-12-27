@@ -38,7 +38,7 @@ def check(name, directory):
     elif name=='Grip':
         expect('J1','V33 GND AD1 AD2 CLICK N E S W AUX')
         expect('JS1','AD1 GND CLICK AD2 GND V33')
-        assert coord['JS1']==(18,18)
+        assert coord['JS1']==(21,18)
         for i,(key,xy) in enumerate(zip('N E S W AUX'.split(),[(26,39),(37,50),(26,61),(15,50),(7,58)]),1):
             expect(f'SW{i}',f'{key} {key} GND GND')
             assert coord[f'SW{i}']==xy, (i,coord)

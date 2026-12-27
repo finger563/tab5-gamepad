@@ -1,8 +1,8 @@
-# A3 assembly and bring-up
+# A3.1 assembly and bring-up
 
 [Shopping list and order links](BOM.md) · [Fabrication archives](electrical/fabrication) · [Printed parts](mechanical/print)
 
-All dimensions are in mm. Looking at the glass, +X points right, +Y points toward the shoulders and Z = 0 is the glass. Overall width is 290. The USB bay is 26 wide and the right gap is 12. Use A3 Grip boards and A3 decks together. Earlier button holes are offset by 4.
+All dimensions are in mm. Looking at the glass, +X points right, +Y points toward the shoulders and Z = 0 is the glass. Overall width is 290. The USB bay is 26 wide and the right gap is 12. Use A3.1 Grip boards and A3.1 decks together. A3 stick holes are offset by 3. Try the [six-piece fit model](mechanical/quick/PRINT.md) first.
 
 ![Back and wiring concept](renders/rear.png)
 

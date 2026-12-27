@@ -9,7 +9,7 @@ import subprocess
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from fabricate import here, out, run  # runs checks and regenerates all fabrication ZIPs
+from fabricate import here, out, run, archive_name  # runs checks and regenerates all fabrication ZIPs
 
 root = here.parent
 site = root / 'build' / 'site'
@@ -28,7 +28,7 @@ for name, title, thickness, dimensions, qty, count in [
     folder.mkdir(exist_ok=True)
     base = (here if name=='Tab5' else here/name)/name
     pcb, sch = base.with_suffix('.kicad_pcb'), base.with_suffix('.kicad_sch')
-    target = f'{name}-A3-{thickness}mm.zip'
+    target = archive_name(name, thickness)
     shutil.copyfile(out/target,folder/target)
     run('sch','export','pdf','-o',folder/'schematic.pdf',sch)
     run('sch','export','bom','--group-by','Value','--string-delimiter','"','-o',folder/'bom.csv',sch)
@@ -66,6 +66,10 @@ def archive(dest, files, parent):
 stls=list((root/'mechanical/print').glob('*.stl'))
 assert len(stls)==7
 archive(site/'print.zip',stls,root/'mechanical/print')
+quick = root/'mechanical/quick'
+mockup = list(quick.glob('*.stl'))
+assert len(mockup)==6 and (quick/'PRINT.md').is_file()
+archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
 for source in ('BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
                'renders/rear.png','renders/exploded.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
