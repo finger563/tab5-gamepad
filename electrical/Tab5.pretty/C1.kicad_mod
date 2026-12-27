@@ -4,9 +4,9 @@
 	(generator_version "10.0")
 	(layer "F.Cu")
 	(property "Reference" "C1"
-		(at 0 -1.8415 0)
+		(at 1.27 -1.8415 0)
 		(layer "F.SilkS")
-		(uuid "df1ddc97-809a-4121-bfab-fb7aa0cbe5be")
+		(uuid "61a76a32-ef7a-4f83-921a-c05027cda2ea")
 		(effects
 			(font
 				(size 0.85 0.85)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "add0edab-e7a7-4abf-92a6-91e6df874fc9")
+		(uuid "d843489a-e7e5-4fcf-b644-23f1b900c820")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "16ce06de-7251-4d30-b557-dcb4887c6107")
+		(uuid "994cf168-e40b-4404-8e09-d0998fc5e4e6")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "520b1c60-3bec-4a41-87ed-4730ae9e43a9")
+		(uuid "8cece2eb-d360-4d1a-8892-cdc123cb0d4f")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -49,22 +49,33 @@
 	)
 	(duplicate_pad_numbers_are_jumpers no)
 	(pad "1" thru_hole roundrect
-		(at 0 0)
+		(at 1.27 0)
 		(size 1.5 1.5)
 		(drill 0.9)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(roundrect_rratio 0.32)
 		(thermal_bridge_angle 45)
-		(uuid "e59c5080-6bfc-43fa-afe1-805ccb76589f")
+		(uuid "205f6bc7-78c0-43c8-b323-add4bfd89979")
 	)
 	(pad "2" thru_hole circle
-		(at -2.54 0)
+		(at -1.27 0)
 		(size 1.5 1.5)
 		(drill 0.9)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "52d7dc4f-2f2f-457a-a35c-2288a5911cbe")
+		(uuid "a8108966-f752-4873-9f9b-620e67935bc2")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/models/100nF.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

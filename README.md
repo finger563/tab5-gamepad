@@ -1,18 +1,22 @@
 # Tab5 Gamepad
 
+[**Manufacturing and interactive assembly guide**](https://finger563.github.io/tab5-gamepad/) · [Shopping list](BOM.md) · [Hardware builds](https://github.com/finger563/tab5-gamepad/actions/workflows/hardware.yml)
+
 [![Build and package](https://github.com/finger563/tab5-gamepad/actions/workflows/package_main.yml/badge.svg)](https://github.com/finger563/tab5-gamepad/actions/workflows/package_main.yml)
 
 A landscape USB HID controller for the M5Stack Tab5. Two fixed grips flank an open battery bay. The Tab5 runs the game and powers the XIAO ESP32-S3 through the same short USB cable that carries input reports. No second battery or Bluetooth pairing.
 
 ![Assembled controller](renders/assembled.png)
 
-**A1 engineering prototype.** The board is routed and the enclosure is printable. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB elbow, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
+**A2 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five PCBs and all enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
 
 | Start here | Contents |
 | --- | --- |
-| [Build notes](ASSEMBLY.md) | BOM, mounting envelopes, wiring and bench sequence |
+| [Order parts](BOM.md) | Supplier links and quantities for one complete gamepad |
+| [Build notes](ASSEMBLY.md) | PCB orientation, harness mapping, fits and bench sequence |
+| [Grip PCB](electrical/Grip) · [Shoulder PCB](electrical/Shoulder) · [Gerbers](electrical/fabrication) | Two copies of each control board, one carrier. Grip boards are 1.2 mm |
 | [Blender](mechanical/Tab5.blend) · [generator](mechanical/build.py) | Assembly, separate collections, materials, studio and cameras |
-| [Six STL files](mechanical/print) | Two shells, two decks and two retention channels in mm |
+| [Seven STL files](mechanical/print) | Two shells, two decks, two retention channels and one plunger design printed 14 times |
 | [KiCad project](electrical/Tab5.kicad_pro) · [schematic](electrical/Tab5.kicad_sch) · [PCB](electrical/Tab5.kicad_pcb) | Two-layer carrier, local symbols and footprints |
 | [Firmware](main) · [dependencies](main/idf_component.yml) | ESP-IDF 6.1, ESPP, USB HID device |
 | [Front](renders/front.png) · [Rear](renders/rear.png) · [Exploded](renders/exploded.png) | Full resolution views |
@@ -42,17 +46,24 @@ Substitute the XIAO port for PORT. The application takes the native USB PHY for 
 
 ## Rebuild and verify
 
+Each main push regenerates the printed parts, Blender assembly and system renders, checks the three KiCad designs and publishes [the assembly site](https://finger563.github.io/tab5-gamepad/). Pull requests build the same downloadable artifact without deploying. Open the interactive BOM for the [carrier](https://finger563.github.io/tab5-gamepad/Tab5/ibom.html), [Grip](https://finger563.github.io/tab5-gamepad/Grip/ibom.html) or [Shoulder](https://finger563.github.io/tab5-gamepad/Shoulder/ibom.html) to locate parts and check off assembly. Board BOMs include wire lands. Use the shopping list for orderable parts, quantities across duplicate boards and accessories.
+
+The [hardware workflow](.github/workflows/hardware.yml) plots the checked-in KiCad projects so edits in KiCad are preserved. Per board it exports Gerbers and separate drill files, IPC-D-356, a bare-board STEP, schematic and layer PDFs, component and placement CSVs, InteractiveHtmlBom and three PNG views. The placement reference is the part center or stick shaft, in mm using KiCad's drawing origin. All assemblies are hand soldered. Inspect the 1:1 layers at actual size.
+
+To reproduce the site locally, check out [InteractiveHtmlBom v2.13.0](https://github.com/openscopeproject/InteractiveHtmlBom/tree/v2.13.0) into the ignored directory `build/ibom`. Run `python electrical/publish.py` using KiCad 10's Python. Serve `build/site` or open its index.html. The site includes checksums and an offline archive.
+
 Use a fresh checkout or commit edits first. Both generators overwrite their outputs. The KiCad generator uses KiCad 10's bundled Python with pcbnew. Its custom router is specific to this layout. Check any changed layout in the editor.
 
 ```sh
 blender --background --python-exit-code 1 --python mechanical/build.py
 python mechanical/check.py
 python electrical/build.py
-kicad-cli sch erc --exit-code-violations electrical/Tab5.kicad_sch
-kicad-cli pcb drc --schematic-parity --exit-code-violations electrical/Tab5.kicad_pcb
+python electrical/build.py Grip
+python electrical/build.py Shoulder
+python electrical/fabricate.py
 ```
 
-Blender 5.3 and KiCad 10 were used for A1. Each exported mesh passed a welded-edge and connected-component check. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
+Blender 5.3 and KiCad 10 were used for A2. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
 
 ## Design references and license
 

@@ -1,0 +1,79 @@
+"""Build a standalone static manufacturing guide from the checked-in KiCad projects."""
+import csv
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from zipfile import ZipFile, ZIP_DEFLATED
+
+from fabricate import here, out, run  # runs checks and regenerates all fabrication ZIPs
+
+root = here.parent
+site = root / 'build' / 'site'
+site.mkdir(parents=True, exist_ok=True)
+ibom = root / 'build/ibom/InteractiveHtmlBom/generate_interactive_bom.py'
+os.environ['INTERACTIVE_HTML_BOM_NO_DISPLAY']='1'
+commit = os.environ.get('GITHUB_SHA', 'main')
+assert re.fullmatch('main|[a-f0-9]{40}',commit)
+repo = 'https://github.com/finger563/tab5-gamepad'
+cards = []
+for name, title, thickness, dimensions, qty, count in [
+        ('Tab5','Controller','1.6','38.1 × 55.88',1,9),
+        ('Grip','Grip','1.2','42 × 74',2,7),
+        ('Shoulder','Shoulder','1.6','35 × 12',2,3)]:
+    folder = site/name
+    folder.mkdir(exist_ok=True)
+    base = (here if name=='Tab5' else here/name)/name
+    pcb, sch = base.with_suffix('.kicad_pcb'), base.with_suffix('.kicad_sch')
+    target = f'{name}-A2-{thickness}mm.zip'
+    shutil.copyfile(out/target,folder/target)
+    run('sch','export','pdf','-o',folder/'schematic.pdf',sch)
+    run('sch','export','bom','--group-by','Value','--string-delimiter','"','-o',folder/'bom.csv',sch)
+    run('pcb','export','pos','--side','both','--units','mm','--format','csv','-o',folder/'placement.csv',pcb)
+    run('pcb','export','pdf','--mode-multipage','--layers','F.Silkscreen,B.Silkscreen,F.Cu,B.Cu',
+        '--common-layers','Edge.Cuts','--scale','1','-o',folder/'layers.pdf',pcb)
+    run('pcb','export','step','--force','--board-only','-o',folder/'board.step',pcb)
+    run('pcb','export','ipcd356','-o',folder/'test.d356',pcb)
+    for view,side,angle in [('front','top','0,0,0'),('back','bottom','0,0,0'),('angle','top','-25,10,-16')]:
+        run('pcb','render','--quality','high','--side',side,'--rotate',angle,'--zoom','0.77',
+            '--width','1600','--height','1350','--background','transparent','-o',folder/(view+'.png'),pcb)
+    subprocess.run([sys.executable,ibom,pcb,'--no-browser','--name-format','ibom','--dest-dir',folder,
+                    '--show-fabrication','--include-tracks','--include-nets','--highlight-row-on-click',
+                    '--checkboxes','Sourced,Installed,Tested'],check=True)
+    with (folder/'placement.csv').open(encoding='utf-8-sig',newline='') as f:
+        positions=list(csv.DictReader(f))
+    assert len(positions)==count and len({p['Ref'] for p in positions})==count
+    assert all(p['Side']=='top' for p in positions)
+    assert (folder/'ibom.html').stat().st_size>30000
+    links = [(target,'Gerbers + drills'),('placement.csv','Placement CSV'),('bom.csv','Board BOM'),
+             ('schematic.pdf','Schematic'),('layers.pdf','1:1 layers'),('board.step','Bare STEP'),('test.d356','IPC-D-356')]
+    downloads=''.join(f'<a href="{name}/{file}">{label}</a>' for file,label in links)
+    views=''.join(f'<a href="{name}/{v}.png">{v.title()}</a>' for v in ['front','back','angle'])
+    cards.append(f"""<article><h2>{title} <small>× {qty}</small></h2><p>{dimensions} mm · {thickness} mm FR-4</p>
+    <a class="board" href="{name}/ibom.html"><img src="{name}/angle.png" alt="{title} board"></a>
+    <nav>{views}</nav><a class="action" href="{name}/ibom.html">Interactive BOM ↗</a>
+    <div class="files">{downloads}</div></article>""")
+
+def archive(dest, files, parent):
+    with ZipFile(dest,'w',ZIP_DEFLATED) as z:
+        for path in sorted(files):
+            if path.is_file() and path!=dest:
+                z.write(path,path.relative_to(parent).as_posix())
+
+stls=list((root/'mechanical/print').glob('*.stl'))
+assert len(stls)==7
+archive(site/'print.zip',stls,root/'mechanical/print')
+for source in ('BOM.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
+               'renders/rear.png','renders/exploded.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
+    shutil.copyfile(root/source,site/Path(source).name)
+(site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
+    .replace('@@SHA@@',commit[:8]).replace('@@SOURCE@@',repo+'/blob/'+commit),encoding='utf8')
+for name in re.findall(r'(?:href|src)="([^"]+)"',(site/'index.html').read_text(encoding='utf8')):
+    if not name.startswith(('https://','#')) and name not in ('all.zip','SHA256SUMS'):
+        assert (site/name).stat().st_size>0, name
+archive(site/'all.zip',[p for p in site.rglob('*') if p.name!='SHA256SUMS'],site)
+(site/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(site).as_posix()+'\n'
+    for p in sorted(site.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))

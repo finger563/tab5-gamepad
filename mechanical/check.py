@@ -1,8 +1,8 @@
 """Check the binary STLs after export, including exact vertex welding."""
-import collections, struct
+import collections, struct, math
 from pathlib import Path
 files=sorted(Path(__file__).with_name('print').glob('*.stl'))
-assert len(files)==6
+assert len(files)==7
 for path in files:
     data=path.read_bytes()
     edges=collections.Counter()
@@ -24,3 +24,19 @@ for path in files:
             stack.extend(adj[v]-visited)
     print(path.name,count,'triangles',bad,'bad directed edges',len(adj)-len(visited),'disconnected vertices')
     assert not bad and len(visited)==len(adj)
+
+    if 'tub' in path.name:
+        # Mid-length section at y=0. Each side has an outer R8 and inner R5.
+        # A welded shell can still have an unintended opening in this region.
+        center=-118 if 'Left' in path.name else 104
+        section=[]
+        for a,b in edges:
+            if a[1]<=0<b[1]:
+                ratio=-a[1]/(b[1]-a[1])
+                section.append((a[0]+ratio*(b[0]-a[0]),a[2]+ratio*(b[2]-a[2])))
+        for side in (-1,1):
+            for index in range(1,12):
+                angle=index*math.pi/24
+                for radius in (5,8):
+                    target=(center+side*(20+radius*math.sin(angle)),-23-radius*math.cos(angle))
+                    assert any(abs(x-target[0])<.002 and abs(z-target[1])<.002 for x,z in section), (path,target)

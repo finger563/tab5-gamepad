@@ -1,0 +1,63 @@
+name: Hardware and assembly guide
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hardware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: openscopeproject/InteractiveHtmlBom
+          ref: e014cadb1be0d5b6e8484423d0fd6defacf10cce # v2.13.0
+          path: build/ibom
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Generate Blender assembly, renders and printable parts
+        run: |
+          python -m pip install bpy==5.3.1
+          python mechanical/build.py
+          python mechanical/check.py
+      - name: Check circuits and generate board manufacturing and placement files
+        run: |
+          docker run --rm --entrypoint /bin/bash -v "$PWD:/work" -w /work \
+            -e HOME=/tmp -e GITHUB_SHA -e INTERACTIVE_HTML_BOM_NO_DISPLAY=1 \
+            kicad/kicad:10.0.9@sha256:a76312572fee46b01e877c387935de542c5715d5c538ae7a6b3557663e92cc10 \
+            -ec 'kicad-cli version && /usr/bin/python3 electrical/publish.py'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tab5-manufacturing
+          path: build/site/
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: build/site
+  deploy:
+    needs: hardware
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: pages
