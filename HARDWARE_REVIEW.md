@@ -1,0 +1,37 @@
+# A3 hardware review
+
+**Prototype status** — Print and test the fit before ordering a batch. Use matching A3 decks and Grip PCBs. The five face switches on each side moved 4 mm relative to A2. The carrier adds six parts. The harness pin order stayed the same.
+
+## Hand fit
+
+| Dimension | A2 | A3 | Reason |
+|---|---:|---:|---|
+| Stick shaft to four-button group center | 36.9 mm | 33.0 mm | Shorter thumb movement while keeping the 11 mm center-to-key radius |
+| Shell length | 108 mm | 119 mm | More support for the ring and little fingers |
+| Rear depth at heel from glass | 31 mm | 39 mm | Fill the palm without thickening the shoulder area |
+| Overall width | 278 mm | 290 mm | Flare each heel outward 6 mm while retaining stick locations |
+
+The palm surface deepens gradually below the controls. The back has a 9.5 mm outer radius and a 6.5 mm inner radius. The decks have rounded edges and recessed screw heads. Larger heels may feel too full for smaller hands. Test both hands with the battery installed because the pack shifts weight to the right.
+
+## Battery and retention
+
+I incorrectly centered the battery in A2. The [M5Stack housing mesh](https://github.com/m5stack/M5_Hardware/tree/master/Products/C145_Tab5/Structures) and [product photos](https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4) place the bay along the short edge opposite USB-A. With USB-A on the left as you face the display, the pack is on your right. It appears on the left in the rear render.
+
+The reference body uses [M5Stack dimensions](https://docs.m5stack.com/en/core/Tab5). The modeled battery is 38.4 × 70.8 × 20.7 mm at (+36.3, +2.4, −16.35) mm from glass center, with 6 mm recessed. Treat the pack envelope, vertical offset and latch travel as estimates. The north rail has a relief behind the pack and openings for the latch and power button. Undock to swap batteries. Check SD and tripod access if needed.
+
+Both rails now screw to the grips. The south rail no longer relies on adhesive. The channels allow 0.8 mm total thickness clearance and 1 mm total end play for the nominal 128 × 80 × 12 mm body. Shim against the frame if needed. Print tolerances, retention force and thread life remain unmeasured.
+
+## Electrical findings
+
+* The [PCF8574](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) sources only tens to hundreds of microamps on a released input subsequently pulled low. That is below the normal 1 mA lower rating of the [B3F-1000](https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf), though above its minimum reference load. RN1 and RN2 add 2.2 kΩ pull-ups. Budget an extra 1.5 mA per closed contact at 3.3 V, up to 24 mA for all 16.
+* The long analog leads can pick up noise. C3–C6 add 100 nF per ADC input following [Espressif guidance](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/adc/adc_calibration.html#minimize-noise). A nominal 10 kΩ pot gives at most 2.5 kΩ source resistance and a 0.25 ms RC time constant. C1 and C2 remain supply bypass parts.
+* The USB ribbon spans 85.7 mm in the model. Verify seating, bend radius, strain relief and insulation. The 100 mm cable leaves about 14 mm total for insertion and slack. Secure the cross-grip wires behind the south rail, clear of the screw tabs.
+
+## What to verify on the first build
+
+1. Try a deck and plungers with real switches. Check free return, full stick sweep and click. The nominal 0.2 mm free play is small relative to print variation.
+2. Assemble both grips around a dummy load first. Test rail retention, then check the real pack, latch, speaker holes and plugs without forcing the dock. The USB socket must carry no structural load.
+3. With forearms relaxed, alternate between stick and keys, hold diagonals and reach both shoulder buttons for ten minutes. Look for grip shifts, accidental presses, pressure at the heel and wrist rotation. Try smaller and larger hands.
+4. Follow the [bench sequence](ASSEMBLY.md). Verify axis direction and jitter, USB enumeration, voltage and current under battery power, suspend and reconnect. The 250 mA USB descriptor does not establish the available current.
+
+KiCad checks connectivity, schematic parity and routing. Additional tests compare pin maps and placements. Blender checks selected mesh intersections including the pack, rails, cable surface and PCB envelopes. Printable meshes are checked for connectedness and edge orientation. These tests omit manufacturing tolerances, flexible cable mechanics, solder joints, sustained loads and real hand contact.

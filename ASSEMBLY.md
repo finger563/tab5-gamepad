@@ -1,8 +1,8 @@
-# A2 assembly and bring-up
+# A3 assembly and bring-up
 
 [Shopping list and order links](BOM.md) · [Fabrication archives](electrical/fabrication) · [Printed parts](mechanical/print)
 
-All dimensions are in mm. Looking at the glass, +X points right, +Y points toward the shoulders and Z = 0 is the glass. Overall width is 278. The left grip moves 14 outward from A1 for a 26-wide USB bay. The right gap remains 12. Use a complete A2 set of printed parts.
+All dimensions are in mm. Looking at the glass, +X points right, +Y points toward the shoulders and Z = 0 is the glass. Overall width is 290. The USB bay is 26 wide and the right gap is 12. Use A3 Grip boards and A3 decks together. Earlier button holes are offset by 4.
 
 ![Back and wiring concept](renders/rear.png)
 
@@ -14,7 +14,7 @@ Each face and shoulder switch uses an identical captive plunger. Print flange do
 
 ## Electrical assembly
 
-1. Populate the [carrier](electrical) with U1 at the top, USB-C facing out. Square-ended pads indicate pin 1. Solder C1/C2, R1/R2 and the two PDIPs first. U2 is 0x20, U3 is 0x21. The XIAO supplies 3.3 V to the pots and expanders. D4/GPIO5 is SDA and D5/GPIO6 is SCL. Fit U1 on the two pin strips, trim the tails and insulate the underside. Check XIAO USB-C alignment before fixing the carrier.
+1. Populate the [carrier](electrical) with U1 at the top, USB-C facing out. Square-ended pads indicate pin 1. Fit R1/R2 and C1–C6 first, then both PDIPs and RN1/RN2. Align each resistor network’s marked common end with square pad 1 at 3.3 V. U2 is 0x20, U3 is 0x21. The XIAO supplies 3.3 V to the pots and expanders. D4/GPIO5 is SDA and D5/GPIO6 is SCL. Fit U1 on the two pin strips, trim the tails and insulate the underside. Check XIAO USB-C alignment before fixing the carrier.
 2. Make two identical [Grip](electrical/Grip) assemblies. On the component side, J1 is at left, JS1 at top and SW5 toward the bottom left. JS1 has six pins at 2 mm pitch. From pin 1 they are AD1, ground, click, AD2, ground and 3.3 V. Compare the [5628 drawing](https://cdn-shop.adafruit.com/product-files/5628/P5628_C17894-001-A+datasheet.png) with your sample. Seat the housing flush and solder all six leads. Reinforce the two stationary ears against the PCB with tiny epoxy fillets once the axes and click have passed testing. The two 1.25 clearance holes are left open. Keep epoxy out of the sensor and cap. SW1–5 use the 6.5 × 4.5 pin rectangle, with the two pins across the 6.5 span internally common.
 3. Populate two [Shoulder](electrical/Shoulder) boards with SW1 and SW2. Their actuators face +Y. Install with the component-side markings upright when looking into the shoulder edge from outside, glass above. The square J1 pad is nearest the deck. Trim switch leads and solder the loom flat against the back of the PCB to preserve clearance above the Grip PCB.
 
@@ -41,17 +41,17 @@ The right Grip PCB turns 180° in its plane, components facing the glass. Its SW
 
 ## Mechanical sequence
 
-1. Start with 0.4 nozzle, 0.2 layers and four PETG walls. Print tubs open up, decks outer face down and rails with channels up. Support the tabs, shoulder bosses and openings. Clear and tap the 2.12 pilots M2.5 × 0.45. The blind PCB pilots are only about 6 deep. Use a bottoming tap with a depth stop. Do not drive screws through the visible surfaces.
-2. Dry-fit both shells 166 apart with the left one at X = −118 and right one at X = 104. The broad left stop faces the USB bay. Align the north tabs and bottom rail, then epoxy only the lower rail ends to the tubs. Cure fully and load-test with a dummy tablet. The top channel must lift off.
+1. Start with 0.4 nozzle, 0.2 layers and four PETG walls. Print rounded tubs rim down or tilted with supports, decks outer face down and rails with channels up. Support the tabs, shoulder bosses and openings. Clear and tap the 2.12 pilots M2.5 × 0.45. The blind PCB pilots are only about 6 deep. Use a bottoming tap with a depth stop. Do not drive screws through the visible surfaces.
+2. Dry-fit both shells 166 apart with the left one at X = −118 and right one at X = 104. The broad left stop faces the USB bay. Dry-fit all four rail tabs and check that the deck seats flush. Both rails are removable. Load-test with a dummy tablet before docking the Tab5.
 3. Insert two plungers into each tub from the inside. Fit Shoulder boards at Y = 36.7 using two M2.5 × 6 screws each before installing the carrier or decks. Use the short leg of a hex key. Check switch return with the screws snug.
 4. Insert five plungers from the inside of each deck. Place the populated Grip boards with joysticks passing through the large holes. Fasten each board with six M2.5 × 6 screws. The two additional bosses near the center reduce board flex. Check all keys and both sticks for interference.
-5. Dry-fit the carrier at (−118, 8, −26), component side toward the screen. Fit USB-C through the 19 × 9 slot. Trim solder tails to clear the shell. Secure only the four insulated lands with small epoxy dots after verifying alignment. Avoid pressure on the XIAO. Tape the looms in place and fit the six 8 mm deck screws. Leave the upper inner holes open.
-6. With both USB ends disconnected, install the 200 mm ribbon in the 4109 and 4108 adapters according to their contact markings. Verify VBUS, GND and data continuity plus isolation before applying power. Cover exposed backs with insulating tape. Allow a broad service loop behind the grip, away from the battery latch. The render shows the routing concept without the tucked excess. Exercise the cable on a bench before relying on it for mobile use.
-7. With the Tab5 off, fit the NP-F550 and insert the USB-A adapter before lowering the tablet into the south channel. Keep the socket unloaded. The channels allow 12.8 thickness and 129 between end stops. Shim only against the outer frame as needed. Fit the top rail with the two 12 mm screws, then connect the USB-C end. Check access to buttons and vents. Support the tablet during docking and removal.
+5. Dry-fit the carrier at (−118, 8, −26), component side toward the screen. Fit USB-C through the 19 × 9 slot. Trim solder tails to clear the shell. Secure only the four insulated lands with small epoxy dots after verifying alignment. Avoid pressure on the XIAO. Tape the looms in place and fit four outer 8 mm deck screws. Secure the south rail with two inner 12 mm screws. Keep wires clear of the rail tabs.
+6. With both USB ends disconnected, install the 100 mm ribbon in the 4109 and 4108 adapters according to their contact markings. Verify VBUS, GND and data continuity plus isolation before applying power. Cover exposed backs with insulating tape. The modeled path spans 85.7 mm between exits. Check insertion depth at both ends and form broad bends with the remaining slack. If tight, use the [200 mm alternative](https://www.adafruit.com/product/3561) and secure a loose loop behind the left grip. Avoid folds and tension. Exercise the cable on a bench before relying on it for mobile use.
+7. With the Tab5 off, fit the NP-F550 and insert the USB-A adapter before lowering the tablet into the south channel. Keep the socket unloaded. The channels allow 12.8 thickness and 129 between end stops. Shim only against the outer frame as needed. Fit the top rail with the two 12 mm screws, then connect the USB-C end. Check access to buttons and vents. Support the tablet during docking and removal. Undock before changing the battery.
 
 ## Bench checks before handheld use
 
 * Check rail continuity, polarity and resistance between supply and ground with power off. Flash from a PC and verify USB enumeration and neutral readings. Exercise diagonals, opposite directions, simultaneous key presses, both clicks, triggers and reconnects.
 * Disconnect the PC. Run an HID host on the Tab5, enable USB-A and measure VBUS and current on battery during attachment and steady use. The 250 mA descriptor setting is a design request. Verify host capability, pre-enumeration and suspend current before relying on it. No radio is required.
-* Power flows from the Tab5 through the cable and onboard regulator. Leave XIAO BAT and 5V pads unconnected externally. No direct NP-F550 connection, boost circuit or second USB supply is part of A2.
+* Power flows from the Tab5 through the cable and onboard regulator. Leave XIAO BAT and 5V pads unconnected externally. No direct NP-F550 connection, boost circuit or second USB supply is part of A3.
 * Check for a pinched cable, port strain or rail flex during normal hand loads. Measure axis range and control clearance on the first build before making copies.

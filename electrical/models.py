@@ -46,6 +46,10 @@ def model(name):
                 y=2.54*(i-3.5)
                 solid(side*3.81,y,-1.9,.35,.55,4,steel)
                 solid(side*3.5,y,1.9,.8,.55,.3,steel)
+    elif name=='4609X-101-222LF':
+        solid(0,0,.3,2.49,22.8,4.78,(.22,.35,.63))
+        solid(0,10.16,5.08,.8,.8,.06,steel,12)
+        for i in range(9):solid(0,2.54*(i-4),-1.9,.4,.5,2.3,steel)
     elif name=='100nF':
         solid(0,0,.4,4.6,2.6,4.4,resin)
     elif name=='4k7':

@@ -8,7 +8,11 @@ A landscape USB HID controller for the M5Stack Tab5. Two fixed grips flank an op
 
 ![Assembled controller](renders/assembled.png)
 
-**A2 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five PCBs and all enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
+**A3 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five PCBs and all enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
+
+![Rear view with the battery in the side bay](renders/rear.png)
+
+The [A3 hardware review](HARDWARE_REVIEW.md) covers thumb reach, grip shape, battery clearance and electrical changes. Pair A3 Grip PCBs with A3 decks. The button centers moved 4 mm.
 
 | Start here | Contents |
 | --- | --- |
@@ -63,7 +67,7 @@ python electrical/build.py Shoulder
 python electrical/fabricate.py
 ```
 
-Blender 5.3 and KiCad 10 were used for A2. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
+Blender 5.3 and KiCad 10 were used for A3. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
 
 ## Design references and license
 

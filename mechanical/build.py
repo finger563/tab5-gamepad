@@ -64,24 +64,56 @@ def rounded(n,x,y,z,w,h,t,r,a):
 def soften(o,r):
     mod=o.modifiers.new('Edge radius','BEVEL');mod.width=r;mod.segments=6;mod.limit_method='ANGLE'
     apply(o,mod)
-# Opposed channels. Bond end flats to grip tubs.
+# A3. Four mechanical tabs and open side windows, no structural glue joints.
+battery_x=36.3
 for d,n in [(1,'North'),(-1,'South')]:
-    rail=box(n,(-7,d*42,-6),(166,8,17),body,.65)
+    rail=box(n,(-7,d*42,-6),(165.4,8,17),body,.82)
     boolean(rail,box('slot',(-7,d*37.4,-6),(170,6,12.8)))
+    if d==1:
+        # Access to lock and power, and clearance behind the installed NP-F550.
+        for center,w in [(-47,17),(-11,19)]:
+            boolean(rail,box('button window',(center,43,-6),(w,13,10),body,1.8))
+        boolean(rail,box('rear clearance',(battery_x,36,-14),(44,8.5,6),body,.6))
+    else:
+        for dx in range(-9,10,3):
+            boolean(rail,box('sound',(battery_x+dx,-43,-5.25),(1.9,12,7.6),body,.85))
     for k in (-1,1):
         shift=-14 if k<0 else 0
-        boolean(rail,box('stop',(k*70.25+shift/2,d*39,-6),(11.5-shift,4,13.4)),'UNION')
-        if d==1:
-            boolean(rail,box('root',(k*72+shift,40,1.7),(7,9,5),body,.45),'UNION')
-            boolean(rail,box('lug',(k*78+shift,39,3.65),(18,10,3.2),body,.7),'UNION')
-            boolean(rail,cyl('clear',(k*82+shift,39,4),1.55,10))
+        boolean(rail,box('stop',(k*70.1+shift/2,d*39,-6),(11.2-shift,4,13.4)),'UNION')
+        bolt=k*(82 if d==1 else 85)+shift
+        y=39 if d==1 else -51
+        boolean(rail,box('root',(k*72+shift,d*40,1.7),(6.3,9,5),body,.45),'UNION')
+        lug=rounded('lug',k*(78 if d==1 else 79.5)+shift,39 if d==1 else -47,4.30,
+                    18 if d==1 else 21,10 if d==1 else 17,4.6,4.5,body)
+        soften(lug,.75)
+        boolean(rail,lug,'UNION')
+        boolean(rail,cyl('clear',(bolt,y,4),1.55,11))
+        boolean(rail,cyl('counterbore',(bolt,y,6.85),2.65,6))
     export(rail)
     box('Edge stripe',(0,d*44,2.53),(112,.55,.12),orange,.05)
-rounded('Tab5',0,0,-6,128,80,12,4,light)
+tablet=rounded('Tab5',0,0,-6,128,80,12,4,light)
+boolean(tablet,box('Battery well',(battery_x,3.5,-10),(40.4,76,10),body,.8))
+box('Power',(-11,40,-5.6),(9.6,1.2,4.2),light,.55)
+box('Lock',(-47,40,-6),(6,1.2,5.2),orange,.48)
+for dx in range(-9,10,3):box('Speaker',(battery_x+dx,-40,-5.25),(1.55,.3,6.2),black,.14)
+# Approximate back panel details, located from C145 housing features.
+rounded('Rear inset',-23,-1,-12.12,64,60,.25,4,body)
+rounded('M-Bus',-37,0,-12.46,14,37,.72,1,black)
+for u in (-40,-34):
+    for j in range(15):box('Contact',(u,-14+j*2,-12.87),(2.3,1,.18),metal)
+for x1 in (-59,12,60):
+    for y1 in (-36,36):cyl('Case screw',(x1,y1,-12.08),1.6,.22,metal)
+
 rounded('Bezel',0,0,.04,126.6,78.6,.12,3.5,black)
 rounded('LCD',0,0,.12,110.7,62.3,.09,1,glass)
-box('NP-F550 envelope',(0,0,-19.35),(71,39,14.7),black,2)
-for i in range(5):box('Battery ribs',(0,-12+i*6,-26.7),(60,1,.5),body,.22)
+# The 71 mm dimension runs across the tablet's *short* dimension.
+box('NP-F550',(battery_x,2.4,-16.35),(38.4,70.8,20.7),black,2.1)
+for i in (-1,1):
+    box('Battery seam',(battery_x+i*17,2.4,-26.45),(.45,65,.5),face,.18)
+for t1,y1,size in [('NP-F550',8,4),('7.4 V    /    2000 mAh',2,2.45)]:
+    a=label(t1,battery_x,y1,-26.74,size,light)
+    a.rotation_euler.y=m.pi
+for j in range(4):box('Pack mark',(battery_x+4.5-j*3,-4,-26.72),(1.7,1.3,.1),mint if j<3 else face)
 cyl('Camera',(-60,0,.2),2,.2,face)
 # Original controller diagnostic UI
 label('T A B   /   0 5',-39,24,.24,3.1)
@@ -103,52 +135,83 @@ for i in range(16):box('Keys',(-37.5+i*5,-27,.3),(4,1.1,.12),orange if i in (2,8
 for k,n in [(-1,'Left'),(1,'Right')]:
     shift=-14 if k<0 else 0
     x=104*k+shift
-    tub=rounded(n+' tub',x,-8,-16,56,108,30,10,body)
-    def palm(o,r):
-        # Loft tangent rings explicitly. Keep equal 3 mm offsets through the bend.
-        ring=[v.co.copy() for v in o.data.vertices if v.co.z<0]
-        count=len(ring)
+    def profile(inset):
+        # CCW. Inner land stays straight at the rail, outside swells toward the heel.
         points=[]
-        faces=[tuple(reversed(range(count)))]
-        for layer in range(14):
-            angle=min(12,layer)*m.pi/24
-            inset=r*(1-m.sin(angle))
-            for j,v in enumerate(ring):
-                q=(j//17)*m.pi/2+(j%17)*m.pi/32
-                z=-v.z if layer==13 else v.z+r*(1-m.cos(angle))
-                points.append((v.x-inset*m.cos(q),v.y-inset*m.sin(q),z))
-                if layer:
-                    lo=(layer-1)*count
-                    a,b=lo+j,lo+(j+1)%count
-                    faces.append((a,b,b+count,a+count))
-        faces.append(tuple(range(13*count,14*count)))
-        o.data.clear_geometry()
-        o.data.from_pydata(points,[],faces)
-        o.data.update()
-    palm(tub,8)
-    cavity=rounded('hollow',x,-8,-12,50,102,32,7,body)
-    palm(cavity,5)
-    boolean(tub,cavity)
-    lid=rounded(n+' deck',x,-8,.5,56,108,3,10,face);soften(lid,1.1)
-    for u in (82,126):
-        for y in (-53,39):
-            boolean(tub,cyl('boss',(k*u+shift,y,-14.80),3.8,27.38,body),'UNION')
-            boolean(tub,cyl('pilot',(k*u+shift,y,-5),1.06,11))
-            boolean(lid,cyl('clear',(k*u+shift,y,0),1.5,8))
-            a=3.25 if u==82 and y==39 else 0
-            cyl('M2.5',(k*u+shift,y,3.25+a),2.25,2.5,black,.4)
-            box('Drive',(k*u+shift,y,4.51+a),(2.3,.5,.06),face)
+        def arc(cx,cy,r,start):
+            for i in range(17):
+                q=(start+i*90/16)*m.pi/180
+                points.append((k*(cx+(r-inset)*m.cos(q)),cy+(r-inset)*m.sin(q)))
+        arc(18,36,10,0)
+        arc(-18,36,10,90)
+        arc(-4,-49,24,180)
+        arc(12,-51,22,270)
+        for i in range(1,30):
+            f=i/30
+            points.append((k*(34-inset-6*f*f*(3-2*f)),-51+87*f))
+        return points if k==1 else points[::-1]
+    def loft(name,rings,material,palm=False):
+        N=len(profile(0))
+        points=[(u,v,z) for inset,z in rings for u,v in profile(inset)]
+        faces=[tuple(reversed(range(N))),tuple(range(len(points)-N,len(points)))]
+        for i in range(len(rings)-1):
+            for j in range(N):
+                a=i*N+j;b0=i*N+(j+1)%N
+                faces.append((a,b0,b0+N,a+N))
+        mesh=b.data.meshes.new(name);mesh.from_pydata(points,[],faces);mesh.update()
+        if palm:
+            # Transverse slices keep the heel transition independent of PCB clearances.
+            bm=bmesh.new();bm.from_mesh(mesh)
+            for v in range(-21,-54,-3):
+                bmesh.ops.bisect_plane(bm,geom=list(bm.edges)+list(bm.faces),
+                                       plane_co=(0,v,0),plane_no=(0,1,0),dist=0.00001)
+            for vert in bm.verts:
+                f=max(0,min(1,(-vert.co.y-21)/32))
+                vert.co.z-=8*f*f*(3-2*f)*max(0,min(1,(-vert.co.z-15)/6))
+            bm.to_mesh(mesh);bm.free();mesh.update()
+        obj=b.data.objects.new(name,mesh);s.collection.objects.link(obj);obj.location=(x,0,0)
+        return finish(obj,name,material)
+    def back(wall,top):
+        r=9.5-wall
+        return [(wall+r*(1-m.sin(i*m.pi/32)),-21.5-r*m.cos(i*m.pi/32)) for i in range(17)]+[(wall,top)]
+    tub=loft(n+' tub',back(0,-1),body,True)
+    boolean(tub,loft('cavity',back(3,3),body,True))
+    lid=loft(n+' deck',[(0,-1)]+[(2.3*(1-m.cos(i*m.pi/20)),-.3+2.3*m.sin(i*m.pi/20)) for i in range(11)],face)
+    for outer,dy in [(False,39),(True,39),(False,-51),(True,-51)]:
+        u=x+k*((22 if dy>0 else 24) if outer else (-22 if dy>0 else -19))
+        if outer and dy<0:dy=-50.4
+        # Top outer boss joins the sidewall. Lower bosses have feet on the deeper floor.
+        ztop=-3.25 if outer else -1.08
+        bottom=-27.7 if dy>0 else -37.1
+        boolean(tub,cyl('boss',(u,dy,(ztop+bottom)/2),3.8,ztop-bottom,body),'UNION')
+        boolean(tub,cyl('pilot',(u,dy,-5.6),1.06,12))
+        if outer:
+            boolean(lid,cyl('collar',(u,dy,-1.7),3.72,2.95,face),'UNION')
+            boolean(lid,cyl('counterbore',(u,dy,2.35),2.65,6))
+        boolean(lid,cyl('clear',(u,dy,0),1.5,9))
+        seat=-.65 if outer else 3.85
+        cyl('M2.5',(u,dy,seat+1.25),2.25,2.5,black,.4)
+        box('Drive',(u,dy,seat+2.51),(2.3,.5,.06),face)
     # Lower interconnect and USB lead exits
-    boolean(tub,box('cable',(77*k+shift,-44,-13),(9,7,6)))
+    boolean(tub,box('cable',(77*k+shift,-44,-19),(9,7,6)))
     if k<0:
-        boolean(tub,box('USB',(-118,44,-21.5),(19,12,9)))
+        boolean(tub,box('USB',(-118,44,-19.9),(19,12,9)))
         # Four insulated landing pads, with 0.4 mm left for adhesive.
-        for px in (-129,-107):
-            for py in (-16,28):
-                boolean(tub,box('island',(px,py,-27.7),(5,5,1.0)),'UNION')
+        for px,py in [(-121,28),(-106,27),(-128,-15),(-108,-15)]:
+            boolean(tub,box('island',(px,py,-27.7),(5,5,1.0)),'UNION')
         box('Carrier',(-118,8,-26),(38.1,55.88,1.6),green,.45)
-        box('XIAO S3',(-118,25,-22.9),(17.8,21,4.5),metal,.6)
-        for a in (-125.62,-110.38):box('PCF8574',(a,-1,-22.5),(6.5,20,5),black,.5)
+        box('XIAO S3',(-118,25.78,-22.06),(17.8,21,1.2),green,.35)
+        box('XIAO shield',(-118,22.78,-20.56),(12,12,1.8),metal,.25)
+        box('XIAO port',(-118,33.98,-19.86),(9,7.3,3.2),metal,.45)
+        for a in (-125.62,-110.38):
+            box('XIAO header',(a,25.78,-23.93),(2.54,17.78,2.54),black,.2)
+            box('PCF8574',(a,-.89,-22.6),(6.5,19.5,4.4),black,.45)
+        for a in (-131.97,-104.03):
+            box('SIP pullups',(a,-.89,-22.66),(2.49,22.81,5.08),face,.35)
+        for col,row in [(11,19),(23,19),(5,3),(5,7),(5,11),(25,14)]:
+            box('100 nF',(-137.05+col*1.27,35.94-row*1.27,-22.8),(4.6,2.6,4.8),orange,.4)
+        for col in (24,26):
+            box('4k7',(-137.05+col*1.27,35.94-7*1.27,-23.8),(2.3,6.3,2.3),light,.55)
     # Universal 42 x 74 board. Rotate the entire right assembly a half turn.
     rot=-k
     pcb=box(n+' Grip PCB',(x,-5,-7.9),(42,74,1.2),green)
@@ -188,9 +251,9 @@ for k,n in [(-1,'Left'),(1,'Right')]:
     for i in range(32):
         q=i*m.pi/16
         cyl('Knurl',(sx+6.38*m.cos(q),sy+6.38*m.sin(q),5.98),.2,.25,face,.08)
-    ax,ay=x+5*rot,-5-17*rot
+    ax,ay=x+5*rot,-5-13*rot
     for dx,dy,t in [(0,11,'Y'),(11,0,'B'),(0,-11,'A'),(-11,0,'X'),(0,0,'−' if k<0 else '+')]:
-        u,v=(ax+dx,ay+dy) if dx or dy else (x-14*rot,-5-25*rot)
+        u,v=(ax+dx,ay+dy) if dx or dy else (x-14*rot,-5-21*rot)
         boolean(lid,cyl('bore',(u,v,0),4.45,9))
         box('B3F-1000',(u,v,-5.55),(6,6,3.5),black,.3)
         cyl('Actuator',(u,v,-3.4),1.75,.8,metal)
@@ -212,14 +275,38 @@ def lead(name,points,r):
     for p,co in zip(sp.bezier_points,points):
         p.co=co;p.handle_left_type=p.handle_right_type='AUTO'
     o=b.data.objects.new(name,cu);s.collection.objects.link(o);cu.materials.append(black)
-box('USB A 4109',(-74,16,-6),(20,17,5),black,.6)
-box('USB C 4108',(-118,45.3,-21.5),(17,17,3),black,.5)
-# Flat ribbon path illustrated without tight bends or tucked excess.
-box('FFC tail',(-86,16,-17),(1,10,22),black,.35)
-lead('USB data + VBUS',[(-86,16,-28),(-96,24,-34),(-114,41,-34),(-118,64,-30),(-118,53.8,-21.5)],1.6)
-lead('L to R',[(-94,-44,-13),(-83,-43,-18),(0,-42,-17),(72,-43,-18),(80,-44,-13)],1.8)
+box('USB A 4109',(-74,15,-5.25),(20,17,5),black,.6)
+box('USB C 4108',(-118,45.3,-19.9),(17,17,3),black,.5)
+# Approximate FFC service bend, 10 mm wide. Width follows each end connector.
+def ribbon():
+    path=[]
+    nodes=[(-84,15,-5.25),(-90,15,-5.25),(-87,15,-18),(-85,20,-20),
+           (-83,25,-22),(-82,48,-24),(-94,55,-23),
+           (-106,62,-22),(-118,62,-19.9),(-118,53.8,-19.9)]
+    for j in range(3):
+        a,c,d,e=map(Vector,nodes[3*j:3*j+4])
+        for i in range(41 if j==2 else 40):
+            t=i/40
+            path.append(a*(1-t)**3+c*(3*t*(1-t)**2)+d*(3*t*t*(1-t))+e*t**3)
+    length=sum((u-v).length for u,v in zip(path,path[1:]))
+    assert length<=90
+    print('FFC length between exits',round(length,1))
+    faces=[];v=[]
+    for i,center in enumerate(path):
+        tangent=(path[min(i+1,120)]-path[max(0,i-1)]).normalized()
+        f=i/120
+        direction=Vector((m.sin(f*m.pi/2),m.cos(f*m.pi/2),-.8*m.sin(f*m.pi)))
+        width=(direction-tangent*direction.dot(tangent)).normalized()
+        v.extend([center-width*5,center+width*5])
+        if i:faces.append((2*i-2,2*i-1,2*i+1,2*i))
+    mesh=b.data.meshes.new('FFC');mesh.from_pydata(v,[],faces);mesh.update()
+    o=b.data.objects.new('FFC USB 3560',mesh);s.collection.objects.link(o)
+    finish(o,o.name,black)
+    o.modifiers.new('Film','SOLIDIFY').thickness=.18
+ribbon()
+lead('L to R',[(-94,-44,-19),(-82,-44,-19),(0,-44,-18),(70,-44,-19),(80,-44,-19)],1.8)
 def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
-b.ops.object.camera_add(location=(100,-265,470));cam=s.camera=b.context.object;cam.data.type='ORTHO';cam.data.ortho_scale=345;cam.data.clip_end=2500
+b.ops.object.camera_add(location=(100,-265,470));cam=s.camera=b.context.object;cam.data.type='ORTHO';cam.data.ortho_scale=360;cam.data.clip_end=2500
 aim(cam,(-7,-4,-6))
 s.world=b.data.worlds.new('Studio');s.world.color=(.48,.52,.63)
 for p,e,w in [((-180,-150,310),1550000,210),((120,220,160),1150000,155),((0,-50,-280),900000,180)]:
@@ -229,13 +316,46 @@ s.render.resolution_x=1600;s.render.resolution_y=940
 s.render.film_transparent=True;s.render.image_settings.file_format='PNG'
 s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast'
 s.render.filepath='//../renders/assembled.png'
+# Inspect the assembled state, not the exploded render or overlay graphics.
+from mathutils.bvhtree import BVHTree
+b.context.view_layer.update()
+mesh_objects=[o for o in s.objects if o.type=='MESH']
+def bounds_tree(o):
+    return BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices],
+                                [p.vertices[:] for p in o.data.polygons])
+trees={o:bounds_tree(o) for o in mesh_objects if not o.name.startswith(('Knurl','Tick','Axis','Grid','Keys'))}
+def clear(a,b):
+    one,two=bpy_objects[a],bpy_objects[b]
+    assert not trees[one].overlap(trees[two]), f'Collision: {a} / {b}'
+bpy_objects=b.data.objects
+for obstacle in ('North','South','Left tub','Right tub','Tab5'):
+    clear('NP-F550',obstacle)
+for obstacle in ('Left tub','Left Grip PCB','Left Shoulder PCB'):
+    clear('Carrier',obstacle)
+    for o in trees:
+        if o.name.startswith(('XIAO','PCF8574','SIP pullups','100 nF','4k7')):
+            clear(o.name,obstacle)
+for obstacle in ('Left tub','Left Shoulder PCB','North','Tab5','Left Grip PCB'):
+    clear('FFC USB 3560',obstacle)
+    clear('USB C 4108',obstacle)
+for hand in ('Left','Right'):
+    clear(hand+' Grip PCB',hand+' Shoulder PCB')
+    clear(hand+' Grip PCB',hand+' tub')
+    clear(hand+' Shoulder PCB',hand+' deck')
+for obstacle in ('Lock','Power','Tab5'):
+    clear('North',obstacle)
+clear('South','Tab5')
+# Preserve the mounting axes and keep the cross-grip loom outside the rear lip.
+assert (bpy_objects['NP-F550'].location-Vector((36.3,2.4,-16.35))).length<.001
+assert min(-p.co.z-1.8 for p in bpy_objects['L to R'].data.splines[0].bezier_points)>14.5
+
 for name in ['01 Printed parts','02 Tablet and display','03 Left controls','04 Right controls','05 Wiring and carrier','06 Studio']:
     s.collection.children.link(b.data.collections.new(name))
 for o in list(s.collection.objects):
     x,y,z=o.location
     if o.type in ('CAMERA','LIGHT'):idx=5
     elif o.name in ['North','South'] or o.name.endswith((' tub',' deck')):idx=0
-    elif o.type=='CURVE' or o.name.startswith(('XIAO','PCF8574','Carrier','USB A','USB C')):idx=4
+    elif o.type=='CURVE' or o.name.startswith(('XIAO','PCF8574','SIP pullups','100 nF','4k7','FFC','Carrier','USB A','USB C')):idx=4
     elif abs(x)<76:idx=1
     else:idx=2 if x<0 else 3
     s.collection.children[idx].objects.link(o)
@@ -253,12 +373,12 @@ b.ops.wm.save_as_mainfile(filepath=str(root/'mechanical/Tab5.blend'),compress=Tr
 def render(n):
     s.render.filepath=str(root/'renders'/(n+'.png'));b.ops.render.render(write_still=True)
 render('assembled')
-cam.location=(-7,0,500);cam.rotation_euler=(0,0,0);render('front')
-cam.location=(-127,-250,-440);aim(cam,(-7,0,-14));render('rear')
-cam.location=(165,-430,330);aim(cam,(0,0,0));cam.data.ortho_scale=365
+cam.location=(-7,-6,500);cam.rotation_euler=(0,0,0);render('front')
+cam.location=(-55,210,-500);aim(cam,(-7,-6,-14));cam.data.ortho_scale=375;render('rear')
+cam.location=(165,-430,330);aim(cam,(0,0,0));cam.data.ortho_scale=415
 for o in s.objects:
     if o.type not in ('MESH','FONT','CURVE'):continue
-    if o.name.startswith(('North','Edge stripe')) and o.location.y>0:
+    if o.name=='North' or (o.name.startswith('Edge stripe') and o.location.y>0):
         o.location.y+=23
         o.location.z+=26
     if o.type=='CURVE' or o.name.startswith(('FFC','USB A')):o.hide_render=True
@@ -268,5 +388,5 @@ for o in s.objects:
     if 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39
     elif 'Grip PCB' in o.name or 'Grip screw' in o.name or o.name.startswith(('B3F','Actuator','JP19')):o.location.z+=10
     elif o.location.z>=-6:
-        o.location.z+=52 if o.name.startswith(('M2.5','Drive')) else 33
+        o.location.z+=52 if o.name.startswith(('M2.','Drive')) else 33
 render('exploded')

@@ -5,6 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import os
 import shutil
 import subprocess
+from interface_checks import check
 
 here = Path(__file__).resolve().parent
 out = here / 'fabrication'
@@ -22,6 +23,9 @@ for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:
         work=Path(directory)
         run('sch','erc','--exit-code-violations','-o',work/'erc.txt',base.with_suffix('.kicad_sch'))
         run('pcb','drc','--schematic-parity','--exit-code-violations','-o',work/'drc.txt',pcb)
+        run('sch','export','netlist','--format','kicadxml','-o',work/'net.xml',base.with_suffix('.kicad_sch'))
+        run('pcb','export','pos','--format','csv','--units','mm','-o',work/'pos.csv',pcb)
+        check(name,work)
         plots=work/'gerbers'
         plots.mkdir()
         run('pcb','export','gerbers','--layers','F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts','-o',plots,pcb)
@@ -30,6 +34,6 @@ for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:
         assert {'.gtl','.gbl','.gts','.gbs','.gto','.gbo','.gm1','.drl'} <= {p.suffix.lower() for p in files},files
         if name!='Tab5':
             assert any('NPTH' in p.name for p in files)
-        with ZipFile(out/f'{name}-A2-{thickness}mm.zip','w',ZIP_DEFLATED) as archive:
+        with ZipFile(out/f'{name}-A3-{thickness}mm.zip','w',ZIP_DEFLATED) as archive:
             for path in sorted(files):
                 archive.write(path,path.name)

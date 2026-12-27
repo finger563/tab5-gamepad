@@ -33,7 +33,7 @@ extern "C" void app_main(void) {
         left.update(axes[0], axes[1]);
         right.update(axes[2], axes[3]);
         report.set_left_joystick(left.x(), left.y());
-        // A2 uses the same Grip PCB rotated 180 degrees on the right.
+        // A3 uses the same Grip PCB rotated 180 degrees on the right.
         report.set_right_joystick(-right.x(), -right.y());
         pad::set_keys(report, left_keys.read(), right_keys.read());
         if (usb.is_hid_ready()) {

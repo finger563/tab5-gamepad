@@ -26,17 +26,20 @@ for path in files:
     assert not bad and len(visited)==len(adj)
 
     if 'tub' in path.name:
-        # Mid-length section at y=0. Each side has an outer R8 and inner R5.
-        # A welded shell can still have an unintended opening in this region.
+        # The A3 inner rail land has concentric rear radii of 9.5 and 6.5.
+        # Test a real triangle slice at y=0 to catch gaps even on a closed mesh.
         center=-118 if 'Left' in path.name else 104
+        inward=1 if center<0 else -1
         section=[]
         for a,b in edges:
             if a[1]<=0<b[1]:
                 ratio=-a[1]/(b[1]-a[1])
                 section.append((a[0]+ratio*(b[0]-a[0]),a[2]+ratio*(b[2]-a[2])))
-        for side in (-1,1):
-            for index in range(1,12):
-                angle=index*math.pi/24
-                for radius in (5,8):
-                    target=(center+side*(20+radius*math.sin(angle)),-23-radius*math.cos(angle))
-                    assert any(abs(x-target[0])<.002 and abs(z-target[1])<.002 for x,z in section), (path,target)
+        for index in range(1,16):
+            angle=index*math.pi/32
+            for radius in (6.5,9.5):
+                target=(center+inward*(18.5+radius*math.sin(angle)),-21.5-radius*math.cos(angle))
+                assert any(math.dist(q,target)<.003 for q in section), (path,target)
+        assert abs(min(z for x,y,z in adj)+39)<.01
+        assert abs(min(y for x,y,z in adj)+73)<.01
+        assert abs(max(-inward*(x-center) for x,y,z in adj)-34)<.01

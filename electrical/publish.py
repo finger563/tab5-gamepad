@@ -21,14 +21,14 @@ assert re.fullmatch('main|[a-f0-9]{40}',commit)
 repo = 'https://github.com/finger563/tab5-gamepad'
 cards = []
 for name, title, thickness, dimensions, qty, count in [
-        ('Tab5','Controller','1.6','38.1 × 55.88',1,9),
+        ('Tab5','Controller','1.6','38.1 × 55.88',1,15),
         ('Grip','Grip','1.2','42 × 74',2,7),
         ('Shoulder','Shoulder','1.6','35 × 12',2,3)]:
     folder = site/name
     folder.mkdir(exist_ok=True)
     base = (here if name=='Tab5' else here/name)/name
     pcb, sch = base.with_suffix('.kicad_pcb'), base.with_suffix('.kicad_sch')
-    target = f'{name}-A2-{thickness}mm.zip'
+    target = f'{name}-A3-{thickness}mm.zip'
     shutil.copyfile(out/target,folder/target)
     run('sch','export','pdf','-o',folder/'schematic.pdf',sch)
     run('sch','export','bom','--group-by','Value','--string-delimiter','"','-o',folder/'bom.csv',sch)
@@ -66,7 +66,7 @@ def archive(dest, files, parent):
 stls=list((root/'mechanical/print').glob('*.stl'))
 assert len(stls)==7
 archive(site/'print.zip',stls,root/'mechanical/print')
-for source in ('BOM.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
+for source in ('BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
                'renders/rear.png','renders/exploded.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))

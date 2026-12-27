@@ -22,11 +22,16 @@ add('U1','XIAO-ESP32S3','LX LY - RX SDA SCL - - RY - - V33 GND -',dip(9,2,12,7),
 for i,(x,signals) in enumerate([(6,'UP RIGHT DOWN LEFT L1 L2 LS BACK'),(18,'A B X Y R1 R2 RS START')]):
     add('U'+str(i+2),'PCF8574N',('V33' if i else 'GND')+' GND GND '+' '.join(signals.split()[:4])+' GND '+' '.join(signals.split()[4:])+' - SCL SDA V33',dip(x,22,6,8),'A0 A1 A2 P0 P1 P2 P3 VSS P4 P5 P6 P7 INT SCL SDA VDD')
     add('J'+str(i+1),['LEFT','RIGHT'][i]+'_LOOM','V33 GND '+['LX LY ','RX RY '][i]+signals,[(2+26*i,16+2*j) for j in range(12)])
+    add('RN'+str(i+1),'4609X-101-222LF','V33 '+signals,[(4+22*i,21+2*j) for j in range(9)],'COM R1 R2 R3 R4 R5 R6 R7 R8')
     add('C'+str(i+1),'100nF','V33 GND',[(x+6,19),(x+4,19)])
     add('R'+str(i+1),'4k7','V33 '+['SDA','SCL'][i],[(24+2*i,4),(24+2*i,10)])
+# ADC input filters at the controller end of both looms.
+for i,(signal,col,row) in enumerate([('LX',4,3),('LY',4,7),('RX',4,11),('RY',24,14)],3):
+    add(f'C{i}','100nF',signal+' GND',[(col,row),(col+2,row)])
 holes=[]
 width,height,unit,steps=30,44,1.27,4
-locations={}
+locations={f'C{i+3}':(40.64+45.72*i,180.34) for i in range(4)}
+locations.update({'RN1':(43.18,93.98),'RN2':(104.14,93.98)})
 if custom:
     parts.clear()
     unit,steps=1,4
@@ -37,7 +42,7 @@ if custom:
         holes=[(8.85,25.1,1.25),(25.05,7.05,1.25)]
         holes += [(x,y,2.9) for x in (4,38) for y in (4,70)]
         holes += [(8,33,2.9),(35,33,2.9)]
-        keys=[(26,43,"N"),(37,54,"E"),(26,65,"S"),(15,54,"W"),(7,62,"AUX")]
+        keys=[(26,39,"N"),(37,50,"E"),(26,61,"S"),(15,50,"W"),(7,58,"AUX")]
         add("J1","GRIP","V33 GND AD1 AD2 CLICK N E S W AUX",[(2.5,25+2.54*i) for i in range(10)])
     else:
         width,height=35,12
@@ -69,6 +74,7 @@ for ref,(name,signals,pos,pins) in parts.items():
         shape.m_Filename=filename
         fp.Add3DModel(shape)
     field=fp.Reference();field.SetTextSize(p.VECTOR2I(mm(.85),mm(.85)));field.SetTextThickness(mm(.14));field.SetPosition(xy(x,y-1.45))
+    if ref.startswith('RN'):field.SetPosition(xy(x,40))
     fp.SetPath(p.KIID_PATH('/'+root+'/'+uid(ref)))
     board.Add(fp)
     if custom:
@@ -89,7 +95,7 @@ for ref,(name,signals,pos,pins) in parts.items():
             corners=[(cx-r,cy-r),(cx+r,cy-r),(cx+r,cy+r),(cx-r,cy+r)]
             for u,v in zip(corners,corners[1:]+corners[:1]):
                 line=p.PCB_SHAPE(board);line.SetShape(p.SHAPE_T_SEGMENT);line.SetStart(xy(*u));line.SetEnd(xy(*v));line.SetWidth(mm(.12));line.SetLayer(p.F_Fab);board.Add(line)
-    X,Y=locations[ref] if custom else {'U1':(55.88,50.8),'U2':(147.32,50.8),'U3':(238.76,50.8),'J1':(55.88,132.08),'J2':(147.32,132.08),'C1':(226.06,111.76),'C2':(266.7,111.76),'R1':(226.06,139.7),'R2':(266.7,139.7)}[ref]
+    X,Y=locations[ref] if ref in locations else {'U1':(55.88,50.8),'U2':(147.32,50.8),'U3':(238.76,50.8),'J1':(55.88,132.08),'J2':(147.32,132.08),'C1':(226.06,111.76),'C2':(266.7,111.76),'R1':(226.06,139.7),'R2':(266.7,139.7)}[ref]
     h=len(pos)*1.27+1.27;w=12.7 if len(pos)>2 else 6.35
     def prop(key,val,xx,yy,hide=''):
         return f'(property "{key}" "{val}" (at {xx} {yy} 0) (effects (font (size 1.27 1.27)) {hide}))'
@@ -119,20 +125,20 @@ for ref,(name,signals,pos,pins) in parts.items():
         pad.SetNet(nets[net]);pads[net].append((round(steps*px),round(steps*py)))
     lib.append(symbol+'))')
     items.append(inst+f'(instances(project "{nameplate}"(path "/{root}"(reference "{ref}")(unit 1)))))')
-open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "A2"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
+open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "A3"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
 open(nameplate+'.kicad_pro','w').write(json.dumps({'meta':{'filename':nameplate+'.kicad_pro','version':1}}))
 # Route through-hole pairs on two copper layers, changing sides at pads only.
 blocked=[{},{}]
 def mark(layer,x,y,r,net):
-    for i in range(-r,r+1):
-        for j in range(-r,r+1):
+    for i in range(-int(r),int(r)+1):
+        for j in range(-int(r),int(r)+1):
             if i*i+j*j<=r*r:
                 key=x+i,y+j
                 if layer.get(key,net)==net:layer[key]=net
                 else:layer[key]='!'
 for ref,(_,signals,pos,_) in parts.items():
     for (x,y),net in zip(pos,signals):
-        for layer in blocked:mark(layer,round(steps*x),round(steps*y),5 if custom else 3,net)
+        for layer in blocked:mark(layer,round(steps*x),round(steps*y),5 if custom else (3.7 if pos[0]==(x,y) else 3.4),net)
 for x,y,d in holes:
     for layer in blocked:mark(layer,round(steps*x),round(steps*y),11 if d>2 else 5,'!')
 def path(a,b,net):
@@ -159,7 +165,12 @@ for net,nodes in pads.items():
     while len(seen)<len(nodes):
         d,a,b=min((math.dist(a,b),a,b) for a in seen for b in nodes if b not in seen)
         seen.append(b);edges.append((d,net,a,b))
-for d,net,a,b in sorted(edges):
+def order(e):
+    length,signal,*_=e
+    if custom:return e
+    priority=['LX','V33','SCL','RX','LY','GND','RY','SDA']
+    return (0 if length<15 else 1,priority.index(signal) if signal in priority else 9,length,signal)
+for d,net,a,b in sorted(edges,key=order):
     result=path(a,b,net)
     if not result:raise RuntimeError(('UNROUTED',net,a,b))
     line,l=result
