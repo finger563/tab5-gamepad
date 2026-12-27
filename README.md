@@ -8,6 +8,10 @@ A landscape USB HID controller for the M5Stack Tab5. Two fixed grips flank an op
 
 ![Assembled controller](renders/assembled.png)
 
+**Watch the build** · [Full assembly](https://finger563.github.io/tab5-gamepad/assembly.mp4) · [Docking the Tab5](https://finger563.github.io/tab5-gamepad/docking.mp4) · [Editable Blender projects and chapters](https://finger563.github.io/tab5-gamepad/#videos)
+
+The videos start with populated boards and an installed battery. Harness routing and cable motion are schematic. See the [animation source and rendering notes](mechanical/ANIMATION.md).
+
 **[Quick-print fit kit](https://finger563.github.io/tab5-gamepad/quick.zip)** · [Print instructions](mechanical/quick/PRINT.md) · Six pieces with fixed sticks and buttons. Start with the two faceplates to check thumb reach.
 
 **A3.1 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five PCBs and all enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
@@ -56,13 +60,15 @@ Each main push regenerates the printed parts, Blender assembly and system render
 
 The [hardware workflow](.github/workflows/hardware.yml) plots the checked-in KiCad projects so edits in KiCad are preserved. Per board it exports Gerbers and separate drill files, IPC-D-356, a bare-board STEP, schematic and layer PDFs, component and placement CSVs, InteractiveHtmlBom and three PNG views. The placement reference is the part center or stick shaft, in mm using KiCad's drawing origin. All assemblies are hand soldered. Inspect the 1:1 layers at actual size.
 
-To reproduce the site locally, check out [InteractiveHtmlBom v2.13.0](https://github.com/openscopeproject/InteractiveHtmlBom/tree/v2.13.0) into the ignored directory `build/ibom`. Run `python electrical/publish.py` using KiCad 10's Python. Serve `build/site` or open its index.html. The site includes checksums and an offline archive.
+To reproduce the site locally, check out [InteractiveHtmlBom v2.13.0](https://github.com/openscopeproject/InteractiveHtmlBom/tree/v2.13.0) into the ignored directory `build/ibom`. Build the two animation projects as shown below. Run `python electrical/publish.py` using KiCad 10's Python. Serve `build/site` or open its index.html. The site includes checksums and an offline archive.
 
 Use a fresh checkout or commit edits first. Both generators overwrite their outputs. The KiCad generator uses KiCad 10's bundled Python with pcbnew. Its custom router is specific to this layout. Check any changed layout in the editor.
 
 ```sh
 blender --background --python-exit-code 1 --python mechanical/build.py
 python mechanical/check.py
+blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/animate.py -- assembly check save
+blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/animate.py -- docking check save
 python electrical/build.py
 python electrical/build.py Grip
 python electrical/build.py Shoulder

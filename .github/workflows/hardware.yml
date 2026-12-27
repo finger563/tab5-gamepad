@@ -30,6 +30,8 @@ jobs:
           python -m pip install bpy==5.3.1
           python mechanical/build.py
           python mechanical/check.py
+          python mechanical/animate.py -- assembly check save
+          python mechanical/animate.py -- docking check save
       - name: Check circuits and generate board manufacturing and placement files
         run: |
           docker run --rm --user "$(id -u):$(id -g)" --entrypoint /bin/bash -v "$PWD:/work" -w /work \

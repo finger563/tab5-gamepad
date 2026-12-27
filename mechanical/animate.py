@@ -1,0 +1,277 @@
+"""Blender 5.3. Run against Tab5.blend, passing -- assembly or -- docking."""
+import bpy as b
+from mathutils import Vector, Euler, Quaternion
+from math import pi, radians, atan2
+from pathlib import Path
+import json, sys
+
+root=Path(__file__).resolve().parents[1]
+args=sys.argv[sys.argv.index('--')+1:]
+film=args[0]
+assert film in ('assembly','docking')
+out=root/'build'/film
+out.mkdir(exist_ok=True,parents=True)
+if not b.context.scene.objects.get('Tab5'):
+    b.ops.wm.open_mainfile(filepath=str(root/'mechanical/Tab5.blend'))
+s=b.context.scene
+cam=s.camera
+fps=24
+s.render.fps=fps
+s.render.resolution_x=1600
+s.render.resolution_y=900
+s.render.resolution_percentage=100
+s.render.use_persistent_data=True
+s.cycles.samples=8
+s.render.image_settings.color_mode='RGBA'
+s.render.image_settings.compression=12
+s.render.filepath='//'+film+'/'
+s.render.film_transparent=True
+prefs=b.context.preferences.addons['cycles'].preferences
+if 'gpu' in args:
+    prefs.compute_device_type='OPTIX'
+    prefs.get_devices()
+    for device in prefs.devices:
+        device.use=device.type=='OPTIX'
+    s.cycles.device='GPU'
+    s.cycles.denoiser='OPTIX'
+    s.cycles.use_denoising=True
+
+def classify(o):
+    n=o.name
+    x,y,z=o.location
+    if n.startswith(('North','South','Edge stripe')):return 'top' if y>0 else 'bottom'
+    if n.startswith(('M2.','Drive')):
+        return 'outer' if abs(x+7)>110 else ('upper' if y>0 else 'lower')
+    if n.startswith('USB A'):return 'plug'
+    if n.startswith('USB C'):return 'tail'
+    if n.startswith('FFC'):return 'film'
+    if n=='L to R':return 'loom'
+    if abs(x)<70:
+        return 'screen' if z>.18 and n!='Camera' else 'tablet'
+    if n.endswith(' tub'):return 'shell'
+    if n.endswith(' deck') or n.startswith('Inlay'):return 'deck'
+    if n.startswith('Shoulder cap'):return 'caps'
+    if n.startswith('Shoulder screw'):return 'bolts'
+    if 'Shoulder' in n:return 'switches'
+    if n.startswith('Grip screw'):return 'mounts'
+    if n.startswith(('Key','Plunger')) or o.type=='FONT':return 'keys'
+    if n.startswith(('XIAO','Carrier','PCF','4k7','SIP','100 nF')):return 'cpu'
+    assert n.startswith(('JP19','Socket','Stem','Thumb','Grip','Knurl','B3F','Actuator')) or 'Grip PCB' in n,n
+    return 'boards'
+
+groups={}
+for o in list(s.objects):
+    if o.type in ('CAMERA','LIGHT'):continue
+    tag=classify(o)
+    side=0 if tag not in ('deck','keys','boards','mounts','caps','bolts','switches','shell') else (1 if o.location.x<0 else -1)
+    if (tag,side) not in groups:
+        pivot=b.data.objects.new(tag+{1:' L',-1:' R',0:''}[side],None)
+        s.collection.objects.link(pivot)
+        groups[tag,side]=pivot
+    o.parent=groups[tag,side]
+    if o.name.startswith(('M2.','Shoulder screw','Grip screw')):
+        length={'outer':8,'upper':12,'lower':12,'bolts':6,'mounts':6}[tag]
+        axis=Vector((0,1,0) if tag=='bolts' else (0,0,1 if tag=='mounts' else -1))
+        b.ops.mesh.primitive_cylinder_add(vertices=18,radius=1.16,depth=length+.1,
+            location=o.location+axis*(1.2+length/2),rotation=(pi/2 if tag=='bolts' else 0,0,0))
+        shaft=b.context.object
+        shaft.name='M2.5 shank'
+        shaft.parent=o.parent
+        shaft.data.materials.append(b.data.materials['Nickel'])
+# Add the mating ends missing from the simplified adapter envelopes.
+# Port interiors are omitted, so each seated blade is concealed by its host.
+def detail(tag,location,dimensions,material,fillet):
+    b.ops.mesh.primitive_cube_add(size=1,location=location)
+    o=b.context.object
+    o.dimensions=dimensions
+    b.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    o.parent=groups[tag,0]
+    o.name='USB contact detail'
+    mod=o.modifiers.new('Radius','BEVEL')
+    mod.width=fillet
+    mod.segments=5
+    o.data.materials.append(b.data.materials[material])
+detail('plug',(-59,15,-5.25),(10.2,12,4.4),'Nickel',.35)
+for y in (12,18):
+    detail('plug',(-59,y,-3.04),(2.2,1.9,.08),'Midnight',.03)
+detail('tail',(-118,33.9,-19.9),(8.3,6,2.4),'Nickel',1.05)
+for tag,x,y,z in [('plug',-75,15,-2.74),('tail',-118,46,-18.39)]:
+    detail(tag,(x,y,z),(5,1,.1),'Tangerine',.04)
+# Keep the flexible tail attached while the tablet slides the last 12 mm.
+ffc=b.data.objects['FFC USB 3560']
+# Transport the width along the centerline and distribute residual twist.
+def ribbon_frame(points):
+    tangents=[(points[min(i+1,120)]-points[max(0,i-1)]).normalized() for i in range(121)]
+    widths=[Vector((0,1,0))]
+    for a,c in zip(tangents,tangents[1:]):
+        widths.append(a.rotation_difference(c)@widths[-1])
+    end=Vector((1,0,0))
+    angle=atan2(tangents[-1].dot(widths[-1].cross(end)),widths[-1].dot(end))
+    if abs(angle)>pi/2:angle-=pi if angle>0 else -pi
+    for i,(w,t) in enumerate(zip(widths,tangents)):
+        width=Quaternion(t,angle*i/120)@w
+        for sign in (-1,1):
+            yield points[i]+sign*5*width
+verts=ffc.data.vertices
+path=[(verts[i].co+verts[i+1].co)/2 for i in range(0,len(verts),2)]
+for vert,co in zip(verts,ribbon_frame(path)):
+    vert.co=co
+for poly in ffc.data.polygons:poly.use_smooth=True
+ffc.shape_key_add(name='Basis')
+slack=ffc.shape_key_add(name='Tail clear of socket')
+for i,v in enumerate(path):
+    u=max(0,min(1,(i-64)/38))
+    v.y+=12*u*u*(3-2*u)
+for v,co in zip(slack.data,ribbon_frame(path)):
+    v.co=co
+
+O=(0,0,0)
+H=(0,0,-4000)
+def up(z):return (0,0,z)
+def along(y):return (0,y,0)
+def rig(x,y,z,tilt,yaw,width):
+    cam.rotation_euler=Euler((radians(tilt),0,radians(yaw)))
+    cam.location=Vector((x,y,z))+cam.rotation_euler.to_matrix()@Vector((0,0,600))
+    cam.data.ortho_scale=width
+def angle(t,y,w):return (-7,-10,-6,t,y,w)
+allparts={key:O for key,side in groups}
+base=dict.fromkeys('shell caps bolts switches cpu loom deck boards keys mounts outer bottom lower'.split(),O)
+seated=dict(base,tablet=O,plug=O,tail=along(12),film=O)
+closed=dict(seated,top=O,upper=O)
+ready=dict(base,top=O,upper=O)
+timeline=[]
+frame=1
+
+def shot(seconds,title,description,start,end,parts,moves=None,spacing=0,bend=(0,0)):
+    global frame
+    count=round(seconds*fps)
+    finish=frame+count-1
+    timeline.append([frame,finish,title,description])
+    s.timeline_markers.new(title,frame=frame)
+    for f,view in [(frame,start),(finish,end)]:
+        rig(*view)
+        cam.keyframe_insert('location',frame=f)
+        cam.keyframe_insert('rotation_euler',frame=f)
+        cam.data.keyframe_insert('ortho_scale',frame=f)
+    for (tag,side),pivot in groups.items():
+        path=(moves or {}).get(tag,[])
+        fixed=parts.get(tag,H)
+        for t,xyz in [(0,path[0][1] if path else fixed),*path,(1,path[-1][1] if path else fixed)]:
+            pivot.location=Vector(xyz)+Vector((spacing*side,0,0))
+            pivot.keyframe_insert('location',frame=frame+round((count-1)*t))
+    for t,value in [(0,bend[0]),(.14,bend[0]),(.84,bend[1]),(1,bend[1])]:
+        slack.value=value
+        slack.keyframe_insert('value',frame=frame+round((count-1)*t))
+    frame=finish+1
+
+def move(p,q=O):return [(.14,p),(.84,q)]
+if film=='assembly':
+    shot(2.2,'Tab5 gamepad','Two grips, five populated boards and one USB link.',
+         angle(35,21,454),angle(26,7,414),allparts)
+    shot(2.7,'Fit the shoulder buttons','Feed the four plungers through the shells from inside.',
+         (-7,31,3,34,-9,252),(-7,30,0,23,0,230),{'shell':O},
+         {'caps':[(.08,(0,-23,28)),(.48,along(-23)),(.58,along(-23)),(.88,O)]},68)
+    shoulders=dict(shell=O,caps=O)
+    shot(2.8,'Secure the shoulder boards','Face the switches outward. Use two M2.5 × 6 mm screws per board.',
+         (-7,27,2,35,4,235),(-7,27,2,22,-6,224),shoulders,
+         {'switches':[(.06,(0,-18,23)),(.35,along(-18)),(.42,along(-18)),(.62,O)],
+          'bolts':[(.04,(0,-36,23)),(.36,along(-36)),(.6,along(-24)),(.94,O)]},68)
+    shot(2.9,'Mount the carrier','Align USB-C with the left shell opening. Bond the four insulated lands.',
+         (-118,2,0,26,-21,244),(-118,1,-10,10,-4,240),dict(shoulders,switches=O,bolts=O),
+         {'cpu':[(.12,(0,-6,26)),(.69,(0,-6,0)),(.73,(0,-6,0)),(.92,O)]})
+    shot(2.6,'Load the face buttons','Underside view. Fit five captive plungers in each deck.',
+         (-7,-10,-9,147,-7,344),(-7,-10,-6,167,0,328),{'deck':O},
+         {'keys':move(up(-38))},68)
+    shot(3.2,'Fit the Grip boards','Guide both sticks through the decks. Secure each PCB with six M2.5 × 6 mm screws.',
+         (-7,-9,-13,145,12,348),(-7,-9,-9,160,0,329),dict(deck=O,keys=O),
+         {'boards':[(.07,up(-37)),(.57,O)],'mounts':[(.07,up(-56)),(.54,up(-22)),(.9,O)]},68)
+    shot(3.3,'Connect the harnesses','Wire both sides before closing. Keep the loom clear of the lower rail tabs.',
+         (-7,-6,18,54,5,406),(-7,-8,0,32,-7,417),dict(base,outer=H,lower=H,bottom=H),
+         {key:move(up(65)) for key in ('deck','boards','mounts','keys')})
+    shot(2.4,'Fasten the outer corners','Install four M2.5 × 8 mm screws. Leave the inner holes free.',
+         angle(28,-9,436),angle(13,0,402),dict(base,lower=H,bottom=H),
+         {'outer':move(up(47))})
+    shot(2.9,'Attach the lower rail','Speaker slots face out. Fit two M2.5 × 12 mm screws through the tabs.',
+         (-7,-33,0,36,4,399),(-7,-25,0,22,-4,389),base,
+         {'bottom':[(.08,along(-39)),(.6,O)],'lower':[(.08,(0,-39,31)),(.6,up(31)),(.9,O)]})
+else:
+    shot(2.5,'Release the upper rail','Power off the Tab5. Remove the two inner screws nearest the shoulders.',
+         angle(26,12,427),(-7,12,2,33,0,403),ready,{'upper':move(O,up(40))})
+    shot(2.1,'Slide the rail away','Support the grips on a flat surface. Leave the lower rail attached.',
+         (-7,3,0,22,-6,415),(-7,21,0,9,1,446),dict(base,top=O),{'top':move(O,along(70))})
+
+# Insertion. Both adapters travel together until the last part of the slide.
+raised=(0,12,46)
+start=(-24,12,46)
+high=dict(base,tablet=raised)
+shot(2.9,'Connect USB-A','Fit the battery first. Plug the ribbon adapter into the left edge of the powered-off Tab5.',
+     (-68,23,40,33,-21,240),(-68,24,40,18,-8,222),high,
+     {key:move(start,raised) for key in ('film','tail','plug')})
+shot(2.7,'Lower the Tab5','Keep the battery toward the back and leave the USB-C end clear.',
+     (-7,0,20,59,15,424),(-7,-2,0,39,8,416),base,
+     {key:move(raised,along(12)) for key in ('tablet','plug','film','tail')})
+shot(2.6,'Seat the lower edge','Slide the frame into the channel. Check that the USB plug carries no load.',
+     (-7,-4,0,19,-8,391),(-7,-5,0,9,0,380),seated,
+     {key:move(along(12)) for key in ('tablet','plug','film')},bend=(0,1))
+shot(2.6,'Refit the upper rail','Slide the channel over the frame. Align the power and lock openings.',
+     (-7,15,0,22,6,429),(-7,5,0,13,-4,405),seated,{'top':move(along(48))},bend=(1,1))
+shot(2.5,'Secure both tabs','Gently snug the two M2.5 × 12 mm screws. Check that the frame stays flat.',
+     (-7,8,7,46,-8,400),(-7,2,2,27,2,398),closed,{'upper':move(up(40))},bend=(1,1))
+shot(2.9,'Connect USB-C','Plug into the left grip. Leave slack in the ribbon and check for pinching.',
+     (-104,40,-15,-119,-9,154),(-104,43,-16,-138,4,158),closed,
+     {'tail':move(along(12))},bend=(1,0))
+shot(2.7,'Check the battery bay','Confirm the pack clears the rail and the ribbon is free.',
+     (-7,-3,-13,157,9,445),(-7,-3,-13,176,0,406),dict(allparts,screen=H))
+shot(2.8,'Ready for a fit check','Power on the Tab5 and start your USB host app.',
+     angle(32,-13,451),angle(17,5,408),allparts)
+# Stop the outgoing camera velocity at cuts, including the 180 degree flips.
+for obj in [cam,cam.data,*groups.values(),ffc.data.shape_keys]:
+    anim=obj.animation_data
+    bag=anim.action.layers[0].strips[0].channelbag(anim.action_slot)
+    for curve in bag.fcurves:
+        for pt in curve.keyframe_points:
+            pt.handle_left_type=pt.handle_right_type='FREE'
+            pt.handle_left.y=pt.handle_right.y=pt.co.y
+        curve.update()
+s.frame_start=1
+s.frame_end=frame-1
+s.frame_set(1)
+(out/'shots.json').write_text(json.dumps(timeline),encoding='utf8')
+if 'check' in args:
+    from mathutils.bvhtree import BVHTree
+    from itertools import combinations
+    names=['Tab5','NP-F550','North','South','Left tub','Right tub','USB A 4109','USB C 4108','Power','Lock','FFC USB 3560']
+    contacts=[]
+    for first,last,title,_ in timeline:
+        if title not in ['Connect USB-A','Lower the Tab5','Seat the lower edge','Refit the upper rail','Connect USB-C','Slide the rail away','Attach the lower rail']:continue
+        print('Checking',title,flush=True)
+        for f in range(first,last+1):
+            s.frame_set(f)
+            deps=b.context.evaluated_depsgraph_get()
+            trees={}
+            for n in names:
+                o=b.data.objects[n].evaluated_get(deps)
+                if o.matrix_world.translation.z < -500:continue
+                trees[n]=BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[p.vertices[:] for p in o.data.polygons])
+            for a,c in combinations(trees,2):
+                if {a,c}<={'Tab5','Power','Lock','NP-F550','USB A 4109'}:continue
+                if 'FFC' in c and a.startswith('USB'):continue
+                if trees[a].overlap(trees[c]):contacts.append((title,f,a,c))
+    assert not contacts,contacts[:12]
+    s.frame_set(1)
+    if 'save' in args:
+        b.ops.wm.save_as_mainfile(filepath=str(out.with_suffix('.blend')),compress=True)
+elif 'preview' in args:
+    s.render.resolution_percentage=40
+    for first,last,*_ in timeline:
+        for f in (first,(first+last)//2,last):
+            s.frame_set(f)
+            s.render.filepath=str(out/('p%04d.png'%f))
+            b.ops.render.render(write_still=True)
+else:
+    b.ops.wm.save_as_mainfile(filepath=str(out.with_suffix('.blend')),compress=True)
+    if 'render' in args:
+        if 'intro' in args:
+            assert film=='docking'
+            s.frame_end=timeline[1][1]
+        b.ops.render.render(animation=True)

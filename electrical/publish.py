@@ -70,6 +70,9 @@ quick = root/'mechanical/quick'
 mockup = list(quick.glob('*.stl'))
 assert len(mockup)==6 and (quick/'PRINT.md').is_file()
 archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
+for film in ('assembly','docking'):
+    for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
+        shutil.copyfile(src,site/src.name)
 for source in ('BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
                'renders/rear.png','renders/exploded.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
