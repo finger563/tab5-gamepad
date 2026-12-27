@@ -1,0 +1,13 @@
+*.blend[0-9]*
+*.kicad_prl
+*-backups/
+~*
+*.log
+/ref.png
+/drc.txt
+/erc.txt
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+__pycache__/
