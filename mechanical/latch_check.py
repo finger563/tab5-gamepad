@@ -118,12 +118,24 @@ for x,hand in [(-96,'Left'),(82,'Right')]:
     for tree,z in [(deck,1),(part,5)]:
         for dx in (-1,1):
             distance=tree.ray_cast(Vector((x,30,z)),Vector((dx,0,0)))[3]
-            assert distance and distance>1.8 # 3.13 max OD
+            assert distance and distance>1.8 # Lee 3.13, Acxess 3.175 max OD
+    # Acxess PC012-120-5750-SST-0250-CG-N-IN. Use the catalog's
+    # conservative travel/load limits, including 0.10 mm seat error.
+    k=5.45925*4.448221615/25.4
+    longest=6.35+.381
+    shortest=6.35-.381
+    travel=longest-(pressed-.10)
+    assert shortest>locked+.10
+    assert travel<.1462*25.4 and travel*k*1.10<.7979*4.448221615
+    assert pressed-.10>.069*25.4
     for label,length in [('Latched',locked),('Pressed',pressed)]:
         rate=2.56
         rows.append([hand,label,round(length,3),round(length-2.90,3),
                      round(rate*(6.35-length),3),round(2.30*(5.89-length),3),
-                     round(2.82*(6.81-length),3)])
+                     round(2.82*(6.81-length),3),'LC016A01S'])
+        rows.append([hand,label,round(length,3),round(length-.069*25.4,3),
+                     round(k*(6.35-length),3),round(.9*k*(shortest-length),3),
+                     round(1.1*k*(longest-length),3),'PC012-120-5750-SST-0250-CG-N-IN'])
     for shape,L in [('Basis',locked),('Free',6.35),('Released',pressed)]:
         block=items[spring].data.shape_keys.key_blocks[shape]
         if shape!="Basis":assert block.value==0,(spring,shape,block.value)
@@ -135,5 +147,5 @@ for x,hand in [(-96,'Left'),(82,'Right')]:
 (root/'build').mkdir(exist_ok=True)
 with (root/'build/latches.csv').open('w',newline='') as file:
     writer=csv.writer(file)
-    writer.writerow(['Grip','State','Length mm','Margin over solid mm','Nominal N','Low N','High N'])
+    writer.writerow(['Grip','State','Length mm','Margin over solid mm','Nominal N','Low N','High N','Spring'])
     writer.writerows(rows)

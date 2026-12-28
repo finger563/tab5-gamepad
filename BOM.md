@@ -4,7 +4,7 @@ US sourcing, checked December 27, 2026. Links go to suppliers or fabrication fil
 
 ## Estimated cost for one A5.5 build
 
-**Budget $123–163 delivered in the continental US before tax**, excluding the Tab5, battery, tools and consumables already on hand. This assumes home printing, hand assembly, socketed Adafruit modules and the spring four-pack below. Prices are estimates in USD. Check the seller at checkout, especially for surplus and PCB shipping.
+**Budget $118–160 before the spring supplier’s shipping and handling**, US pre-tax, excluding Tab5, battery, tools and consumables already on hand. Assumes home printing, hand assembly, socketed Adafruit modules and two Acxess springs. These are small-quantity estimates. Verify stock, pack sizes, fees and shipping at checkout.
 
 | Order | Estimate |
 |---|---:|
@@ -16,14 +16,16 @@ US sourcing, checked December 27, 2026. Links go to suppliers or fabrication fil
 | Four TDK capacitors ($0.27 each) | $1.08 |
 | Two resistor networks and R3 | ~$1 |
 | Three minimum PCB batches | $6–15 |
-| One pack of four springs, two spare | $14 |
+| Two Acxess springs ($4.76 sale or $5.48 regular each) | $9.52–10.96 |
 | Screw packs and PETG used | $9–15 |
-| **Subtotal** | **$105–125** |
+| **Subtotal** | **$100–122** |
 | Other shipping allowance | $18–38 |
 
 ### Spring and capacitor sourcing
 
-* Buy one [LC-016A-01-S four-pack](https://www.ebay.com/itm/273810640990) if available. The listing is for unused open-box stock with US standard shipping included. Verify the part number and delivered price. The [factory option](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) is $8.04 each plus [a $20 handling charge below $40](https://www.leespring.com/faq), or $36.08 for two before any further shipping. The four-pack saves $22.08 on the first order. Both sources specify the same spring. Check the 3.05 mm OD, 6.35 mm free length and return action in the [single-latch sample](mechanical/gauges/FIT.md) before installing.
+* **Lighter catalog option** — [Acxess PC012-120-5750-SST-0250-CG-N-IN](https://www.thespringstore.com/pc012-120-5750-sst-0250-cg-n-in.html). Buy two matching 302 stainless, closed and ground springs. Search the [supplier catalog](https://www.thespringstore.com/media/download-pdf-entire/Stock-Compression-Spring-Catalog.pdf#page=16) by full code. The listing estimates five business days to ship. The [store FAQ](https://www.thespringstore.com/frequently-asked-questions-faq.html) notes a handling fee below $25. Check the delivered price before ordering.
+* **Reference spring** — [Lee Spring LC016A01S](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) as shown in Blender and the assembly film. $8.04 each plus [a $20 handling charge below $40](https://www.leespring.com/faq), or $36.08 per pair before any additional shipping.
+* Both fit the same nominal seats. The Acxess option has lighter return force. Print the [single-latch sample](mechanical/gauges/FIT.md) and verify both locks with a dummy load. See [spring limits](HARDWARE_REVIEW.md#a55-sliding-north-rail) and [force estimates](https://finger563.github.io/tab5-gamepad/latches.csv).
 * Four [TDK FG18X7R1H104KNT06](https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT06/5811870) save $4.88 against four [KEMET C320C104K5R5TA](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA/818040) at $1.49 each. Order cut tape. Both are 100 nF ±10%, 50 V X7R. The [TDK dimensions](https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/info?part_no=FG18X7R1H104KNT06) give a maximum 4.00 × 2.50 mm body footprint and 5.50 mm seated height. The Grip has 6.30 mm of deck space here. The fit check uses the TDK envelope including 0.20 mm extra seating height and 0.15 mm lateral allowance per side. Renders show a generic capacitor.
 * **Dry-fit C5 and C6 on the switch side.** The 1.00 mm plated holes are 2.54 mm apart. Nominal lead spacing is 2.50 mm (2.30–3.00 mm range), with leads up to 0.60 mm diameter. If necessary, support the leads and gently adjust their spacing away from the ceramic before insertion. Avoid stressing the body. Aim for 5.50 mm or less above the PCB, reject anything above 5.70 mm, and trim rear solder tails to 1.20 mm or less. Check both decks close without pressure.
 
@@ -50,6 +52,19 @@ US sourcing, checked December 27, 2026. Links go to suppliers or fabrication fil
 | 1 if needed | 1 | Host and battery | [M5Stack K145 kit](https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4) | Select **With NP-F550 Battery**. Omit if already owned. No additional controller cell |
 
 The estimate uses $4.50 per 5628 and the ten-piece price break of $0.299 per B3F-1000, or **$13.19** for all controls. Supplier inventory and prices can change.
+
+### I²C ADC options for a future Grip revision
+
+Keep **Adafruit 1083 × 2** on A5.5. The alternatives below need different connections. None has been qualified in the existing sockets.
+
+| Candidate | Unit price | Tradeoff |
+|---|---:|---|
+| [Adafruit PCF8591 #4648](https://www.adafruit.com/product/4648) | $6.50 | Saves $6.90 per pair. Only 8 bits, [different pinout and address jumpers](https://learn.adafruit.com/adafruit-pcf8591-adc-dac/pinouts). Requires a new read routine and axis scaling |
+| [ProtoCentral tinyADC](https://protocentral.com/product/protocentral-tinyadc-tla2024-12-bit-delta-sigma-adc-breakout-board-qwiic-stemma-qt/) | ₹695 | Socketed-board candidate for a redesigned footprint. TLA2024, 12 bits, up to 3300 samples/s and two selectable addresses. Verify landed price and mechanical fit |
+| [TI TLA2024IRUGR](https://www.digikey.com/en/products/detail/texas-instruments/TLA2024IRUGR/8106225) | $2.12 IC only | $4.24 per pair before PCB, passives and assembly. Needs a small surface-mount adapter or redesigned Grip |
+| [TI ADS1015IDGSR](https://www.digikey.com/en/products/detail/texas-instruments/ADS1015IDGSR/2231559) | $3.27 IC only | Same converter family as the current board. A custom socketed adapter could preserve the Grip pinout and existing ESPP driver |
+
+The [TLA2024](https://www.ti.com/lit/ds/symlink/tla2024.pdf) supports the current address pair (ADDR to GND or VDD), single-ended AIN0/AIN1 and 12-bit left-aligned data. Validate initialization, reserved bits, conversion timing and scaling with [the paired ESPP scan](main/inputs.hpp) before substitution.
 
 ## Removable harnesses
 
@@ -87,7 +102,7 @@ Print in PETG or upload the linked files to [JLC3DP](https://jlc3dp.com/3d-print
 | 1 each | [Left deck](mechanical/print/Left%20deck.stl) · [Right deck](mechanical/print/Right%20deck.stl) | Faceplates with six Grip locator pins and two shoulder capture ribs each |
 | 1 each | [South](mechanical/print/South.stl) · [North](mechanical/print/North.stl) | Fixed A5.1 South with three wire saddles and sliding A5.5 North |
 | 2 each | [Dovetail](mechanical/print/Dovetail.stl) · [Latch button](mechanical/print/Latch%20button.stl) | Print identical pairs without mirroring. Use a contrasting button color to see engagement |
-| 2 | [Lee Spring LC016A01S · $14 four-pack](https://www.ebay.com/itm/273810640990) · [Factory fallback](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) | One per button. Ground ends, 3.05 mm OD, 0.41 mm wire, 6.35 mm free length, 2.90 mm solid height, 2.56 N/mm |
+| 2 | [Acxess PC012-120-5750-SST-0250-CG-N-IN](https://www.thespringstore.com/pc012-120-5750-sst-0250-cg-n-in.html) or [Lee LC016A01S](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) | One matched pair. 3.05 mm nominal OD and 6.35 mm free length. See spring options above |
 | 14 | [Plunger](mechanical/print/Plunger.stl) | 10 face, 4 shoulder. Print at least two extra to check fit. Legends are optional paint |
 | 4 | [M2.5 × 8 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Outer deck screws |
 | 4 | [M2.5 × 12 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Two through South and one through each fixed dovetail. Leave installed when docking |

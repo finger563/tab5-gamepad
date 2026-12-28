@@ -83,7 +83,10 @@ latch_files+=[root/'mechanical/print'/name for name in ('Dovetail.stl','Latch bu
 archive(site/'latch-fit.zip',latch_files,root/'mechanical')
 shutil.copyfile(root/'build/latches.csv',site/'latches.csv')
 with (site/'latches.csv').open(newline='') as f:
-    assert len(list(csv.DictReader(f)))==4
+    rows=list(csv.DictReader(f))
+    assert len(rows)==8 and {(r['Spring'],r['Grip'],r['State']) for r in rows}=={
+        (part,hand,state) for part in ('LC016A01S','PC012-120-5750-SST-0250-CG-N-IN')
+        for hand in ('Left','Right') for state in ('Latched','Pressed')}
 archive(site/'shoulder-fit.zip',[gauges/name for name in ('Shoulder gauge.stl','Guide section.stl',
     'Capture deck.stl','FIT.md')]+[root/'mechanical/print/Plunger.stl'],root/'mechanical')
 archive(site/'gauges.zip',list(gauges.glob('*.stl'))+[gauges/'FIT.md'],gauges)
