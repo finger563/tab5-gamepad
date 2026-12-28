@@ -14,13 +14,15 @@ The videos start with populated boards and an installed battery. Harness routing
 
 **[Quick-print fit kit](https://finger563.github.io/tab5-gamepad/quick.zip)** · [Print instructions](mechanical/quick/PRINT.md) · Six pieces with fixed sticks and buttons. Start with the two faceplates to check thumb reach.
 
-**A5.3 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five main PCBs, four socketed modules, four removable harnesses and enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
+**A5.4 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five main PCBs, four socketed modules, four removable harnesses and enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
 
 ![Rear view with the battery in the side bay](renders/rear.png)
 
-**A5.3 shoulder retention** — Both switch boards slide into the tubs from above. The faceplates trap the ends when you close the grips. Leave the A3 Shoulder mounting holes empty. Print both A5.3 decks and both A5.3 tubs as a set. The [small shoulder kit](https://finger563.github.io/tab5-gamepad/shoulder-fit.zip) lets you try the guides and tabs before committing to full shells. [Fit instructions](mechanical/gauges/FIT.md)
+**A5.4 screwless Grip PCBs** — Six printed pins per deck locate the existing 1.2 mm PCBs. Nine ledges in each tub support the control loads. The assembled controller uses 11 screws, eight for the enclosure and three for the carrier. [Flex maps](https://finger563.github.io/tab5-gamepad/flex.svg) and [load cases](https://finger563.github.io/tab5-gamepad/flex.csv) show why a gap under a board matters. Check the [fit instructions](mechanical/gauges/FIT.md) before assembly.
 
-**A5.2 wiring** — Build two copies of the same Grip PCB. Each has an Adafruit 5545 PCF8574 and 1083 ADS1015 on 0.1-inch sockets, local stick traces and its own shoulder plug. Bridge JP1 pins 1–2 on the left (0x20 / 0x48) and 2–3 on the right (0x21 / 0x49). Rotate the right board 180°. The 38.1 × 30.48 mm XIAO carrier feeds each J1 through five wires carrying 3.3 V, SCL, SDA, ground and shared active-low INT. Use the A5.2 carrier and A5.3 left tub with three M2 × 4 screws. Keep the A5 firmware and A5.1 South rail. Stock JST PH leads replace hand crimps. Only the three 6-inch shoulder jumpers need cutting. [Harness gauges](https://finger563.github.io/tab5-gamepad/gauges.zip) let you try the wiring in the production enclosure before ordering PCBs. See the [fit procedure](mechanical/gauges/FIT.md) and [measured paths](https://finger563.github.io/tab5-gamepad/harness.csv) before cutting leads. See the [hardware review](HARDWARE_REVIEW.md) for clearance estimates and test priorities.
+**Shoulder retention** — Both switch boards slide into the tubs from above. The faceplates trap the ends when you close the grips. Leave the A3 Shoulder mounting holes empty. Print both A5.4 decks and both A5.4 tubs as a set. The [small shoulder kit](https://finger563.github.io/tab5-gamepad/shoulder-fit.zip) lets you try the guides and tabs before committing to full shells. [Fit instructions](mechanical/gauges/FIT.md)
+
+**A5.2 wiring** — Build two copies of the same Grip PCB. Each has an Adafruit 5545 PCF8574 and 1083 ADS1015 on 0.1-inch sockets, local stick traces and its own shoulder plug. Bridge JP1 pins 1–2 on the left (0x20 / 0x48) and 2–3 on the right (0x21 / 0x49). Rotate the right board 180°. The 38.1 × 30.48 mm XIAO carrier feeds each J1 through five wires carrying 3.3 V, SCL, SDA, ground and shared active-low INT. Use the A5.2 carrier and A5.4 left tub with three M2 × 4 screws. Keep the A5 firmware and A5.1 South rail. Stock JST PH leads replace hand crimps. Only the three 6-inch shoulder jumpers need cutting. [Harness gauges](https://finger563.github.io/tab5-gamepad/gauges.zip) let you try the wiring in the production enclosure before ordering PCBs. See the [fit procedure](mechanical/gauges/FIT.md) and [measured paths](https://finger563.github.io/tab5-gamepad/harness.csv) before cutting leads. See the [hardware review](HARDWARE_REVIEW.md) for clearance estimates and test priorities.
 
 | Start here | Contents |
 | --- | --- |
@@ -70,6 +72,8 @@ Use a fresh checkout or commit edits first. Both generators overwrite their outp
 blender --background --python-exit-code 1 --python mechanical/build.py
 blender --background --python-exit-code 1 --python mechanical/gauges.py
 python mechanical/check.py
+python -m pip install scipy==1.17.1
+python mechanical/flex.py
 blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/clearance.py
 for sample in short long inset; do
   blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/clearance.py -- "$sample"
@@ -82,7 +86,7 @@ python electrical/build.py Shoulder
 python electrical/fabricate.py
 ```
 
-Blender 5.3 and KiCad 10 were used for A5.3. [Harness CI](mechanical/clearance.py) checks 16 paths against one another, the printed gauges, the two breakout stacks per grip, lug and screw geometry, estimated solder tails and the enclosure. It tests four lead-length cases, shoulder insertion, deck capture and M2 driver access, then writes nominal and variant CSVs. [The animation check](mechanical/animate.py) also tests the rail installation sweep. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
+Blender 5.3 and KiCad 10 were used for A5.4. [Harness CI](mechanical/clearance.py) checks 16 paths against one another, the printed gauges, the two breakout stacks per grip, lug and screw geometry, estimated solder tails and the enclosure. It tests four lead-length cases, shoulder insertion, locator and shelf geometry, populated Grip closure and M2 driver access, then writes nominal and variant CSVs. [The animation check](mechanical/animate.py) also tests the rail installation sweep. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
 
 ## Design references and license
 

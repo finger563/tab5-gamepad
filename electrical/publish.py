@@ -85,6 +85,10 @@ for suffix in ('','-short','-inset','-long'):
     report=f'harness{suffix}.csv'
     shutil.copyfile(root/'build'/report,site/report)
 shutil.copyfile(root/'build/harness.svg',site/'harness.svg')
+shutil.copyfile(root/'build/flex.csv',site/'flex.csv')
+shutil.copyfile(root/'build/flex.svg',site/'flex.svg')
+with (site/'flex.csv').open(newline='') as f:
+    assert len(list(csv.DictReader(f)))==22
 with (site/'harness.csv').open(newline='') as f:
     assert len(list(csv.DictReader(f)))==16
 for film in ('assembly','docking'):
@@ -94,7 +98,7 @@ for film in ('assembly','docking'):
     for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
         shutil.copyfile(src,site/src.name)
 for source in ('electrical/wiring.svg','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
-               'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
+               'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','renders/locators.png','renders/supports.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
     .replace('@@SHA@@',commit[:8]).replace('@@SOURCE@@',repo+'/blob/'+commit),encoding='utf8')

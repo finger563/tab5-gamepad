@@ -140,6 +140,7 @@ for x in [-28,28]:
 label('01',0,2,.4,9)
 label('PLAYER',0,-4,.4,2.3,orange)
 for i in range(16):box('Keys',(-37.5+i*5,-27,.3),(4,1.1,.12),orange if i in (2,8) else face)
+seats=json.loads((root/'mechanical/seats.json').read_text())
 for k,n in [(-1,'Left'),(1,'Right')]:
     shift=-14 if k<0 else 0
     x=104*k+shift
@@ -233,12 +234,24 @@ for k,n in [(-1,'Left'),(1,'Right')]:
     rot=-k
     pcb=box(n+' Grip PCB',(x,-5,-7.9),(42,74,1.2),green)
     mounts=[(u,v) for u in (-17,17) for v in (-33,33)]+[(-17,9),(17,9)]
+    # A5.4: six shoulders seat the component face. Two diagonal datum
+    # pins and four relieved pins use the existing unplated Grip holes.
     for mx,my in mounts:
         u,v=x+rot*mx,-5+rot*my
         boolean(lid,cyl('standoff',(u,v,-4),3.05,6.6,face),'UNION')
-        boolean(lid,cyl('thread',(u,v,-4.7),1.06,7))
+        radius=1.22 if (mx,my) in [(-17,33),(17,-33)] else 1.03
+        boolean(lid,cyl('locator',(u,v,-7.7),radius,1.2,face,.14),'UNION')
         boolean(pcb,cyl('mount',(u,v,-8),1.45,4))
-        cyl('Grip screw',(u,v,-9.75),2.25,2.5,metal,.3)
+    # Shelves grow in from the side walls, above the wire runs. Leave the
+    # underside of the bus slot open. The return web stays outside the PCB.
+    for side,y,width,depth,start in seats[n]:
+        f=max(0,min(1,(y+51)/87))
+        wall=25 if side!=k else 31-6*f*f*(3-2*f)
+        end=wall+1.15
+        def shelf(a,z,height,label):
+            boolean(tub,box(label,(x+side*(a+end)/2,y,z-height/2),(end-a,width,height)),'UNION')
+        shelf(start,-8.5,depth,'rear seat')
+        shelf(21.9,-2.2,6.7,'return web')
     # A5.3: slide the existing A3 board down from the deck side. Retain
     # both ends outside the plunger flanges. Keep the old holes unused.
     shoulder=box(n+' Shoulder PCB',(x,35.9,-9.5),(35,1.6,12),green)
@@ -458,7 +471,10 @@ for obstacle in ('Left tub','Left Shoulder PCB','North','Tab5','Left Grip PCB'):
     clear('USB C 4108',obstacle)
 for hand in ('Left','Right'):
     clear(hand+' Grip PCB',hand+' Shoulder PCB')
-    clear(hand+' Grip PCB',hand+' tub')
+    grip=bpy_objects[hand+' Grip PCB']
+    lifted=BVHTree.FromPolygons([grip.matrix_world@v.co+Vector((0,0,.01)) for v in grip.data.vertices],
+                                [f.vertices[:] for f in grip.data.polygons])
+    assert not lifted.overlap(trees[bpy_objects[hand+' tub']])
     clear(hand+' Shoulder PCB',hand+' deck')
 for obstacle in ('Lock','Power','Tab5'):
     clear('North',obstacle)
@@ -476,7 +492,19 @@ for hand,side in [('left',-1),('right',1)]:
                     ('U3','Module U3'),('U4','Module U4'),('JS1','Stem')]:
         obj,=near(tag,side)
         fit[hand][ref]=datum(obj,side)
-    fit[hand]['mounts']=sorted(datum(o,side) for o in near('Grip screw',side))
+    # Locate the actual underside tip circles of the six printed pins.
+    lid=bpy_objects[hand.title()+' deck']
+    tips=[lid.matrix_world@v.co for v in lid.data.vertices if abs((lid.matrix_world@v.co).z+8.3)<.001]
+    centers=[]
+    while tips:
+        origin=tips[0]
+        group=[p for p in tips if (p-origin).length<3]
+        tips=[p for p in tips if (p-origin).length>=3]
+        pt=sum(group,Vector())/len(group)
+        centers.append([round(21-side*(pt.x-(-118 if side<0 else 104)),3),
+                        round(37+side*(pt.y+5),3)])
+    assert len(centers)==6,centers
+    fit[hand]['mounts']=sorted(centers)
 carrier=bpy_objects['Carrier']
 fit['carrier']={ref:[round(19.05+o.location.x-carrier.location.x,3),
                      round(15.24+carrier.location.y-o.location.y,3)]
@@ -543,7 +571,7 @@ for o in s.objects:
     elif o.name.startswith(('Selector','Module ','Socket row','Grip filter','Grip RN','PH right','PH left')):o.location.z+=10
     elif o.name.startswith('Plug '):o.hide_render=True
     elif 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39
-    elif 'Grip PCB' in o.name or 'Grip screw' in o.name or o.name.startswith(('B3F','Actuator','JP19')):o.location.z+=10
+    elif 'Grip PCB' in o.name or o.name.startswith(('B3F','Actuator','JP19')):o.location.z+=10
     elif o.location.z>=-6:
         o.location.z+=52 if o.name.startswith(('M2.','Drive')) else 33
 render('exploded')

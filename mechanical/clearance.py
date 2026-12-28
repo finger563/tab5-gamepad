@@ -1,4 +1,4 @@
-"""A5.3 installed harness checks. Run after build.py with Blender or Python + bpy."""
+"""A5.4 installed harness checks. Run after build.py with Blender or Python + bpy."""
 import bpy
 from mathutils import Vector
 from mathutils.kdtree import KDTree
@@ -107,6 +107,45 @@ for head in heads:
     print(head,'driver margin',round(distance-2,3),item)
     assert distance>2.05,(head,distance,item)
 
+# A5.4 rear ledges and deck locators. Check the effective dimensions used
+# in the plate calculation, plus the approach of the populated Grip.
+seats=json.loads((root/'mechanical/seats.json').read_text())
+assert not any(n.startswith('Grip screw') for n in trees)
+for hand,x,rot in [('Left',-118,1),('Right',104,-1)]:
+    tub,deck,pcb=[hand+suffix for suffix in (' tub',' deck',' Grip PCB')]
+    assert len(seats[hand])==9
+    assert (objects[pcb].dimensions-Vector((42,74,1.2))).length<.001
+    def zhit(part,u,v,z,sign,target):
+        hit=trees[part].ray_cast(Vector((u,v,z)),Vector((0,0,sign)))[0]
+        assert hit and abs(hit.z-target)<.01,(part,u,v,hit,target)
+    for side,y,w,h,a in seats[hand]:
+        for r in (a+.1,max(19,a+.2),20.7):
+            u=x+side*r
+            for v in (y-w/2+.1,y,y+w/2-.1):
+                zhit(tub,u,v,-6,-1,-8.5)
+                zhit(tub,u,v,-15,1,-8.5-h)
+        zhit(tub,x+side*22.2,y,0,-1,-2.2)
+        zhit(pcb,x+side*(20 if a>19 else 19 if a>16 else 16.5),y,-10,1,-8.5)
+    for mx in (-17,17):
+        for my in (-33,9,33):
+            u,v=x+rot*mx,-5+rot*my
+            zhit(deck,u,v,-10,1,-8.3)
+            zhit(deck,u+2,v,-10,1,-7.3)
+            zhit(pcb,u+2,v,-5,-1,-7.3)
+            assert not trees[pcb].ray_cast(Vector((u,v,-10)),Vector((0,0,1)))[0]
+    for n,part,dz in [(pcb,deck,-.01),(pcb,tub,.01)]:
+        mesh=BVHTree.FromPolygons([v+Vector((0,0,dz)) for v in verts[n]],faces[n])
+        assert not mesh.overlap(trees[part]),(n,part)
+    if not length_delta:
+        for n in trees:
+            if not n.startswith(('Grip tail','Selector','Module ','Socket row','Plug left','Plug right',
+                                 'Shroud PH left','Shroud PH right')):continue
+            if abs(verts[n][0].x-x)>35:continue
+            for i in range(45):
+                moved=BVHTree.FromPolygons([v+Vector((0,0,.25*i)) for v in verts[n]],faces[n])
+                assert not moved.overlap(trees[tub]),(hand,n,i)
+        print(hand,'six pins, nine rear supports and Grip closure passed')
+
 # A5.3 shoulder capture. Probe each guide independently on the finished meshes.
 assert not any(n.startswith('Shoulder screw') for n in trees)
 for hand,x in [('Left',-118),('Right',104)]:
@@ -167,7 +206,7 @@ for hand in ('Left','Right'):
             other=[n for n in trees if n.startswith(('Module U4','Socket row U4')) and same(n)]
             assert all(not trees[a].overlap(trees[b]) for a in group for b in other)
         assert len([n for n in group if 'Socket row' in n])==2 and any(' QT' in n for n in group)
-        for prefix in [(hand+' tub',),('Grip screw',),('Shroud ','Plug ','Carrier','XIAO','4k7',hand+' Shoulder PCB')]:
+        for prefix in [(hand+' tub',),('Shroud ','Plug ','Carrier','XIAO','4k7',hand+' Shoulder PCB')]:
             dist,a,b=min((gap(a,b),a,b) for a in group for b in trees if b.startswith(prefix) and same(b))
             print(hand,ref,b,round(dist,3))
             assert dist>=(3 if 'tub' in b else 1), (a,b,dist)
@@ -222,6 +261,12 @@ for part,x,s in [('Grip',-118,-1),('Grip',104,1),('Shoulder',-118,-1),('Shoulder
             else:pt=(x+a,36.7-c,-9.5+b)
             points.append(pt)
     gauge=BVHTree.FromPolygons(points,[(i,i+1,i+2) for i in range(0,len(points),3)])
+    if part=='Grip':
+        hand='Left' if x<0 else 'Right'
+        for suffix,shift in [(' deck',-.01),(' tub',.01)]:
+            check=BVHTree.FromPolygons([(a,b,c+shift) for a,b,c in points],
+                                        [(i,i+1,i+2) for i in range(0,len(points),3)])
+            assert not check.overlap(trees[hand+suffix]),(hand,'Grip gauge',suffix)
     if part=='Shoulder':
         hand='Left' if x<0 else 'Right'
         for obstacle in (' tub',' deck'):

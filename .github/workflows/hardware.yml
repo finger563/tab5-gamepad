@@ -33,13 +33,14 @@ jobs:
           done
       - name: Generate Blender assembly, renders and printable parts
         run: |
-          python -m pip install bpy==5.3.1
+          python -m pip install bpy==5.3.1 scipy==1.17.1
           python mechanical/build.py
           python mechanical/gauges.py
           python mechanical/check.py
-      - name: Check shoulder capture, wiring, module clearances and rail installation
+      - name: Check Grip flex, screwless capture, harness and rail installation
         run: |
           python mechanical/clearance.py
+          OPENBLAS_NUM_THREADS=1 python mechanical/flex.py
           for sample in short long inset; do
             python mechanical/clearance.py -- "$sample"
           done

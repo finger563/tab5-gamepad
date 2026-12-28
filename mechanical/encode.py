@@ -35,7 +35,7 @@ for x in list(range(40,160,24))+list(range(1784,1900,24)):
         draw.ellipse((x,y,x+2,y+2),fill='#ced6df')
 draw.rectangle((0,904,width,height),fill=ink)
 draw.rounded_rectangle((60,37,85,62),radius=7,fill=accent)
-draw.text((105,48),'TAB5   /   A5.3',font=header,anchor='lm',fill=ink)
+draw.text((105,48),'TAB5   /   A5.4',font=header,anchor='lm',fill=ink)
 draw.text((1860,48),titles[film],font=header,anchor='rm',fill=ink)
 
 def caption(idx):
@@ -82,9 +82,11 @@ def composite(idx,f,canvas):
     return frame
 
 if film=='assembly' and 'sample' not in sys.argv:
-    for label,name in [('Check the stops','guide'),('Inspect the deck tabs','capture')]:
+    for label,name in [('Check the stops','guide'),('Inspect the deck tabs','capture'),
+                       ('Check the locating pins','locators'),('Inspect the rear supports','supports')]:
         idx,=[i for i,shot in enumerate(shots) if shot[2]==label]
-        still=composite(idx,shots[idx][1],caption(idx))
+        frame=shots[idx][0 if name=='locators' else 1]
+        still=composite(idx,frame,caption(idx))
         still.resize((1280,720),Image.Resampling.LANCZOS).save(root/'renders'/(name+'.png'))
 if 'sample' in sys.argv:
     for idx,(a,z,*_) in enumerate(shots):
@@ -95,8 +97,9 @@ else:
     cmd=[imageio_ffmpeg.get_ffmpeg_exe(),'-nostdin','-loglevel','error','-y','-f','rawvideo',
          '-pixel_format','rgb24','-video_size','1920x1080','-framerate',str(fps),'-i','-',
          '-an','-c:v','libx264','-threads','6','-preset','fast','-crf','16','-pix_fmt','yuv420p',
-         '-movflags','+faststart','-metadata','title=Tab5 A5.3 / '+titles[film],str(out)]
-    with subprocess.Popen(cmd,stdin=subprocess.PIPE) as p:
+         '-movflags','+faststart','-metadata','title=Tab5 A5.4 / '+titles[film],str(out)]
+    flags=getattr(subprocess,'CREATE_NO_WINDOW',0)
+    with subprocess.Popen(cmd,stdin=subprocess.PIPE,creationflags=flags) as p:
         for idx,(first,last,label,note) in enumerate(shots):
             print(label,flush=True)
             canvas=caption(idx)

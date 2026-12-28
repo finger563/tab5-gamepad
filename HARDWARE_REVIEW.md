@@ -1,6 +1,29 @@
-# A5.3 pre-order review
+# A5.4 pre-order review
 
-**CAD checks passed. Physical validation is still open.** Use both A5.3 tubs and decks with the A5.2 carrier. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+**CAD checks passed. Physical validation is still open.** Use both A5.4 tubs and decks with the A5.2 carrier. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+
+### Screwless Grip boards
+
+Each deck has six Ø6.1 mm bearing shoulders. Two diagonal Ø2.44 mm pins and four Ø2.06 mm pins extend 1.0 mm into the existing Ø2.9 mm holes. Nine ledges per tub contact the opposite face at nominal thickness. They reach inward from the sidewalls above the carrier and harness. The right outer ledge passes between the C5 and C6 tails. **Keep the boards supported during assembly.** They are captive only after closing the enclosure.
+
+The [plate calculation](mechanical/flex.py) reads the same [support dimensions](mechanical/seats.json) as Blender. Each row gives side sign, world Y, width, depth and inward edge distance from the grip center in mm. CI probes the built ledges, board faces and locator depths, verifies pin positions against plotted drills, and sweeps the rear components past the ledges as the case closes.
+
+#### Predicted out-of-plane movement
+
+Peak absolute values in mm over the full board, with all seats fitted. Each control is tested independently. The design target for service cases is under 0.10 mm.
+
+| Applied load | Left | Right | Worst thin board, fitted |
+|---|---:|---:|---:|
+| 2 N button, worst of five | 0.0363 | 0.0362 | 0.0543 |
+| 5 N centered stick click | 0.0626 | 0.0601 | 0.0931 |
+| 2 N lateral stick load at 12 mm, worst of four directions | 0.0177 | 0.0187 | 0.0276 |
+| 10 N click overload | 0.1252 | 0.1202 | 0.1862 |
+
+[Displacement maps](https://finger563.github.io/tab5-gamepad/flex.svg) · [All cases and mesh comparison](https://finger563.github.io/tab5-gamepad/flex.csv)
+
+These are screening loads. The [Omron B3F-1000](https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf) has 0.98 N nominal operating force. The stick loads are assumptions to verify on the physical assembly. Lateral inputs apply a 24 N·mm couple across a 12 mm span. The solver uses a free-edge, homogeneous Kirchhoff plate with unilateral spring contacts. It assumes E = 17 GPa, thickness 1.2 mm and Poisson ratio 0.15. The softer case uses 14 GPa and 1.1 mm. Each front post is modeled at 200 N/mm. Rear cantilevers use 1.4 GPa with shear and a 180 N/mm wall spring in series. Effective rear bearing points are at 19 mm from center, 16.5 mm for the longer stick seat and 20 mm for the narrow carrier pass-through. These stiffnesses are engineering assumptions. A separate simply supported plate benchmark gives 0.01138 mm/N at the center versus 0.01137 mm/N from the Navier series. This checks the plate solver independently of the support assumptions. CI checks force and moment balance and compares 1 mm and 0.5 mm grids within 0.005 mm.
+
+**Fit is critical.** A 1.1 mm PCB in the nominal 1.2 mm space can move about 0.193 mm under a 5 N click, including gap take-up. A 10 N overload exceeds the service target even with all seats fitted. Check with the [gauge procedure](mechanical/gauges/FIT.md) and verify the actual assembly. The model omits hole and copper detail, component stiffening, pin shear, case twist, local solder stress, print anisotropy, creep and switch travel. It cannot establish fatigue life or physical button feel.
 
 ### Shoulder retention
 
@@ -16,15 +39,15 @@ CI checks the KiCad outline and thickness, probes the finished slot walls, stops
 
 ### Carrier retention
 
-Three M2 × 4 socket caps clamp the 1.6 mm carrier through Ø2.4 non-plated holes. Two support the USB end. The third sits near J2, leaving a flat support under the left loop. Nominal engagement is 2.4 mm in a 3.2 mm blind pilot with 1 mm of floor underneath. CI compares the plotted drills to the Blender axes and checks shanks, pilot depth, boss seat and access above each head with a Ø4 mm shaft before the deck and harness go on. The nearest track edge is 3.49 mm from a mount axis. The conservative pad estimate is 2.95 mm. CI reserves a 2.8 mm radius for the Ø5.2 boss plus hole play. The smallest sampled shaft margin is 0.66 mm beside R3. Test the tap on scrap, check for bottoming and inspect for flex during repeated USB insertion. Thread strength and wear remain untested.
+Insert the carrier from the heel and slide 39 mm under the shelves, maintaining 1.3 mm clearance over the bosses until aligned. Three M2 × 4 socket caps clamp the 1.6 mm carrier through Ø2.4 non-plated holes. Two support the USB end. The third sits near J2, leaving a flat support under the left loop. Nominal engagement is 2.4 mm in a 3.2 mm blind pilot with 1 mm of floor underneath. CI compares the plotted drills to the Blender axes and checks shanks, pilot depth, boss seat and access above each head with a Ø4 mm shaft before the deck and harness go on. The nearest track edge is 3.49 mm from a mount axis. The conservative pad estimate is 2.95 mm. CI reserves a 2.8 mm radius for the Ø5.2 boss plus hole play. The smallest sampled shaft margin is 0.66 mm beside R3. Test the tap on scrap, check for bottoming and inspect for flex during repeated USB insertion. Thread strength and wear remain untested.
 
 ### Nominal installed geometry
 
 | Installed check | Result in mm |
 |---|---:|
-| Left U3 / U4 to shell, sampled | 4.46 / 3.86 |
+| Left U3 / U4 to shell, sampled | 4.10 / 3.86 |
 | Right U3 / U4 to shell, sampled | 3.86 / 3.86 |
-| Closest socket row to mounting screw | 2.22 |
+| Closest rear module to support or shell | 3.86 |
 | Left U4 to conservative PH envelope | 3.93 |
 | Wire insulation to wire insulation | 0.319 |
 | Insulation to rigid part, left shoulder solder tail | 0.354 |

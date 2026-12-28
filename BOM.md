@@ -1,6 +1,6 @@
-# A5.3 shopping list · one Tab5 gamepad
+# A5.4 shopping list · one Tab5 gamepad
 
-US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.3 tubs with their A5.3 decks. Keep the A5.2 carrier. The A5 Grip boards, A3 shoulders and A5.1 South rail still fit.
+US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.4 tubs with their A5.4 decks. Keep the A5.2 carrier. The A5 Grip boards, A3 shoulders and A5.1 South rail still fit.
 
 ## Electronics
 
@@ -58,23 +58,22 @@ Print in PETG or upload the linked files to [JLC3DP](https://jlc3dp.com/3d-print
 
 | Install | Order or print | Purpose |
 |---:|---|---|
-| 1 each | [Left tub](mechanical/print/Left%20tub.stl) · [Right tub](mechanical/print/Right%20tub.stl) | Lower shells with shoulder guides |
-| 1 each | [Left deck](mechanical/print/Left%20deck.stl) · [Right deck](mechanical/print/Right%20deck.stl) | Faceplates with six board bosses and two capture ribs per side |
+| 1 each | [Left tub](mechanical/print/Left%20tub.stl) · [Right tub](mechanical/print/Right%20tub.stl) | Lower shells with shoulder guides and nine Grip support ledges each |
+| 1 each | [Left deck](mechanical/print/Left%20deck.stl) · [Right deck](mechanical/print/Right%20deck.stl) | Faceplates with six Grip locator pins and two shoulder capture ribs each |
 | 1 each | [South](mechanical/print/South.stl) · [North](mechanical/print/North.stl) | Two removable retention rails. Print the A5.1 South rail with three wire saddles |
 | 14 | [Plunger](mechanical/print/Plunger.stl) | 10 face, 4 shoulder. Print at least two extra to check fit. Legends are optional paint |
-| 12 | [M2.5 × 6 mm · buy two 10-packs](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Six per Grip PCB. Shoulder boards slide into guides and need no screws |
 | 4 | [M2.5 × 8 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Outer deck screws |
 | 4 | [M2.5 × 12 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Two per rail through the inner deck mounts |
 | 3 | [Accu SSCF-M2-4-A2](https://www.accu.co.uk/metric-cap-head-screws/3790-SSCF-M2-4-A2) | Carrier only, M2 × 0.4 × 4 mm socket caps, 1.5 mm hex. No washers |
 
-The three M2.5 links use the same length selector. Choose A2 stainless socket caps with 0.45 mm pitch. Tap the printed pilots before fitting. No nuts or heat-set inserts are used.
+**11 screws total.** Each Grip PCB and Shoulder PCB is captured by the enclosure. Omit all M2.5 × 6 screws. The two M2.5 links use the same length selector. Choose A2 stainless socket caps with 0.45 mm pitch. Tap the printed pilots before fitting. No nuts or heat-set inserts are used.
 
 ## Consumables
 
 | Buy if needed | Item | Application |
 |---:|---|---|
 | 1 | [Gorilla 42001 clear two-part epoxy](https://www.homedepot.com/p/100670610) | Reinforce stationary stick housing edges. Test adhesion on printed scrap first |
-| 1 roll | [Bertech PPTA-1/4 tape](https://www.digikey.com/en/products/detail/bertech/PPTA-1-4/14670888) | Insulate PCB backs, label the black leads, bridge the three 7 mm saddles with 6.35 mm tape, secure the loom and shim loose rails or shoulder board ends if needed |
+| 1 roll | [Bertech PPTA-1/4 tape](https://www.digikey.com/en/products/detail/bertech/PPTA-1-4/14670888) | Insulate PCB backs, label the black leads, bridge the three 7 mm saddles with 6.35 mm tape, secure the loom and shim loose rails, shoulder board ends or individual Grip ledges after a fit check |
 | 1 spool | [Adafruit 1930 SAC305 flux-core solder](https://www.adafruit.com/product/1930) | Board and wire joints |
 
 Assumes access to a soldering iron, wire strippers, flush cutters, multimeter, calipers, 1.5 and 2 mm hex keys, M2 × 0.4 and M2.5 × 0.45 bottoming taps with depth stops and a USB data port for flashing. See the [assembly and pin map](ASSEMBLY.md) before placing an order.
