@@ -47,12 +47,20 @@ jobs:
           done
           python mechanical/animate.py -- assembly check save
           python mechanical/animate.py -- docking check save
-      - name: Verify rear SMT lands and generate fabrication, paste and assembly files
+      - name: Verify SMT lands and generate fabrication files and JLCPCB Grip BOMs and CPL
         run: |
           docker run --rm --user "$(id -u):$(id -g)" --entrypoint /bin/bash -v "$PWD:/work" -w /work \
             -e HOME=/tmp -e GITHUB_SHA -e INTERACTIVE_HTML_BOM_NO_DISPLAY=1 \
             kicad/kicad:10.0.9@sha256:a76312572fee46b01e877c387935de542c5715d5c538ae7a6b3557663e92cc10 \
             -ec 'kicad-cli version && /usr/bin/python3 electrical/publish.py'
+      - name: Verify JLCPCB kit and upload files
+        run: |
+          cd build/site/Grip
+          unzip -t Grip-A6-JLCPCB.zip
+          unzip -t JLC-Gerbers.zip Grip.gbp
+          for file in JLC-BOM-exact.csv JLC-BOM-basic-passives.csv JLC-CPL.csv JLC-Gerbers.zip; do
+            unzip -p Grip-A6-JLCPCB.zip "$file" | cmp - "$file"
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: tab5-manufacturing

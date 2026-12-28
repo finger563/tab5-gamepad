@@ -2,6 +2,19 @@
 
 US estimates for the integrated Grip. For through-hole Grip boards use the [complete A5.5 release](https://github.com/finger563/tab5-gamepad/releases/tag/A5.5). Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.4 tubs with new A5.5 decks, North rail and latch parts. Keep the A5.2 carrier. Use the A6 Grip pair, A3 shoulders and A5.1 South rail. All production enclosure parts carry over from A5.5.
 
+## JLCPCB assembly option
+
+[Order kit](https://finger563.github.io/tab5-gamepad/Grip/Grip-A6-JLCPCB.zip) · [Part numbers, inventory and ordering instructions](https://github.com/finger563/tab5-gamepad/blob/main/electrical/JLCPCB.md)
+
+Budget **$28–31 for two assembled Grips** or **$41–44 for five** with Basic passives, before shipping and tax. For the original parts allow $35–38 or $49–52 respectively. Replace the Grip bare board cost and the $11.76 of rear SMT parts in the hand-build estimate. Keep the other two PCB orders and all through-hole parts.
+
+| Rear positions per board | Original JLC part | Lower-cost JLC option |
+|---|---|---|
+| U3 | [C2652271](https://jlcpcb.com/partdetail/PCF8574DWR/C2652271) | Same TI PCF8574DWR |
+| U4 | [C193969](https://jlcpcb.com/partdetail/TexasInstruments-ADS1015IDGSR/C193969) | Same TI ADS1015IDGSR |
+| C7, C8 | [C3018562](https://jlcpcb.com/partdetail/KEMET-C0805C104K5RACTU/C3018562) | [C49678](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678) |
+| R4, R5 | [C60816](https://jlcpcb.com/partdetail/YAGEO-RC0805FR074K7L/C60816) | [C17673](https://jlcpcb.com/partdetail/C17673) |
+
 ## Estimated cost for one A6 build
 
 **Budget $95–136 before the spring supplier’s shipping and handling**, US pre-tax, excluding Tab5, battery, tools and consumables already on hand. Assumes home printing, hand assembly, directly soldered ICs and two Acxess springs. These are small-quantity estimates. Verify stock, pack sizes, fees and shipping at checkout.

@@ -1,5 +1,6 @@
 """Build a standalone static manufacturing guide from the checked-in KiCad projects."""
 import csv
+import jlcpcb
 import json
 from interface_checks import check_fit, check_carrier_copper, check_shoulder_outline, check_grip_smd
 import hashlib
@@ -58,13 +59,13 @@ for name, title, thickness, dimensions, qty, count in [
         paste=(folder/'Grip-B_Paste.gbr').read_text()
         assert 'FileFunction,Paste,Bot' in paste and paste.count('D03*')==34
         (folder/'Grip-job.gbrjob').unlink(missing_ok=True)
-        smt={'U3':('Texas Instruments','PCF8574DWR'),'U4':('Texas Instruments','ADS1015IDGSR'),
-             'C7 C8':('KEMET','C0805C104K5RACTU'),'R4 R5':('Yageo','RC0805FR-074K7L')}
+        smt=jlcpcb.parts
+
         fitted={r for group in smt for r in group.split()}
         with (folder/'smt-bom.csv').open('w',newline='') as f:
             writer=csv.writer(f)
             writer.writerow(['References','Manufacturer','MPN','Qty per PCB','Qty per controller'])
-            for group,(mfr,part) in smt.items():
+            for group,(mfr,part,_,_) in smt.items():
                 n=len(group.split())
                 writer.writerow([group,mfr,part,n,2*n])
         with (folder/'smt-placement.csv').open('w',newline='') as f:
@@ -73,7 +74,10 @@ for name, title, thickness, dimensions, qty, count in [
             subset=[p for p in positions if p['Ref'] in fitted]
             assert len(subset)==6 and all(p['Side']=='bottom' for p in subset)
             writer.writerows(subset)
-        links.extend([('Grip-B_Paste.gbr','Rear paste'),('smt-bom.csv','SMT BOM'),
+        jlcpcb.export(folder,folder/target,subset)
+        links.extend([('Grip-A6-JLCPCB.zip','JLCPCB order kit'),('JLC-Gerbers.zip','JLC Gerbers + paste'),
+                      ('JLC-CPL.csv','JLC CPL'),('JLC-BOM-basic-passives.csv','JLC BOM · Basic passives'),
+                      ('JLC-BOM-exact.csv','JLC BOM · original'),('Grip-B_Paste.gbr','Rear paste'),('smt-bom.csv','SMT BOM'),
                       ('smt-placement.csv','SMT placement')])
     downloads=''.join(f'<a href="{name}/{file}">{label}</a>' for file,label in links)
     views=''.join(f'<a href="{name}/{v}.png">{v.title()}</a>' for v in ['front','back','angle'])
@@ -129,7 +133,7 @@ for film in ('assembly','docking'):
     assert [c.splitlines()[-1] for c in cues[1:]]==[shot[2] for shot in shots], film
     for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
         shutil.copyfile(src,site/src.name)
-for source in ('electrical/wiring.svg','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
+for source in ('electrical/wiring.svg','electrical/JLCPCB.md','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
                'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','renders/locators.png','renders/supports.png','renders/integrated.png','renders/dovetail.png','renders/latch.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
