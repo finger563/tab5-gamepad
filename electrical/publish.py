@@ -1,7 +1,7 @@
 """Build a standalone static manufacturing guide from the checked-in KiCad projects."""
 import csv
 import json
-from interface_checks import check_fit, check_carrier_copper
+from interface_checks import check_fit, check_carrier_copper, check_shoulder_outline
 import hashlib
 import os
 from pathlib import Path
@@ -60,6 +60,7 @@ for name, title, thickness, dimensions, qty, count in [
     <div class="files">{downloads}</div></article>""")
 
 check_carrier_copper(here/'Tab5.kicad_pcb')
+check_shoulder_outline(here/'Shoulder/Shoulder.kicad_pcb')
 check_fit(root/'build',out/archive_name('Grip','1.2'),out/archive_name('Tab5','1.6'))
 
 def archive(dest, files, parent):
@@ -76,7 +77,9 @@ mockup = list(quick.glob('*.stl'))
 assert len(mockup)==6 and (quick/'PRINT.md').is_file()
 archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
 gauges=root/'mechanical/gauges'
-assert len(list(gauges.glob('*.stl')))==3
+assert len(list(gauges.glob('*.stl')))==5
+archive(site/'shoulder-fit.zip',[gauges/name for name in ('Shoulder gauge.stl','Guide section.stl',
+    'Capture deck.stl','FIT.md')]+[root/'mechanical/print/Plunger.stl'],root/'mechanical')
 archive(site/'gauges.zip',list(gauges.glob('*.stl'))+[gauges/'FIT.md'],gauges)
 for suffix in ('','-short','-inset','-long'):
     report=f'harness{suffix}.csv'
@@ -91,7 +94,7 @@ for film in ('assembly','docking'):
     for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
         shutil.copyfile(src,site/src.name)
 for source in ('electrical/wiring.svg','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
-               'renders/rear.png','renders/exploded.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
+               'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
     .replace('@@SHA@@',commit[:8]).replace('@@SOURCE@@',repo+'/blob/'+commit),encoding='utf8')

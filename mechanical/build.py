@@ -239,13 +239,33 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         boolean(lid,cyl('thread',(u,v,-4.7),1.06,7))
         boolean(pcb,cyl('mount',(u,v,-8),1.45,4))
         cyl('Grip screw',(u,v,-9.75),2.25,2.5,metal,.3)
-    # Inward-facing bosses carry the separate 35 x 12 shoulder switch board.
+    # A5.3: slide the existing A3 board down from the deck side. Retain
+    # both ends outside the plunger flanges. Keep the old holes unused.
     shoulder=box(n+' Shoulder PCB',(x,35.9,-9.5),(35,1.6,12),green)
-    for u in (x-15.5,x+15.5):
-        boolean(tub,cyl('standoff',(u,40,-9.5),2.95,6.6,body,side=True),'UNION')
-        boolean(tub,cyl('thread',(u,39,-9.5),1.06,7,side=True))
-        boolean(shoulder,cyl('mount',(u,36,-9.5),1.45,5,side=True))
-        cyl('Shoulder screw',(u,33.85,-9.5),2.25,2.5,metal,.25,True)
+    for sign in (-1,1):
+        boolean(shoulder,cyl('mount',(x+sign*15.5,36,-9.5),1.45,5,side=True))
+        # Each guide joins the wall and adjacent screw post without
+        # obstructing its pilot. Leave a 2 mm floor below the slot.
+        boolean(tub,box('guide',(x+sign*16.6,38.3,-9.45),(7.6,10.4,16.3)),'UNION')
+        # Recess the outer guide for the deck's existing M2.5 collar.
+        if sign==k:
+            boolean(tub,cyl('collar relief',(x+sign*22,39,-1.625),3.97,3.25))
+        # 2 mm channel with a flared entry at the deck seam.
+        verts=[]
+        for z,extra in [(-15.6,0),(-2.1,0),(-.9,.75)]:
+            for a,v in [(11,34.85-extra),(17.75+extra,34.85-extra),
+                        (17.75+extra,36.85+extra),(11,36.85+extra)]:
+                verts.append((x+sign*a,v,z))
+        faces=[(3,2,1,0),(8,9,10,11)]
+        for i in range(8):
+            j=i+1 if i%4!=3 else i-3
+            faces.append((i,j,j+4,i+4))
+        cut=b.data.meshes.new('slot')
+        cut.from_pydata(verts,[],[f if sign>0 else f[::-1] for f in faces])
+        cut.update()
+        tool=b.data.objects.new('slot',cut);s.collection.objects.link(tool)
+        boolean(tub,tool)
+        boolean(lid,box('capture',(x+sign*14.9,35.85,-2),(3.6,1.4,2.6),face),'UNION')
     for j,u in enumerate((x-k*7,x+k*7)):
         boolean(palm,cyl('fixed shoulder',(u,46.75,-9.5),4.15,4.5,face,.55,True),'UNION')
         boolean(tub,cyl('shoulder',(u,44,-9.5),4.45,12,side=True))

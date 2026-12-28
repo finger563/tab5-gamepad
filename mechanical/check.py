@@ -11,7 +11,7 @@ for rail in ['North.stl','South.stl']:
 files.extend(parts)
 gauges=quick.parent/'gauges'
 templates=sorted(gauges.glob('*.stl'))
-assert len(templates)==3
+assert len(templates)==5
 files.extend(templates)
 for path in files:
     data=path.read_bytes()
@@ -37,7 +37,7 @@ for path in files:
 
     if path.parent==gauges:
         assert abs(min(z for _,_,z in adj))<.001
-        target={'Grip':16.85,'Carrier':7.15,'Shoulder':2.4}[path.stem.split()[0]]
+        target={'Grip':16.85,'Carrier':7.15,'Shoulder':2.4,'Guide':16.55,'Capture':5.3}[path.stem.split()[0]]
         assert abs(max(z for _,_,z in adj)-target)<.001
     if path.parent==quick and ' ' in path.name:
         assert abs(min(z for x,y,z in adj))<.001

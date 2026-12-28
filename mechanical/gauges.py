@@ -1,4 +1,4 @@
-"""A5.2 passive harness gauges, in mm. Run in Blender background mode or bpy."""
+"""A5.3 passive harness gauges, in mm. Run in Blender background mode or bpy."""
 from pathlib import Path
 import bpy as b
 import bmesh
@@ -79,3 +79,19 @@ for y in (-2.54,0,2.54):hole(0,y,1.65)
 for x in (-10.25,-3.75,3.75,10.25):
     for y in (-2.25,2.25):body(x,y,1.8,1.8,.8)
 export('Shoulder gauge')
+
+# Crop the real production meshes to test both guides together, with the
+# actual deck tabs, plunger bores and neighboring case fastener interfaces.
+with b.data.libraries.load(str(root/'Tab5.blend')) as (_,dst):
+    dst.objects=['Right tub','Right deck']
+for part in dst.objects:
+    b.context.scene.collection.objects.link(part)
+    b.context.view_layer.update()
+    boolean(part,block(104,39.8,-7.275,52,14.4,20.55),'INTERSECT')
+    deck='deck' in part.name
+    part.location=(0,39.8 if deck else -39.8,2 if deck else 17.55)
+    if deck:
+        import math
+        part.rotation_euler.x=math.pi
+    b.context.view_layer.update()
+    export('Capture deck' if deck else 'Guide section')

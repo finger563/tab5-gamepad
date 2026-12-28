@@ -1,4 +1,4 @@
-"""A5.2 installed harness checks. Run after build.py with Blender or Python + bpy."""
+"""A5.3 installed harness checks. Run after build.py with Blender or Python + bpy."""
 import bpy
 from mathutils import Vector
 from mathutils.kdtree import KDTree
@@ -99,13 +99,59 @@ for head in heads:
     for dx,depth in [(0,-30),(.75,-30),(1.4,-26.8),(2.7,-28)]:
         hit=trees['Left tub'].ray_cast(Vector((x+dx,y,-20)),Vector((0,0,-1)))[0]
         assert hit and abs(hit.z-depth)<.03,(head,dx,hit)
-    obstacles=('XIAO','4k7','Shroud PH carrier','Left tub','Left Shoulder PCB','Shoulder screw')
+    obstacles=('XIAO','4k7','Shroud PH carrier','Left tub','Left Shoulder PCB')
     for n in trees:
         if n.startswith(obstacles):assert not trees[head].overlap(trees[n]),(head,n)
     distance,item=min((trees[n].find_nearest(Vector((x,y,-23.2+i*.1)))[3],n)
                       for i in range(365) for n in trees if n.startswith(obstacles))
     print(head,'driver margin',round(distance-2,3),item)
     assert distance>2.05,(head,distance,item)
+
+# A5.3 shoulder capture. Probe each guide independently on the finished meshes.
+assert not any(n.startswith('Shoulder screw') for n in trees)
+for hand,x in [('Left',-118),('Right',104)]:
+    tub,deck,pcb=[hand+suffix for suffix in (' tub',' deck',' Shoulder PCB')]
+    assert (objects[pcb].dimensions-Vector((35,1.6,12))).length<.001
+    assert (objects[pcb].location-Vector((x,35.9,-9.5))).length<.001
+    def probe(part,origin,axis,expected):
+        hit=trees[part].ray_cast(Vector(origin),Vector(axis))[3]
+        assert hit is not None and abs(hit-expected)<.01,(part,origin,axis,hit,expected)
+    for side in (-1,1):
+        for u in (13.5,14.9,16.3):
+            point=(x+side*u,35.9,-9.5)
+            probe(tub,point,(0,0,-1),6.1)
+            probe(deck,point,(0,0,1),6.2)
+            for z in (-14,-9.5,-4):
+                p=(*point[:2],z)
+                probe(tub,p,(0,1,0),.95)
+                probe(tub,p,(0,-1,0),1.05)
+                probe(tub,p,(side,0,0),17.75-u)
+        # Check the running clearance of each 1.4 mm tongue.
+        for y in (35.20,36.50):
+            probe(deck,(x+side*14.9,y, -5),(0,0,1),1.7)
+    def local(n):return abs(verts[n][0].x-x)<30
+    caps=[n for n in trees if n.startswith('Shoulder cap') and local(n)]
+    moving=[pcb]+[n for n in trees if n.startswith(('Shoulder B3F','Shoulder actuator',
+             'Shoulder joint','Shoulder tail')) and local(n)]
+    assert len(caps)==2 and len(moving)==16,(caps,moving)
+    if not length_delta:
+        lifted=BVHTree.FromPolygons([v+Vector((0,0,.01)) for v in verts[deck]],faces[deck])
+        assert not lifted.overlap(trees[tub]),(hand,'deck to guide interference')
+        # Sweep from the open face with the plungers fully extended. Moving
+        # the board down relative to the closed deck also tests deck approach
+        # in reverse when the offset is negative.
+        for i in range(-48,97):
+            dz=Vector((0,0,.25*i))
+            for n in moving:
+                shifted=BVHTree.FromPolygons([v+dz for v in verts[n]],faces[n])
+                obstacles=([deck] if i<=0 else [])+([tub,*caps] if i>=0 else [])
+                for obstacle in obstacles:
+                    assert not shifted.overlap(trees[obstacle]),(hand,n,obstacle,i)
+        for cap in caps:
+            for dy in (-.01,-.3,-.6,-.9):  # flange rests on the wall at zero
+                moved=BVHTree.FromPolygons([v+Vector((0,dy,0)) for v in verts[cap]],faces[cap])
+                assert not moved.overlap(trees[tub]),(cap,dy)
+        print(hand,'shoulder slide, deck capture and plunger guide checks passed')
 
 # Verify that the printed retainer still has a bed and two lips at every station.
 for x in (-54,0,49):
@@ -121,7 +167,7 @@ for hand in ('Left','Right'):
             other=[n for n in trees if n.startswith(('Module U4','Socket row U4')) and same(n)]
             assert all(not trees[a].overlap(trees[b]) for a in group for b in other)
         assert len([n for n in group if 'Socket row' in n])==2 and any(' QT' in n for n in group)
-        for prefix in [(hand+' tub',),('Grip screw','Shoulder screw'),('Shroud ','Plug ','Carrier','XIAO','4k7',hand+' Shoulder PCB')]:
+        for prefix in [(hand+' tub',),('Grip screw',),('Shroud ','Plug ','Carrier','XIAO','4k7',hand+' Shoulder PCB')]:
             dist,a,b=min((gap(a,b),a,b) for a in group for b in trees if b.startswith(prefix) and same(b))
             print(hand,ref,b,round(dist,3))
             assert dist>=(3 if 'tub' in b else 1), (a,b,dist)
@@ -176,6 +222,27 @@ for part,x,s in [('Grip',-118,-1),('Grip',104,1),('Shoulder',-118,-1),('Shoulder
             else:pt=(x+a,36.7-c,-9.5+b)
             points.append(pt)
     gauge=BVHTree.FromPolygons(points,[(i,i+1,i+2) for i in range(0,len(points),3)])
+    if part=='Shoulder':
+        hand='Left' if x<0 else 'Right'
+        for obstacle in (' tub',' deck'):
+            assert not gauge.overlap(trees[hand+obstacle]),(hand,obstacle)
+        if x>0 and not length_delta:
+            # Put both print-ready test sections back into assembly coordinates.
+            for filename in ('Guide section','Capture deck'):
+                section=(root/'mechanical/gauges'/(filename+'.stl')).read_bytes()
+                points=[]
+                for tri in struct.iter_unpack('<12fH',section[84:]):
+                    for i in (3,6,9):
+                        a,b,c=tri[i:i+3]
+                        points.append((x+a,39.8+b,c-17.55) if filename=='Guide section'
+                                      else (x+a,39.8-b,2-c))
+                surface=BVHTree.FromPolygons(points,[(i,i+1,i+2) for i in range(0,len(points),3)])
+                assert not gauge.overlap(surface),filename
+                for side in (-1,1):
+                    start=Vector((x+side*14.9,35.9,-9.5))
+                    sign=-1 if filename=='Guide section' else 1
+                    hit=surface.ray_cast(start,Vector((0,0,sign)))[3]
+                    assert hit and abs(hit-(6.1 if sign<0 else 6.2))<.01,(filename,hit)
     if part=='Carrier':
         for head in heads:
             assert not gauge.overlap(trees[head.replace('head','shank')]),head

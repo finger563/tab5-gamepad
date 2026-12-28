@@ -1,6 +1,20 @@
-# A5.2 pre-order review
+# A5.3 pre-order review
 
-**CAD checks passed. Physical validation is still open.** Use the A5.2 carrier and left tub together. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+**CAD checks passed. Physical validation is still open.** Use both A5.3 tubs and decks with the A5.2 carrier. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+
+### Shoulder retention
+
+Each end slides into a flared channel, resting on a 2 mm ledge. The channel walls resist button presses. Two 3.6 × 1.4 mm ribs on the deck block upward motion. Only the existing case screws are needed to close the grip. The Ø2.9 board holes remain unused. The carrier, plungers, wiring and switch positions are unchanged.
+
+| Constraint | Housing span | Board size | Total nominal play |
+|---|---:|---:|---:|
+| End to end | 35.5 | 35 | 0.5 mm |
+| Across the slot | 2.0 | 1.6 | 0.4 mm |
+| Stop to deck rib | 12.3 | 12 | 0.3 mm |
+
+CI checks the KiCad outline and thickness, probes the finished slot walls, stops and tabs, and sweeps the populated boards past the extended plungers in 0.25 mm steps. A separate check tests the closed seam near the recessed outer collar. The [small print test](mechanical/gauges/FIT.md) uses the actual guide and deck sections. Test both buttons under repeated presses. Clearance can translate into free movement before the click. Check for rattle, tight slots, preload and flex before printing the full grips. The model does not simulate switch force or wear.
+
+### Carrier retention
 
 Three M2 × 4 socket caps clamp the 1.6 mm carrier through Ø2.4 non-plated holes. Two support the USB end. The third sits near J2, leaving a flat support under the left loop. Nominal engagement is 2.4 mm in a 3.2 mm blind pilot with 1 mm of floor underneath. CI compares the plotted drills to the Blender axes and checks shanks, pilot depth, boss seat and access above each head with a Ø4 mm shaft before the deck and harness go on. The nearest track edge is 3.49 mm from a mount axis. The conservative pad estimate is 2.95 mm. CI reserves a 2.8 mm radius for the Ø5.2 boss plus hole play. The smallest sampled shaft margin is 0.66 mm beside R3. Test the tap on scrap, check for bottoming and inspect for flex during repeated USB insertion. Thread strength and wear remain untested.
 
@@ -8,7 +22,7 @@ Three M2 × 4 socket caps clamp the 1.6 mm carrier through Ø2.4 non-plated hole
 
 | Installed check | Result in mm |
 |---|---:|
-| Left U3 / U4 to shell, sampled | 4.47 / 3.86 |
+| Left U3 / U4 to shell, sampled | 4.46 / 3.86 |
 | Right U3 / U4 to shell, sampled | 3.86 / 3.86 |
 | Closest socket row to mounting screw | 2.22 |
 | Left U4 to conservative PH envelope | 3.93 |

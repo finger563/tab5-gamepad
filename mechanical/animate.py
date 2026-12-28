@@ -58,7 +58,6 @@ def classify(o):
     if n.endswith(' deck') or n.startswith('Inlay'):return 'deck'
     if n.startswith('Shoulder joint'):return 'switches'
     if n.startswith('Shoulder cap'):return 'caps'
-    if n.startswith('Shoulder screw'):return 'bolts'
     if 'Shoulder' in n:return 'switches'
     if n.startswith('Grip screw'):return 'mounts'
     if n.startswith(('Key','Plunger')) or o.type=='FONT':return 'keys'
@@ -70,17 +69,17 @@ groups={}
 for o in list(s.objects):
     if o.type in ('CAMERA','LIGHT'):continue
     tag=classify(o)
-    side=0 if tag not in ('modules','deck','keys','boards','mounts','caps','bolts','switches','shell') else (1 if o.location.x<0 else -1)
+    side=0 if tag not in ('modules','deck','keys','boards','mounts','caps','switches','shell') else (1 if o.location.x<0 else -1)
     if (tag,side) not in groups:
         pivot=b.data.objects.new(tag+{1:' L',-1:' R',0:''}[side],None)
         s.collection.objects.link(pivot)
         groups[tag,side]=pivot
     o.parent=groups[tag,side]
-    if o.name.startswith(('M2.','Shoulder screw','Grip screw')):
-        length={'outer':8,'upper':12,'lower':12,'bolts':6,'mounts':6}[tag]
-        axis=Vector((0,1,0) if tag=='bolts' else (0,0,1 if tag=='mounts' else -1))
+    if o.name.startswith(('M2.','Grip screw')):
+        length={'outer':8,'upper':12,'lower':12,'mounts':6}[tag]
+        axis=Vector((0,0,1 if tag=='mounts' else -1))
         b.ops.mesh.primitive_cylinder_add(vertices=18,radius=1.16,depth=length+.1,
-            location=o.location+axis*(1.2+length/2),rotation=(pi/2 if tag=='bolts' else 0,0,0))
+            location=o.location+axis*(1.2+length/2))
         shaft=b.context.object
         shaft.name='M2.5 shank'
         shaft.parent=o.parent
@@ -174,7 +173,7 @@ def rig(x,y,z,tilt,yaw,width):
     cam.data.ortho_scale=width
 def angle(t,y,w):return (-7,-10,-6,t,y,w)
 allparts={key:O for key,side in groups}
-base=dict.fromkeys('shell caps bolts switches cpu retention loom modules deckplug carrierplug deck boards keys mounts outer bottom lower tape'.split(),O)
+base=dict.fromkeys('shell caps switches cpu retention loom modules deckplug carrierplug deck boards keys mounts outer bottom lower tape'.split(),O)
 seated=dict(base,tablet=O,plug=O,tail=along(12),film=O)
 closed=dict(seated,top=O,upper=O)
 ready=dict(base,top=O,upper=O)
@@ -222,16 +221,19 @@ if film=='assembly':
          (-7,31,3,34,-9,252),(-7,30,0,23,0,230),{'shell':O},
          {'caps':[(.08,(0,-23,28)),(.48,along(-23)),(.58,along(-23)),(.88,O)]},68)
     shoulders=dict(shell=O,caps=O)
-    shot(2.8,'Secure the shoulder boards','Face the switches outward. Use two M2.5 × 6 mm screws per board.',
-         (-7,27,2,35,4,235),(-7,27,2,22,-6,224),shoulders,
-         {'switches':[(.06,(0,-18,23)),(.35,along(-18)),(.42,along(-18)),(.62,O)],
-          'bolts':[(.04,(0,-36,23)),(.36,along(-36)),(.6,along(-24)),(.94,O)]},68)
+    shot(3.5,'Slide in the shoulder boards','Hold plungers out. Lower both ends into the slots with switches facing the buttons.',
+         (-7,32,1,43,-7,180),(-7,33,-5,21,0,154),shoulders,
+         {'switches':[(.12,up(24)),(.84,O)]},68)
+    shot(2.5,'Check the stops','Seat both ends. Leave the old screw holes empty. Keep wires away from the slots.',
+         (-118,34,-9,26,-19,79),(-118,34,-9,10,-5,67),dict(shoulders,switches=O))
     shot(2.9,'Mount the carrier','Align USB-C with the opening. Rest the board on three tapped bosses and the flat pad.',
-         (-118,16,-14,25,-12,147),(-118,19,-18,10,-4,107),dict(shoulders,switches=O,bolts=O),
+         (-118,16,-14,25,-12,147),(-118,19,-18,10,-4,107),dict(shoulders,switches=O),
          {'cpu':[(.12,(0,-6,26)),(.63,(0,-6,1)),(.84,up(1)),(.94,O)]})
     shot(3.6,'Fasten the carrier','Fit three M2 × 4 mm screws with a 1.5 mm hex key. Snug gently before plugging in.',
-         (-118,20,-18,17,-6,103),(-118,20,-19,4,0,87),dict(shoulders,switches=O,bolts=O,cpu=O),
+         (-118,20,-18,17,-6,103),(-118,20,-19,4,0,87),dict(shoulders,switches=O,cpu=O),
          {'retention':[(.08,up(26)),(.55,up(3)),(.87,O)]})
+    shot(2.5,'Inspect the deck tabs','These two narrow ribs keep the shoulder board seated. Clear any support material.',
+         (-118,35,-2,138,-14,90),(-118,35,-2,156,0,69),{'deck':O})
     shot(2.6,'Load the face buttons','Underside view. Fit five captive plungers in each deck.',
          (-7,-10,-9,147,-7,344),(-7,-10,-6,167,0,328),{'deck':O},
          {'keys':move(up(-38))},68)
@@ -245,7 +247,7 @@ if film=='assembly':
     shot(3.2,'Plug in the grip leads','Use five pre-crimped wires at J1. Plug the trimmed shoulder pigtail into J2.',
          (-7,-4,-15,161,6,399),(-7,-4,-15,154,-4,382),dict(decks,modules=O,loom=O),
          {'deckplug':move(up(-13))})
-    open_case=dict(shell=O,caps=O,switches=O,bolts=O,cpu=O,retention=O,loom=O,deckplug=O,carrierplug=O)
+    open_case=dict(shell=O,caps=O,switches=O,cpu=O,retention=O,loom=O,deckplug=O,carrierplug=O)
     shot(3.4,'Connect the carrier','Fit the 2-inch PH leads to J1 and the 12-inch leads to J2. Check pin 1 at each end.',
          (-117,15,-10,31,-12,184),(-117,13,-14,12,0,162),open_case,
          {'carrierplug':move(up(14))})
@@ -253,7 +255,7 @@ if film=='assembly':
          (-117,2,-14,31,-9,164),(-117,0,-14,5,0,171),open_case)
     shot(3.3,'Route the five wires','Use two layers in the slots. Leave slack at the right heel. Keep all five wires loose.',
          (-7,-21,-9,31,5,371),(-7,-24,-12,9,0,356),open_case)
-    shot(3.1,'Close both grips','Allow a service loop at each plug. Keep wires clear of posts and screw holes.',
+    shot(3.1,'Close both grips','Lower the decks straight down. Two tabs on each deck capture the shoulder PCB.',
          (-7,-6,9,51,5,406),(-7,-8,0,32,-7,417),dict(base,outer=H,lower=H,bottom=H,tape=H),
          {key:move(up(11)) for key in ('deck','boards','mounts','keys','modules','deckplug')})
     shot(2.4,'Fasten the outer corners','Install four M2.5 × 8 mm screws. Leave the inner holes free.',
@@ -319,7 +321,7 @@ if 'check' in args:
             fasten=title=='Fasten the carrier'
             screws=[o for o in s.objects if o.name.startswith('Carrier M2')]
             board=[o for o in s.objects if o.name.startswith(('Carrier','XIAO','4k7','PH carrier')) and o not in screws]
-            fixed=[o for o in s.objects if o.name.startswith(('Left tub','Left Shoulder PCB','Shoulder screw'))]
+            fixed=[o for o in s.objects if o.name.startswith(('Left tub','Left Shoulder PCB'))]
             assert len(screws)==6 and len(board)>=8
             print('Checking',title,flush=True)
             for f in range(first,last+1):

@@ -124,3 +124,17 @@ def check_carrier_copper(path):
                  for pad in board.GetPads() if pad.GetNumber())
         print(fp.GetReference(),'trace and pad radial clearance',round(traces,3),round(pads,3))
         assert min(traces,pads)>2.8,(fp.GetReference(),traces,pads)
+
+def check_shoulder_outline(path):
+    """Use Edge.Cuts centerlines, excluding plot stroke width."""
+    import pcbnew as pcb
+    board=pcb.LoadBoard(str(path))
+    assert board.GetDesignSettings().GetBoardThickness()==pcb.FromMM(1.6)
+    def point(p):
+        return (pcb.ToMM(p.x),pcb.ToMM(p.y))
+    edges=[d for d in board.GetDrawings() if d.GetLayer()==pcb.Edge_Cuts]
+    assert len(edges)==4 and all(d.GetShape()==pcb.SHAPE_T_SEGMENT for d in edges)
+    corners=[(100,70),(135,70),(135,82),(100,82)]
+    expected={frozenset((corners[i-1],corners[i])) for i in range(4)}
+    assert {frozenset((point(d.GetStart()),point(d.GetEnd()))) for d in edges}==expected
+    print('Shoulder outline and thickness match the 35 x 12 x 1.6 mm deck capture')

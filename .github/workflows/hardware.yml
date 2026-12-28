@@ -37,7 +37,7 @@ jobs:
           python mechanical/build.py
           python mechanical/gauges.py
           python mechanical/check.py
-      - name: Check wiring, module clearances and rail installation
+      - name: Check shoulder capture, wiring, module clearances and rail installation
         run: |
           python mechanical/clearance.py
           for sample in short long inset; do
