@@ -7,9 +7,9 @@ The [assembly guide](https://finger563.github.io/tab5-gamepad/#videos) includes 
 
 Use the [assembly notes](../ASSEMBLY.md) for soldering, the harness map and bench checks. The battery is already fitted. Internal wiring, screw engagement and the flexible cable are simplified. The model does not simulate strain, torque, hand clearance or actual loads. The display is a mockup.
 
-A5.1 adds close-ups of the short return loop and the taped lower saddles. The installation check also tests the five evaluated cable meshes against the rail, both tubs and one another while South slides into place. Shape keys illustrate the sequence. They do not conserve cable length.
+A5.2 shows the three M2 × 4 carrier screws going in before the pre-crimped PH leads, the short return loop and the taped lower saddles. The installation check also tests the five evaluated cable meshes against the rail, both tubs and one another while South slides into place. Shape keys illustrate the sequence. They do not conserve cable length.
 
-The [route data](paths.json) contains pairs of world positions and cubic handle offsets in mm. B and C describe the two ends of the cross-grip bus. L describes the short bus, S the left shoulder and R the right. Suffixes count from zero in pin order. The generator joins the long leads with straight spans and adds axial exit segments. The [clearance script](clearance.py) uses the resulting Blender curves, independent of the input data.
+The [route data](paths.json) contains pairs of world positions and cubic handle offsets in mm. B and C describe the two ends of the cross-grip bus. L describes the short bus, S the left shoulder and R the right. Suffixes count from zero in pin order. The generator joins the long leads with straight spans and adds axial exit segments. The [clearance script](clearance.py) checks the nominal Blender curves directly. The short, long and inset cases substitute the interior control points from paths-short.json, paths-long.json and paths-inset.json, keeping the same terminals. Each case checks the resulting lengths, bend radii and separations.
 
 ## Build the editable projects
 

@@ -5,11 +5,11 @@ def render(points, dest: Path):
     elements=[]
     add=elements.append
     add("""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">
-<title>A5.1 installed wire routes and lower saddle section</title>
+<title>A5.2 installed wire routes and lower saddle section</title>
 <style>text{font:18px Arial,sans-serif;fill:#162437}.head{font-size:30px;font-weight:700}.sub{font-size:22px;font-weight:bold}.tag{font:bold 16px monospace;fill:#235754}</style>
 <rect width="1200" height="1000" rx="20" fill="#f1f4f4"/>
-<text x="46" y="52" class="head">A5.1   /   Wire routing</text>
-<text x="46" y="86">Looking through the decks from the screen side  ·  Shoulders up  ·  Tablet span omitted</text>""")
+<text x="46" y="52" class="head">A5.2   /   Wire routing</text>
+<text x="46" y="86">Looking through the decks from the screen side  ·  Shoulders up  ·  Tablet span omitted  ·  Three M2 × 4 screws on carrier</text>""")
     colors=['#f16c28','#16978c','#e8ad16','#252935','#9454cc']
     for center,origin,hand in [(-118,300,'Left'),(104,900,'Right')]:
         s=-1 if center<0 else 1
@@ -28,6 +28,9 @@ def render(points, dest: Path):
             rect(center,20.7,38.1,30.48,'#e7eaf0')
             rect(center,25.78,17.8,21,'#bfcdd8')
             label(center,23,'XIAO')
+            for u,v in [(-130.7,27.05),(-105.3,27.05),(-105.3,15.62)]:
+                x,y=xy(u,v)
+                add(f'<g transform="translate({x},{y})"><circle r="12" fill="#535e70"/><path fill="white" d="M-5 0l2.5-4.33h5L5 0 2.5 4.33h-5Z"/></g>')
         for y,ref in [(-5+s*24.35,'U3'),(-5+s*1.35,'U4')]:
             rect(center,y,25.4,17.78,'#bfddd0' if ref=='U3' else '#c0dcee')
             label(center,y,'PCF8574' if ref=='U3' else 'ADS1015')

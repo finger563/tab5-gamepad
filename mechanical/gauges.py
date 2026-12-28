@@ -1,4 +1,4 @@
-"""A5.1 passive harness gauges, in mm. Run in Blender background mode or bpy."""
+"""A5.2 passive harness gauges, in mm. Run in Blender background mode or bpy."""
 from pathlib import Path
 import bpy as b
 import bmesh
@@ -66,6 +66,7 @@ export('Grip gauge')
 
 thickness=1.6
 part=block(0,0,.8,38.1,30.48,thickness)
+for x,y in [(-12.7,6.35),(12.7,6.35),(12.7,-5.08)]:hole(x,y,2.4)
 for x in (-6.16,9.08):
     for i in range(5):hole(x-4+2*i,-11.43)
 body(0,5.08,17.8,21,5.55)

@@ -46,6 +46,7 @@ def classify(o):
     if n.startswith('USB C'):return 'tail'
     if n.startswith('FFC'):return 'film'
     if n.startswith(('Local ','Bus ')):return 'loom'
+    if n.startswith('Carrier M2'):return 'retention'
     if n.startswith('PH carrier'):return 'cpu'
     if n.startswith('Plug carrier'):return 'carrierplug'
     if n.startswith('Plug '):return 'deckplug'
@@ -173,7 +174,7 @@ def rig(x,y,z,tilt,yaw,width):
     cam.data.ortho_scale=width
 def angle(t,y,w):return (-7,-10,-6,t,y,w)
 allparts={key:O for key,side in groups}
-base=dict.fromkeys('shell caps bolts switches cpu loom modules deckplug carrierplug deck boards keys mounts outer bottom lower tape'.split(),O)
+base=dict.fromkeys('shell caps bolts switches cpu retention loom modules deckplug carrierplug deck boards keys mounts outer bottom lower tape'.split(),O)
 seated=dict(base,tablet=O,plug=O,tail=along(12),film=O)
 closed=dict(seated,top=O,upper=O)
 ready=dict(base,top=O,upper=O)
@@ -225,9 +226,12 @@ if film=='assembly':
          (-7,27,2,35,4,235),(-7,27,2,22,-6,224),shoulders,
          {'switches':[(.06,(0,-18,23)),(.35,along(-18)),(.42,along(-18)),(.62,O)],
           'bolts':[(.04,(0,-36,23)),(.36,along(-36)),(.6,along(-24)),(.94,O)]},68)
-    shot(2.9,'Mount the carrier','Align USB-C with the left shell opening. Bond the four insulated lands.',
-         (-118,2,0,26,-21,244),(-118,1,-10,10,-4,240),dict(shoulders,switches=O,bolts=O),
-         {'cpu':[(.12,(0,-6,26)),(.69,(0,-6,0)),(.73,(0,-6,0)),(.92,O)]})
+    shot(2.9,'Mount the carrier','Align USB-C with the opening. Rest the board on three tapped bosses and the flat pad.',
+         (-118,16,-14,25,-12,147),(-118,19,-18,10,-4,107),dict(shoulders,switches=O,bolts=O),
+         {'cpu':[(.12,(0,-6,26)),(.63,(0,-6,1)),(.84,up(1)),(.94,O)]})
+    shot(3.6,'Fasten the carrier','Fit three M2 × 4 mm screws with a 1.5 mm hex key. Snug gently before plugging in.',
+         (-118,20,-18,17,-6,103),(-118,20,-19,4,0,87),dict(shoulders,switches=O,bolts=O,cpu=O),
+         {'retention':[(.08,up(26)),(.55,up(3)),(.87,O)]})
     shot(2.6,'Load the face buttons','Underside view. Fit five captive plungers in each deck.',
          (-7,-10,-9,147,-7,344),(-7,-10,-6,167,0,328),{'deck':O},
          {'keys':move(up(-38))},68)
@@ -238,11 +242,11 @@ if film=='assembly':
     shot(3.6,'Socket both pairs','Fit the green PCF8574 at U3 and blue ADS1015 at U4. Align VIN with pin 1.',
          (-7,-9,-18,146,-6,352),(-7,-9,-14,168,0,332),decks,
          {'modules':move(up(-36))},68)
-    shot(3.2,'Plug in the grip leads','On each grip, connect the five-wire bus to J1 and the shoulder pigtail to J2.',
+    shot(3.2,'Plug in the grip leads','Use five pre-crimped wires at J1. Plug the trimmed shoulder pigtail into J2.',
          (-7,-4,-15,161,6,399),(-7,-4,-15,154,-4,382),dict(decks,modules=O,loom=O),
          {'deckplug':move(up(-13))})
-    open_case=dict(shell=O,caps=O,switches=O,bolts=O,cpu=O,loom=O,deckplug=O,carrierplug=O)
-    shot(3.4,'Connect the carrier','Connect the short left lead to J1 and the long right lead to J2.',
+    open_case=dict(shell=O,caps=O,switches=O,bolts=O,cpu=O,retention=O,loom=O,deckplug=O,carrierplug=O)
+    shot(3.4,'Connect the carrier','Fit the 2-inch PH leads to J1 and the 12-inch leads to J2. Check pin 1 at each end.',
          (-117,15,-10,31,-12,184),(-117,13,-14,12,0,162),open_case,
          {'carrierplug':move(up(14))})
     shot(4.0,'Dress the left harness','Loop J1 outward. Take the shoulder wires behind the middle screw. Check both plugs.',
@@ -309,6 +313,30 @@ if 'check' in args:
     names=['Tab5','NP-F550','North','South','Left tub','Right tub','USB A 4109','USB C 4108','Power','Lock','FFC USB 3560']
     contacts=[]
     for first,last,title,_ in timeline:
+        if title in ('Mount the carrier','Fasten the carrier'):
+            # Intentional contacts at the boss seat and tapped threads are checked
+            # separately against the blind pilot depths in clearance.py.
+            fasten=title=='Fasten the carrier'
+            screws=[o for o in s.objects if o.name.startswith('Carrier M2')]
+            board=[o for o in s.objects if o.name.startswith(('Carrier','XIAO','4k7','PH carrier')) and o not in screws]
+            fixed=[o for o in s.objects if o.name.startswith(('Left tub','Left Shoulder PCB','Shoulder screw'))]
+            assert len(screws)==6 and len(board)>=8
+            print('Checking',title,flush=True)
+            for f in range(first,last+1):
+                s.frame_set(f)
+                deps=b.context.evaluated_depsgraph_get()
+                def surface(o):
+                    # Lift the incoming PCB or heads 10 microns to allow face contact.
+                    lift=.01 if (not fasten and o.name=='Carrier') or 'M2 head' in o.name else 0
+                    offset=Vector((0,0,lift))
+                    return BVHTree.FromPolygons(
+                        [o.matrix_world@v.co+offset for v in o.data.vertices],[p.vertices[:] for p in o.data.polygons])
+                mesh={o.name:surface(o.evaluated_get(deps)) for o in board+fixed+screws}
+                for a in (screws if fasten else board):
+                    for c in (board+fixed if fasten else fixed):
+                        if c.name=='Left tub' and 'shank' in a.name:continue
+                        if mesh[a.name].overlap(mesh[c.name]):contacts.append((title,f,a.name,c.name))
+            continue
         if title not in ['Connect USB-A','Lower the Tab5','Seat the lower edge','Refit the upper rail','Connect USB-C','Slide the rail away','Attach the lower rail']:continue
         print('Checking',title,flush=True)
         for f in range(first,last+1):

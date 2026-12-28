@@ -35,7 +35,7 @@ for x in list(range(40,160,24))+list(range(1784,1900,24)):
         draw.ellipse((x,y,x+2,y+2),fill='#ced6df')
 draw.rectangle((0,904,width,height),fill=ink)
 draw.rounded_rectangle((60,37,85,62),radius=7,fill=accent)
-draw.text((105,48),'TAB5   /   A5.1',font=header,anchor='lm',fill=ink)
+draw.text((105,48),'TAB5   /   A5.2',font=header,anchor='lm',fill=ink)
 draw.text((1860,48),titles[film],font=header,anchor='rm',fill=ink)
 
 def caption(idx):
@@ -88,7 +88,7 @@ else:
     cmd=[imageio_ffmpeg.get_ffmpeg_exe(),'-nostdin','-loglevel','error','-y','-f','rawvideo',
          '-pixel_format','rgb24','-video_size','1920x1080','-framerate',str(fps),'-i','-',
          '-an','-c:v','libx264','-threads','6','-preset','fast','-crf','16','-pix_fmt','yuv420p',
-         '-movflags','+faststart','-metadata','title=Tab5 A5.1 / '+titles[film],str(out)]
+         '-movflags','+faststart','-metadata','title=Tab5 A5.2 / '+titles[film],str(out)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as p:
         for idx,(first,last,label,note) in enumerate(shots):
             print(label,flush=True)

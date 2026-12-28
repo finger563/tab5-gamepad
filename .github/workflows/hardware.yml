@@ -40,6 +40,9 @@ jobs:
       - name: Check wiring, module clearances and rail installation
         run: |
           python mechanical/clearance.py
+          for sample in short long inset; do
+            python mechanical/clearance.py -- "$sample"
+          done
           python mechanical/animate.py -- assembly check save
           python mechanical/animate.py -- docking check save
       - name: Check circuits and generate board manufacturing and placement files

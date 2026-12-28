@@ -1,20 +1,37 @@
-# A5.1 pre-order review
+# A5.2 pre-order review
 
-**Pass in the nominal assembled CAD model.** The original A5 left shoulder wires touched a screw and the left grip leads approached the wrong side of their plugs. A5.1 changes the harness, lower rail and assembly sequence. The A5 PCBs, sockets and connector locations remain usable. Before ordering a batch, dry-fit the [printed substitutes](mechanical/gauges/FIT.md) in the production shells. The smallest gaps are under half a millimetre.
+**CAD checks passed. Physical validation is still open.** Use the A5.2 carrier and left tub together. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+
+Three M2 × 4 socket caps clamp the 1.6 mm carrier through Ø2.4 non-plated holes. Two support the USB end. The third sits near J2, leaving a flat support under the left loop. Nominal engagement is 2.4 mm in a 3.2 mm blind pilot with 1 mm of floor underneath. CI compares the plotted drills to the Blender axes and checks shanks, pilot depth, boss seat and access above each head with a Ø4 mm shaft before the deck and harness go on. The nearest track edge is 3.49 mm from a mount axis. The conservative pad estimate is 2.95 mm. CI reserves a 2.8 mm radius for the Ø5.2 boss plus hole play. The smallest sampled shaft margin is 0.66 mm beside R3. Test the tap on scrap, check for bottoming and inspect for flex during repeated USB insertion. Thread strength and wear remain untested.
+
+### Nominal installed geometry
 
 | Installed check | Result in mm |
 |---|---:|
-| Left U3 / U4 to shell, sampled | 4.46 / 3.86 |
+| Left U3 / U4 to shell, sampled | 4.47 / 3.86 |
 | Right U3 / U4 to shell, sampled | 3.86 / 3.86 |
 | Closest socket row to mounting screw | 2.22 |
 | Left U4 to conservative PH envelope | 3.93 |
-| Wire insulation to wire insulation | 0.45 |
-| Insulation to rigid part, left shoulder solder tail | 0.45 |
-| Smallest modeled centerline bend radius | 4.71 |
+| Wire insulation to wire insulation | 0.319 |
+| Insulation to rigid part, left shoulder solder tail | 0.354 |
+| Smallest modeled centerline bend radius | 4.72 |
+
+### Pre-crimped lead fit
+
+CI checks four separately dressed sets of 1.50 mm OD wires. These exposed spans bracket the [jumper drawings](BOM.md) with an extra case allowing 4 mm total housing inset on short stock.
+
+| Bus paths | Left / right (mm) | Closest insulation gap (mm) |
+|---|---:|---:|
+| Short with inset | 41.8 / 295.8 | 0.340 |
+| Short | 45.8 / 299.8 | 0.340 |
+| Nominal | 50.8 / 304.8 | 0.319 |
+| Long | 55.8 / 309.8 | 0.286 |
+
+The drawing dimensions are measured between terminals. Actual free length depends on the seated contacts. Check each lead. These cases do not cover every mixture of lengths or prove that the insulation will hold the bends. The three 6-inch jumpers each supply one left and one right shoulder wire. Paired routes consume under 125 mm of the minimum 147.4 mm inside length, leaving over 22 mm combined for seating, stripping and trimming.
 
 The [automated check](mechanical/clearance.py) compares the 16 evaluated Blender wire surfaces against fixed obstacles and one another. It samples centerlines at intervals up to 0.12 mm, checks nonlocal self-approach, connector positions, axial exit segments and cubic curvature. It rejects sampled gaps at or below 0.25 mm, bends below 4 mm, or unintended intersections. The fixed-part model adds 1.2 mm Grip and 0.8 mm shoulder solder projections plus a 5.6 mm wide symmetric PH shroud envelope for the off-center pin row. The intended wire contacts at their own terminations are excluded locally. The [wire schedule](https://finger563.github.io/tab5-gamepad/harness.csv) reports exposed paths and sampled distances. Treat these as design checks, not guaranteed manufacturing tolerances.
 
-The shape keys lift the cross-grip bundle over the three South guides. The animation test checks all 70 installation frames against the rail, the two tubs and other bus conductors. The harness is schematic during plugging and deck closure. The checks do not simulate stiffness, compression, strain, tape creep, solder quality, print shrinkage or hand access. The assumed 4 mm bend threshold is an engineering target. Verify your particular wire tolerates the bends and its insulation fits the crimp. The backside of the carrier has only 1.2 mm to the shell floor off the mounting lands. Keep tails there within 0.8 mm and inspect for contact.
+The assembly test sweeps the carrier and fasteners through their installation paths, allowing contact at the seating faces and ignoring intentional thread engagement. The shape keys lift the cross-grip bundle over the three South guides. The animation test checks all 70 installation frames against the rail, the two tubs and other bus conductors. The harness is schematic during plugging and deck closure. The checks do not simulate stiffness, compression, strain, tape creep, solder quality, print shrinkage or hand access. The assumed 4 mm bend threshold is an engineering target. Verify your actual leads tolerate the bends without lifting the plugs. The backside of the carrier has only 1.2 mm to the shell floor off the mounting lands. Keep tails there within 0.8 mm and inspect for contact.
 
 ## A5 universal Grip
 

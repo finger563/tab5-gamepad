@@ -61,14 +61,12 @@ def check(name, directory):
         assert coord['SW1']==(10.5,6) and coord['SW2']==(24.5,6)
     print(name,'pin map and placement checks passed')
 
-def check_fit(build, grip_archive):
-    """Compare actual assembled part centers and screws with manufacturing data."""
-    fit = json.loads((build/'grip-fit.json').read_text())
-    with ZipFile(grip_archive) as archive:
+def _mounts(path, diameter, count):
+    with ZipFile(path) as archive:
         drills, = (p for p in archive.namelist() if p.endswith('NPTH.drl'))
         data = archive.read(drills).decode()
         assert 'METRIC' in data
-        tool, = re.findall(r'(T\d+)C2\.900\b', data)
+        tool, = re.findall(r'(T\d+)C'+re.escape(diameter)+r'\b', data)
         mounts = []
         current = None
         for line in data.splitlines():
@@ -77,16 +75,52 @@ def check_fit(build, grip_archive):
             hole = re.fullmatch(r'X([\d.]+)Y-([\d.]+)',line)
             if hole and current == tool:
                 mounts.append([round(float(hole[1])-100,3),round(float(hole[2])-70,3)])
-        assert len(mounts)==6, mounts
+        assert len(mounts)==count, mounts
+        return sorted(mounts)
+
+def check_fit(build, grip_archive, carrier_archive):
+    """Compare actual assembled part centers and screws with manufacturing data."""
+    fit = json.loads((build/'grip-fit.json').read_text())
+    mounts = {'Grip':_mounts(grip_archive,'2.900',6),
+              'Tab5':_mounts(carrier_archive,'2.400',3)}
     for hand in ('left','right','carrier'):
         name = 'Tab5' if hand=='carrier' else 'Grip'
         with (build/'site'/name/'placement.csv').open(encoding='utf-8-sig',newline='') as file:
             pos = {p['Ref']:[round(float(p['PosX'])-100,3),round(-float(p['PosY'])-70,3)]
                    for p in csv.DictReader(file)}
-        refs = ['J1','J2']
+        refs = ['J1','J2','mounts']
         if hand!='carrier':
-            refs += ['JS1','U3','U4','mounts']
-            pos['mounts'] = sorted(mounts)
+            refs += ['JS1','U3','U4']
+        pos['mounts'] = mounts[name]
         for ref in refs:
             assert fit[hand][ref]==pos[ref], (hand,ref,fit[hand][ref],pos[ref])
-    print('Both decks and carrier match placement coordinates and Grip mounting drills')
+    print('Both decks and carrier match placement coordinates and mounting drills')
+
+def check_carrier_copper(path):
+    """Check the larger of the boss and head footprints plus 0.2 mm for hole play."""
+    import pcbnew as pcb
+    board = pcb.LoadBoard(str(path))
+    def xy(v):
+        return complex(v.x,v.y)/1e6
+
+    def trace_gap(track,center):
+        if isinstance(track,pcb.PCB_VIA):
+            width=max(track.GetWidth(layer) for layer in (pcb.F_Cu,pcb.B_Cu))
+            return abs(xy(track.GetPosition())-center)-width/2e6
+        assert not isinstance(track,pcb.PCB_ARC), 'Mount check expects straight tracks'
+        a = xy(track.GetStart())
+        d = xy(track.GetEnd())-a
+        t = max(0,min(1,((center-a)/d).real)) if d else 0
+        return abs(a+t*d-center)-track.GetWidth()/2e6
+
+    assert board.GetAreaCount()==0, 'Recheck carrier mounting clearances for zone fills'
+    holes = [fp for fp in board.GetFootprints() if fp.GetReference().startswith('H')]
+    assert len(holes)==3
+    for fp in holes:
+        center=xy(fp.GetPosition())
+        traces=min(trace_gap(track,center) for track in board.GetTracks())
+        # Circumscribed circles cover rotated and rectangular pads conservatively.
+        pads=min(abs(xy(pad.GetPosition())-center)-abs(xy(pad.GetSize()))/2
+                 for pad in board.GetPads() if pad.GetNumber())
+        print(fp.GetReference(),'trace and pad radial clearance',round(traces,3),round(pads,3))
+        assert min(traces,pads)>2.8,(fp.GetReference(),traces,pads)

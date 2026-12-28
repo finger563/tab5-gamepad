@@ -77,7 +77,7 @@ for d,n in [(1,'North'),(-1,'South')]:
             boolean(rail,box('button window',(center,43,-6),(w,13,10),body,1.8))
         boolean(rail,box('rear clearance',(battery_x,36,-14),(44,8.5,6),body,.6))
     else:
-        # Rear saddles for two layers of separated 26 AWG wires, tape across lips.
+        # Rear saddles for two layers of separated 24 AWG wires, tape across lips.
         for gx in (-54,0,49):
             boolean(rail,box('bed',(gx,-42.7,-15.1),(7,7.4,2.4),body,.28),'UNION')
             for gy in (-46.4,-39):
@@ -212,10 +212,17 @@ for k,n in [(-1,'Left'),(1,'Right')]:
     boolean(tub,box('cable',(77*k+shift,-42.7,-10),(9,8,24)))
     if k<0:
         boolean(tub,box('USB',(-118,44,-19.9),(19,12,9)))
-        # Four insulated landing pads, with 0.4 mm left for adhesive.
-        for px,py in [(-121,28),(-106,27),(-130,14.35),(-110,14.35)]:
-            boolean(tub,box('island',(px,py,-27.7),(5,5,1.0)),'UNION')
-        box('Carrier',(-118,20.7,-26),(38.1,30.48,1.6),green,.45)
+        # A5.2. The fourth corner bears on a flat stop under the return loop.
+        carrier=box('Carrier',(-118,20.7,-26),(38.1,30.48,1.6),green,.45)
+        boolean(tub,box('support',(-130,14.35,-27.5),(5,5,1.4)),'UNION')
+        for px,py in [(-130.7,27.05),(-105.3,27.05),(-105.3,15.62)]:
+            boolean(tub,cyl('M2 boss',(px,py,-27.5),2.6,1.4),'UNION')
+            boolean(tub,cyl('tap pilot',(px,py,-28.3),.8,3.4))
+            boolean(carrier,cyl('M2 clearance',(px,py,-26),1.2,4))
+            head=cyl('Carrier M2 head',(px,py,-24.2),1.9,2,metal,.12)
+            b.ops.mesh.primitive_cylinder_add(vertices=6,radius=1.5/m.sqrt(3),depth=1.3,location=(px,py,-23.65))
+            boolean(head,b.context.object)
+            cyl('Carrier M2 shank',(px,py,-27.2),1,4,metal,.05)
         box('XIAO S3',(-118,25.78,-22.06),(17.8,21,1.2),green,.35)
         box('XIAO shield',(-118,22.78,-20.56),(12,12,1.8),metal,.25)
         box('XIAO port',(-118,33.98,-19.86),(9,7.3,3.2),metal,.45)
@@ -358,7 +365,7 @@ header('left 5',-130.5,20,-8.5,5,True,-1)
 header('right 5',116.5,-30,-8.5,5,True,-1)
 header('left 3',-101,-27.5,-8.5,3,True,-1)
 header('right 3',87,17.5,-8.5,3,True,-1)
-# A5.1 harness. Knots store world coordinates and cubic tangent handles in mm.
+# A5.2 nominal pre-crimp harness. Knots store world coordinates and cubic tangent handles in mm.
 paths=json.loads((root/'mechanical/paths.json').read_text())
 def wire(name,knots,color,start,end):
     pairs=[(Vector(p),Vector(t)) for p,t in knots]
@@ -369,7 +376,7 @@ def wire(name,knots,color,start,end):
         p,t=pairs[0]
         pairs.insert(0,(Vector(start),(p-Vector(start))/3))
     cu=b.data.curves.new(name,'CURVE')
-    cu.dimensions='3D';cu.bevel_depth=.65;cu.bevel_resolution=3;cu.resolution_u=16
+    cu.dimensions='3D';cu.bevel_depth=.75;cu.bevel_resolution=3;cu.resolution_u=16
     cu.use_fill_caps=True
     sp=cu.splines.new('BEZIER');sp.bezier_points.add(len(pairs)-1)
     for pt,(p,t) in zip(sp.bezier_points,pairs):
@@ -417,7 +424,12 @@ bpy_objects=b.data.objects
 for obstacle in ('North','South','Left tub','Right tub','Tab5'):
     clear('NP-F550',obstacle)
 for obstacle in ('Left tub','Left Grip PCB','Left Shoulder PCB'):
-    clear('Carrier',obstacle)
+    if obstacle=='Left tub':
+        # The PCB intentionally seats on the boss tops. Check just above contact.
+        lifted=BVHTree.FromPolygons([carrier.matrix_world@v.co+Vector((0,0,.01)) for v in carrier.data.vertices],
+                                     [f.vertices[:] for f in carrier.data.polygons])
+        assert not lifted.overlap(trees[bpy_objects[obstacle]])
+    else:clear('Carrier',obstacle)
     for o in trees:
         if o.name.startswith(('XIAO','4k7')):
             clear(o.name,obstacle)
@@ -449,6 +461,9 @@ carrier=bpy_objects['Carrier']
 fit['carrier']={ref:[round(19.05+o.location.x-carrier.location.x,3),
                      round(15.24+carrier.location.y-o.location.y,3)]
                 for ref in ('J1','J2') for o in near('PH carrier '+ref,-1)}
+fit['carrier']['mounts']=sorted([round(19.05+o.location.x-carrier.location.x,3),
+                                round(15.24+carrier.location.y-o.location.y,3)]
+                               for o in near('Carrier M2 head',-1))
 (root/'build').mkdir(exist_ok=True)
 (root/'build/grip-fit.json').write_text(json.dumps(fit))
 # Preserve the mounting axes and keep the cross-grip loom outside the rear lip.
@@ -504,7 +519,8 @@ for o in s.objects:
     if abs(o.location.x)<76:
         if o.name.startswith('USB A'):o.hide_render=True
         continue
-    if o.name.startswith(('Selector','Module ','Socket row','Grip filter','Grip RN','PH right','PH left')):o.location.z+=10
+    if o.name.startswith('Carrier M2'):o.location.z+=20
+    elif o.name.startswith(('Selector','Module ','Socket row','Grip filter','Grip RN','PH right','PH left')):o.location.z+=10
     elif o.name.startswith('Plug '):o.hide_render=True
     elif 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39
     elif 'Grip PCB' in o.name or 'Grip screw' in o.name or o.name.startswith(('B3F','Actuator','JP19')):o.location.z+=10

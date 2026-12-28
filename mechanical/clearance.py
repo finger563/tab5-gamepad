@@ -1,4 +1,4 @@
-"""A5.1 installed harness checks. Run after build.py with Blender or Python + bpy."""
+"""A5.2 installed harness checks. Run after build.py with Blender or Python + bpy."""
 import bpy
 from mathutils import Vector
 from mathutils.kdtree import KDTree
@@ -8,10 +8,36 @@ from pathlib import Path
 import math
 import csv
 import struct
+import sys
+import json
 
 root=Path(__file__).resolve().parents[1]
 if not bpy.context.scene.objects.get('Tab5'):
     bpy.ops.wm.open_mainfile(filepath=str(root/'mechanical/Tab5.blend'))
+variant=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'nominal'
+length_delta={'nominal':0,'short':-5,'long':5,'inset':-9}[variant]
+if length_delta:
+    # Same plugs and straight exits as build.py. Redress the interior knots only.
+    routes=json.loads((root/'mechanical'/f'paths-{variant}.json').read_text())
+    for ob in bpy.context.scene.objects:
+        if not ob.name.startswith(('Local ','Bus ')):continue
+        if ob.name.startswith('Bus '):
+            i=['V33','SCL','SDA','GND','INT'].index(ob.name.split()[-1])
+            left=routes[f'B{i}']
+            right=routes[f'C{i}']
+            _,y,z=left[-1][0]
+            knots=left+[((x,y,z),(1,0,0)) for x in (-78,-58,54,69)]+right
+        else:
+            key='L' if ob.name.startswith('Local left') else ('S' if 'shoulder L' in ob.name else 'R')
+            knots=routes[key+str(int(ob.name[-1])-1)]
+        first=0 if 'shoulder' in ob.name else 1
+        pts=list(ob.data.splines[0].bezier_points)[first:-1]
+        assert len(pts)==len(knots)
+        for point,(p,t) in zip(pts,knots):
+            point.co=p
+            point.handle_left=Vector(p)-Vector(t)
+            point.handle_right=Vector(p)+Vector(t)
+    bpy.context.view_layer.update()
 deps=bpy.context.evaluated_depsgraph_get()
 objects=bpy.context.scene.objects
 trees={}
@@ -57,6 +83,29 @@ for n in list(trees):
 def gap(a,b):
     if trees[a].overlap(trees[b]):return 0
     return min(trees[x].find_nearest(v)[3] for x,y in ((a,b),(b,a)) for v in verts[y])
+
+# Install before the deck and plugs. Sweep a 4 mm driver shaft along each axis.
+heads=[n for n in trees if n.startswith('Carrier M2 head')]
+assert len(heads)==3
+for head in heads:
+    shank=head.replace('head','shank')
+    x,y,z=objects[head].location
+    assert (objects[shank].location-Vector((x,y,-27.2))).length<.001
+    assert abs(z+24.2)<.001 and abs(objects[shank].dimensions.z-4)<.001
+    assert (objects[head].dimensions-Vector((3.8,3.8,2))).length<.02
+    underside=trees['Left tub'].ray_cast(Vector((x,y,-40)),Vector((0,0,1)))[0]
+    assert underside and underside.z<=-30.99,(head,underside)
+    assert not trees[shank].overlap(trees['Carrier'])
+    for dx,depth in [(0,-30),(.75,-30),(1.4,-26.8),(2.7,-28)]:
+        hit=trees['Left tub'].ray_cast(Vector((x+dx,y,-20)),Vector((0,0,-1)))[0]
+        assert hit and abs(hit.z-depth)<.03,(head,dx,hit)
+    obstacles=('XIAO','4k7','Shroud PH carrier','Left tub','Left Shoulder PCB','Shoulder screw')
+    for n in trees:
+        if n.startswith(obstacles):assert not trees[head].overlap(trees[n]),(head,n)
+    distance,item=min((trees[n].find_nearest(Vector((x,y,-23.2+i*.1)))[3],n)
+                      for i in range(365) for n in trees if n.startswith(obstacles))
+    print(head,'driver margin',round(distance-2,3),item)
+    assert distance>2.05,(head,distance,item)
 
 # Verify that the printed retainer still has a bed and two lips at every station.
 for x in (-54,0,49):
@@ -127,6 +176,9 @@ for part,x,s in [('Grip',-118,-1),('Grip',104,1),('Shoulder',-118,-1),('Shoulder
             else:pt=(x+a,36.7-c,-9.5+b)
             points.append(pt)
     gauge=BVHTree.FromPolygons(points,[(i,i+1,i+2) for i in range(0,len(points),3)])
+    if part=='Carrier':
+        for head in heads:
+            assert not gauge.overlap(trees[head.replace('head','shank')]),head
     for n in spec:
         assert not gauge.overlap(trees[n]),(part,x,n)
 
@@ -145,7 +197,7 @@ paths={}
 samples=[]
 for name,(start,end,pin,p,q) in spec.items():
     w=objects[name]
-    assert abs(w.data.bevel_depth-.65)<.001
+    assert abs(w.data.bevel_depth-.75)<.001
     pts,radius=trace(w)
     paths[name,pin]=pts
     assert (pts[0]-Vector(p)).length<.001 and (pts[-1]-Vector(q)).length<.001,name
@@ -158,21 +210,27 @@ for name,(start,end,pin,p,q) in spec.items():
     assert not trees[name].overlap(world),name
     offsets=[0.]
     for a,b in zip(pts,pts[1:]):offsets.append(offsets[-1]+(a-b).length)
+    if not name.startswith('Local shoulder'):
+        target=(304.8 if name.startswith('Bus') else 50.8)+length_delta
+        assert abs(offsets[-1]-target)<.1,(name,target,offsets[-1])
     near=[]
     for point,arc in zip(pts,offsets):
         samples.append((point,name,arc))
         _,_,idx,dist=world.find_nearest(point)
-        near.append((dist-.65,parts[idx]))
+        near.append((dist-.75,parts[idx]))
     for n in trees:
         if not n.startswith(('Plug ','Shoulder joint')):continue
         if n not in (start,end):assert not trees[name].overlap(trees[n]),(name,n)
         for point,arc in zip(pts,offsets):
             if (n==start and arc<(.72+1.45 if n.startswith('Shoulder joint') else 1.45)) or (n==end and offsets[-1]-arc<1.45):continue
-            near.append((trees[n].find_nearest(point)[3]-.65,n))
+            near.append((trees[n].find_nearest(point)[3]-.75,n))
     clearance,part=min(near)
     print(name,'length, radius, gap, nearest',round(offsets[-1],2),round(radius,2),round(clearance,3),part)
     records.append((name,pin,round(offsets[-1],2),round(radius,2),round(clearance,3),part))
 
+for pin in (1,2,3):
+    pair=[r[2] for r in records if r[0].startswith('Local shoulder') and r[1]==pin]
+    assert len(pair)==2 and sum(pair)<125 and pair[0]<86 and pair[1]<45,pair
 kd=KDTree(len(samples))
 for i,(p,_,_) in enumerate(samples):kd.insert(p,i)
 kd.balance()
@@ -182,16 +240,16 @@ for i,(p,name,arc) in enumerate(samples):
         if j<=i:continue
         _,other,station=samples[j]
         if name==other and abs(station-arc)<4:continue
-        closest=min(closest,(dist-1.3,name,other))
+        closest=min(closest,(dist-1.5,name,other))
 print('Minimum insulation separation',closest)
 assert closest[0]>.25,closest
 assert min(row[4] for row in records)>.25,records
 (root/'build').mkdir(exist_ok=True)
-with (root/'build/harness.csv').open('w',newline='') as file:
+report='harness.csv' if not length_delta else f'harness-{variant}.csv'
+with (root/'build'/report).open('w',newline='') as file:
     writer=csv.writer(file)
     writer.writerow(['Route','Pin','Exposed path mm','Minimum bend radius mm','Sampled rigid gap mm','Nearest object'])
     writer.writerows(records)
-import sys
 sys.path.insert(0,str(root/'mechanical'))
 from routing_view import render
-render(paths,root/'build/harness.svg')
+if not length_delta:render(paths,root/'build/harness.svg')

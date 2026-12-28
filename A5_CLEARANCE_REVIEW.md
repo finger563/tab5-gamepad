@@ -1,6 +1,6 @@
 # Archived A5 pre-order review · 7a070a4
 
-This report concerns the old A5 harness only. See [A5.1 results](HARDWARE_REVIEW.md) for the revised lower rail, wire paths and fit gauges.
+This report concerns the old A5 harness only. See [current results](HARDWARE_REVIEW.md) for the revised lower rail, wire paths and fit gauges.
 
 **Hold the PCB order pending a left harness fit check.** The socketed boards fit the nominal rigid model. The illustrated wiring does not. There is space for straight bundles and no demonstrated need to move a module. The turns at the left plugs and the assembly motion remain unproven. The A5 animation is unsuitable as a routing or cut-length template.
 

@@ -1,7 +1,7 @@
 """Build a standalone static manufacturing guide from the checked-in KiCad projects."""
 import csv
 import json
-from interface_checks import check_fit
+from interface_checks import check_fit, check_carrier_copper
 import hashlib
 import os
 from pathlib import Path
@@ -59,7 +59,8 @@ for name, title, thickness, dimensions, qty, count in [
     <nav>{views}</nav><a class="action" href="{name}/ibom.html">Interactive BOM ↗</a>
     <div class="files">{downloads}</div></article>""")
 
-check_fit(root/'build',out/archive_name('Grip','1.2'))
+check_carrier_copper(here/'Tab5.kicad_pcb')
+check_fit(root/'build',out/archive_name('Grip','1.2'),out/archive_name('Tab5','1.6'))
 
 def archive(dest, files, parent):
     with ZipFile(dest,'w',ZIP_DEFLATED) as z:
@@ -77,7 +78,9 @@ archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
 gauges=root/'mechanical/gauges'
 assert len(list(gauges.glob('*.stl')))==3
 archive(site/'gauges.zip',list(gauges.glob('*.stl'))+[gauges/'FIT.md'],gauges)
-shutil.copyfile(root/'build/harness.csv',site/'harness.csv')
+for suffix in ('','-short','-inset','-long'):
+    report=f'harness{suffix}.csv'
+    shutil.copyfile(root/'build'/report,site/report)
 shutil.copyfile(root/'build/harness.svg',site/'harness.svg')
 with (site/'harness.csv').open(newline='') as f:
     assert len(list(csv.DictReader(f)))==16

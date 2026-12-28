@@ -1,6 +1,6 @@
-# A5.1 shopping list · one Tab5 gamepad
+# A5.2 shopping list · one Tab5 gamepad
 
-US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. A5.1 keeps the A5 electronics and changes the harness and South rail.
+US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Pair the A5.2 carrier with the A5.2 left tub. The A5 Grip boards, A3 shoulders and A5.1 South rail still fit.
 
 ## Electronics
 
@@ -28,7 +28,7 @@ The 5628 was listed at $4.50 and DigiKey listed the B3F-1000 at $0.35 in single 
 
 ## Removable harnesses
 
-All six PCB headers are top-entry JST PH with 2 mm pitch. Buy four five-way and two three-way housings. A5.1 uses made-to-length leads. Leave the earlier 24 AWG jumpers off this order.
+All six PCB headers are top-entry JST PH with 2 mm pitch. Buy four five-way and two three-way housings. Use 13 black double-ended 24 AWG PH jumpers. No crimp tool or loose terminals are needed.
 
 | Qty | Item | Location |
 |---:|---|---|
@@ -36,11 +36,11 @@ All six PCB headers are top-entry JST PH with 2 mm pitch. Buy four five-way and 
 | 4 | [PHR-5](https://www.digikey.com/en/products/detail/jst-sales-america-inc/PHR-5/608605) | Both bus harnesses |
 | 2 | [B3B-PH-K-S](https://www.digikey.com/en/products/detail/jst-sales-america-inc/B3B-PH-K-S/926612) | Both Grip J2s |
 | 2 | [PHR-3](https://www.digikey.com/en/products/detail/jst-sales-america-inc/PHR-3/527357) | One per shoulder pigtail |
-| 1 pack | [Adafruit 6182](https://www.adafruit.com/product/6182) | Ten 1 m black 26 AWG silicone conductors. Separate all wires. Check OD is 1.3 mm or less after splitting. Label both ends |
-| 26 fitted, buy 40 | [JST BPH-002T-P0.5S](https://www.digikey.com/en/products/detail/jst-sales-america-inc/BPH-002T-P0-5S/15926382) | Loose contacts. Twenty ends on the two five-wire harnesses, six on the shoulders. Extras for trial crimps |
-| 1 if needed | [JST WC-240](https://www.digikey.com/en/products/detail/jst-sales-america-inc/WC-240/527360) | Borrow a compatible tool or order a custom harness if the tooling cost is prohibitive. [JST tool table](https://media.digikey.com/pdf/Data%20Sheets/JST%20PDFs/Hand%20and%20Crimping%20Tools.pdf) |
+| 5 | [JST ASPHSPH24K51](https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASPHSPH24K51/6009457) | [2 inch](https://gam-gec.com/wp-content/uploads/2018/10/GAM-058.pdf) · left bus, keep both ends |
+| 5 | [JST ASPHSPH24K305](https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASPHSPH24K305/6009459) | [12 inch](https://gam-gec.com/wp-content/uploads/2018/10/GAM-060.pdf) · right bus, keep both ends |
+| 3 | [JST ASPHSPH24K152](https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASPHSPH24K152/6009458) | [6 inch](https://gam-gec.com/wp-content/uploads/2018/10/GAM-059.pdf) · split each into one longer left and one shorter right shoulder lead |
 
-The [wire schedule](https://finger563.github.io/tab5-gamepad/harness.csv) gives **exposed lengths**. Allow extra for the terminals and shoulder solder lands. Start with five 340 mm blanks for the long bus, five 70 mm for the short bus, three 110 mm for the left shoulder and three 70 mm for the right. These oversized blanks are for trimming during a dry fit. The [assembly guide](ASSEMBLY.md) has each target length. Check the [JST PH specification](https://www.jst-mfg.com/product/pdf/eng/ePH.pdf), crimp retention on your wire and the actual bend limits before closing the shells. Colors in Blender identify signals.
+Drawing lengths are 50.8, 304.8 and 152.4 mm inside the terminals, each ±5 mm. The [wire schedule](https://finger563.github.io/tab5-gamepad/harness.csv) measures free wire outside the housings. Check the actual jacket diameter and flexibility on receipt. The CAD envelope uses the [JST PH terminal limit](https://www.jst-mfg.com/product/pdf/eng/ePH.pdf) of 1.50 mm OD. Label both ends before loading the housings. Blender colors identify signals. Follow the [cut and solder instructions](ASSEMBLY.md) for the shoulders.
 
 ## Fabricated boards
 
@@ -48,7 +48,7 @@ Upload each ZIP separately to [JLCPCB](https://cart.jlcpcb.com/quote) or [PCBWay
 
 | Install | Gerber and Excellon ZIP | Finished size | Thickness |
 |---:|---|---|---|
-| 1 | [Carrier](electrical/fabrication/Tab5-A5-1.6mm.zip) | 38.10 × 30.48 mm | 1.6 mm |
+| 1 | [Carrier](electrical/fabrication/Tab5-A5.2-1.6mm.zip) | 38.10 × 30.48 mm | 1.6 mm |
 | 2 | [Universal Grip](electrical/fabrication/Grip-A5-1.2mm.zip) | 42 × 74 mm | **1.2 mm** |
 | 2 | [Shoulder](electrical/fabrication/Shoulder-A3-1.6mm.zip) | 35 × 12 mm | 1.6 mm |
 
@@ -65,15 +65,16 @@ Print in PETG or upload the linked files to [JLC3DP](https://jlc3dp.com/3d-print
 | 16 | [M2.5 × 6 mm · buy two 10-packs](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Twelve Grip and four Shoulder screws |
 | 4 | [M2.5 × 8 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Outer deck screws |
 | 4 | [M2.5 × 12 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Two per rail through the inner deck mounts |
+| 3 | [Accu SSCF-M2-4-A2](https://www.accu.co.uk/metric-cap-head-screws/3790-SSCF-M2-4-A2) | Carrier only, M2 × 0.4 × 4 mm socket caps, 1.5 mm hex. No washers |
 
-All three links use the same length selector. Choose A2 stainless socket caps with 0.45 mm pitch. Tap the printed pilots before fitting. No nuts or heat-set inserts are used.
+The three M2.5 links use the same length selector. Choose A2 stainless socket caps with 0.45 mm pitch. Tap the printed pilots before fitting. No nuts or heat-set inserts are used.
 
 ## Consumables
 
 | Buy if needed | Item | Application |
 |---:|---|---|
-| 1 | [Gorilla 42001 clear two-part epoxy](https://www.homedepot.com/p/100670610) | Tack insulated carrier landing pads and reinforce stationary stick housing edges. Test adhesion on printed scrap first |
+| 1 | [Gorilla 42001 clear two-part epoxy](https://www.homedepot.com/p/100670610) | Reinforce stationary stick housing edges. Test adhesion on printed scrap first |
 | 1 roll | [Bertech PPTA-1/4 tape](https://www.digikey.com/en/products/detail/bertech/PPTA-1-4/14670888) | Insulate PCB backs, label the black leads, bridge the three 7 mm saddles with 6.35 mm tape, secure the loom and build up thin rail shims where needed |
 | 1 spool | [Adafruit 1930 SAC305 flux-core solder](https://www.adafruit.com/product/1930) | Board and wire joints |
 
-Assumes access to a soldering iron, wire strippers, flush cutters, multimeter, calipers, a 2 mm hex key, an M2.5 × 0.45 bottoming tap and a USB data port for flashing. See the [assembly and pin map](ASSEMBLY.md) before placing an order.
+Assumes access to a soldering iron, wire strippers, flush cutters, multimeter, calipers, 1.5 and 2 mm hex keys, M2 × 0.4 and M2.5 × 0.45 bottoming taps with depth stops and a USB data port for flashing. See the [assembly and pin map](ASSEMBLY.md) before placing an order.

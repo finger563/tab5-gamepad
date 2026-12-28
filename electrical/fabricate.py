@@ -16,7 +16,7 @@ def run(*args):
     subprocess.run([cli,*args],check=True)
 
 def archive_name(name, thickness):
-    revision = 'A3' if name == 'Shoulder' else 'A5'
+    revision = {'Shoulder':'A3','Grip':'A5','Tab5':'A5.2'}[name]
     return f'{name}-{revision}-{thickness}mm.zip'
 
 for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:
@@ -36,8 +36,7 @@ for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:
         run('pcb','export','drill','--excellon-separate-th','-o',plots,pcb)
         files=[file for file in plots.iterdir() if file.suffix!='.gbrjob']
         assert {'.gtl','.gbl','.gts','.gbs','.gto','.gbo','.gm1','.drl'} <= {p.suffix.lower() for p in files},files
-        if name!='Tab5':
-            assert any('NPTH' in p.name for p in files)
+        assert any('NPTH' in p.name for p in files)
         with ZipFile(out/archive_name(name, thickness),'w',ZIP_DEFLATED) as archive:
             for path in sorted(files):
                 archive.write(path,path.name)

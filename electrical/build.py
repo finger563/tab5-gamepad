@@ -32,7 +32,7 @@ ph('J2','V33 SCL SDA GND INT',19,21)
 for i in range(2):
     add('R'+str(i+1),'4k7_DNP','V33 '+['SDA','SCL'][i],[(26+2*i,4),(26+2*i,10)])
 add('R3','4k7','V33 INT',[(2,4),(2,10)])
-holes=[]
+holes=[(5,7,2.4),(25,7,2.4),(25,16,2.4)]
 width,height,unit,steps=30,24,1.27,4
 locations={'R3':(222.25,60.96)}
 if custom:
@@ -99,10 +99,28 @@ if grips:
     legend('R',40.3,23)
     legend('G',35,57.5)
 elif not custom:
-    legend('A5',15,10)
+    legend('A5.2',15,10)
     legend('J1',7,18.5)
     legend('J2',19,18.5)
     legend('DNP',27,12.5)
+if not custom:
+    # Standalone mechanical features, no parts to place and no electrical pins.
+    for i,(u,v,dia) in enumerate(holes,1):
+        fp=p.FOOTPRINT(board)
+        fp.SetFPID(p.LIB_ID('Tab5','M2_Clearance'))
+        fp.SetReference('H'+str(i));fp.SetValue('M2 2.4mm')
+        fp.SetAttributes(p.FP_BOARD_ONLY|p.FP_EXCLUDE_FROM_BOM|p.FP_EXCLUDE_FROM_POS_FILES)
+        fp.SetPosition(xy(u,v));fp.Value().SetVisible(False)
+        field=fp.Reference();field.SetTextSize(p.VECTOR2I(mm(.8),mm(.8)))
+        field.SetTextThickness(mm(.13));field.SetPosition(xy(u,v-2.15))
+        drill=p.PAD(fp);drill.SetShape(p.PAD_SHAPE_CIRCLE)
+        drill.SetAttribute(p.PAD_ATTRIB_NPTH);drill.SetLayerSet(p.PAD.UnplatedHoleMask())
+        drill.SetSize(p.VECTOR2I(mm(dia),mm(dia)));drill.SetDrillSize(drill.GetSize())
+        drill.SetPosition(xy(u,v));fp.Add(drill)
+        ring=p.PCB_SHAPE(fp);ring.SetShape(p.SHAPE_T_CIRCLE)
+        ring.SetCenter(xy(u,v));ring.SetEnd(xy(u+2/1.27,v))
+        ring.SetWidth(mm(.12));ring.SetLayer(p.F_SilkS);fp.Add(ring)
+        board.Add(fp)
 nets={};pads=collections.defaultdict(list)
 lib=[];items=[];root=uid('root')
 for ref,(name,signals,pos,pins) in parts.items():
@@ -186,7 +204,7 @@ for ref,(name,signals,pos,pins) in parts.items():
         pad.SetNet(nets[net]);pads[net].append((round(steps*px),round(steps*py)))
     lib.append(symbol+'))')
     items.append(inst+f'(instances(project "{nameplate}"(path "/{root}"(reference "{ref}")(unit 1)))))')
-open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "{"A3" if nameplate=="Shoulder" else "A5"}"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
+open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "{"A3" if nameplate=="Shoulder" else "A5" if grips else "A5.2"}"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
 open(nameplate+'.kicad_pro','w').write(json.dumps({'meta':{'filename':nameplate+'.kicad_pro','version':1}}))
 # Prefer through-hole transitions, adding vias only when no single-layer path fits.
 blocked=[{},{}]
