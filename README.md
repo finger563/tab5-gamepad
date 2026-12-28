@@ -14,17 +14,17 @@ The videos start with populated boards and an installed battery. Harness routing
 
 **[Quick-print fit kit](https://finger563.github.io/tab5-gamepad/quick.zip)** · [Print instructions](mechanical/quick/PRINT.md) · Six pieces with fixed sticks and buttons. Start with the two faceplates to check thumb reach.
 
-**A3.1 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five PCBs and all enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
+**A4 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five main PCBs, two socketed modules, four removable harnesses and enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
 
 ![Rear view with the battery in the side bay](renders/rear.png)
 
-The [A3 hardware review](HARDWARE_REVIEW.md) covers thumb reach, grip shape, battery clearance and electrical changes. Pair A3.1 Grip PCBs with A3.1 decks. Both sticks moved 3 mm inward from A3. The carrier, shoulder boards and rails remain A3.
+**A4 wiring** — One five-wire JST PH cable carries 3.3 V, SCL, SDA, ground and active-low INT between the grips. The right Grip PCB holds an Adafruit 5545 PCF8574 and 1083 ADS1015 on 0.1-inch sockets. The right stick’s analog traces stay on that board. Use A4 firmware, carrier, left and right PCBs, right deck and tubs together. The A3 shoulder boards, rails and A3.1 left deck still fit. See the [hardware review](HARDWARE_REVIEW.md) for clearance estimates and test priorities.
 
 | Start here | Contents |
 | --- | --- |
 | [Order parts](BOM.md) | Supplier links and quantities for one complete gamepad |
 | [Build notes](ASSEMBLY.md) | PCB orientation, harness mapping, fits and bench sequence |
-| [Grip PCB](electrical/Grip) · [Shoulder PCB](electrical/Shoulder) · [Gerbers](electrical/fabrication) | Two copies of each control board, one carrier. Grip boards are 1.2 mm |
+| [Left](electrical/Grip) · [Right](electrical/RightGrip) · [Shoulder PCB](electrical/Shoulder) · [Gerbers](electrical/fabrication) | One of each grip, two shoulders and one carrier. Grip boards are 1.2 mm |
 | [Blender](mechanical/Tab5.blend) · [generator](mechanical/build.py) | Assembly, separate collections, materials, studio and cameras |
 | [Seven STL files](mechanical/print) | Two shells, two decks, two retention channels and one plunger design printed 14 times |
 | [KiCad project](electrical/Tab5.kicad_pro) · [schematic](electrical/Tab5.kicad_sch) · [PCB](electrical/Tab5.kicad_pcb) | Two-layer carrier, local symbols and footprints |
@@ -47,7 +47,7 @@ idf.py -p PORT flash
 
 Substitute the XIAO port for PORT. The application takes the native USB PHY for HID. To reflash if the serial port disappears, hold BOOT while resetting the XIAO, release BOOT and select the bootloader port. UART logging uses the default console. Leave both sticks centered during power-up.
 
-* [inputs.hpp](main/inputs.hpp) reads two PCF8574 banks over espp::I2c and takes four samples per axis with espp::OneshotAdc. espp::Joystick applies measured centers and a circular dead zone. Two consecutive equal readings debounce each switch independently.
+* [inputs.hpp](main/inputs.hpp) reads two PCF8574 banks over espp::I2c and averages four local espp::OneshotAdc readings for each left axis. The right stick uses espp::Ads1x15 at 0x48, alternating single-ended inputs A0 and A1 on consecutive reports. espp::Joystick applies measured centers and a circular dead zone. [buttons.hpp](main/buttons.hpp) services both banks on a shared GPIO4 interrupt, rechecks a low line, debounces each switch with two samples and polls for recovery every eight idle reports.
 * [gamepad.hpp](main/gamepad.hpp) uses espp::GamepadInputReport for the descriptor and payload, with report ID 1. D-pad opposites cancel. Buttons 1–10 are A, B, X, Y, L1, R1, Back, Start, L3, R3. L2 and R2 send full-scale or zero. The physical triggers are digital.
 * [main.cpp](main/main.cpp) starts espp::UsbDevice, runs a nominal 4 ms espp::Task and logs startup with espp::Logger. Actual cadence depends on I²C timing, scheduling and host polling.
 * On the Tab5, initialize the [ESPP board support](https://github.com/esp-cpp/espp/tree/v1.6.0/components/m5stack-tab5), call initialize_io_expanders() once and set_usb_a_power(true), then start [espp::UsbHost](https://github.com/esp-cpp/espp/tree/v1.6.0/components/usb_host/example). See the [host callback example](host/README.md). A host application must consume the reports.
@@ -56,7 +56,7 @@ Substitute the XIAO port for PORT. The application takes the native USB PHY for 
 
 ## Rebuild and verify
 
-Each main push regenerates the printed parts, Blender assembly and system renders, checks the three KiCad designs and publishes [the assembly site](https://finger563.github.io/tab5-gamepad/). Pull requests build the same downloadable artifact without deploying. Open the interactive BOM for the [carrier](https://finger563.github.io/tab5-gamepad/Tab5/ibom.html), [Grip](https://finger563.github.io/tab5-gamepad/Grip/ibom.html) or [Shoulder](https://finger563.github.io/tab5-gamepad/Shoulder/ibom.html) to locate parts and check off assembly. Board BOMs include wire lands. Use the shopping list for orderable parts, quantities across duplicate boards and accessories.
+Each main push regenerates the printed parts, Blender assembly and system renders, checks the four KiCad designs and publishes [the assembly site](https://finger563.github.io/tab5-gamepad/). Pull requests build the same downloadable artifact without deploying. Open the interactive BOM for the [carrier](https://finger563.github.io/tab5-gamepad/Tab5/ibom.html), [left Grip](https://finger563.github.io/tab5-gamepad/Grip/ibom.html), [RightGrip](https://finger563.github.io/tab5-gamepad/RightGrip/ibom.html) or [Shoulder](https://finger563.github.io/tab5-gamepad/Shoulder/ibom.html) to locate parts and check off assembly. The shoulder assembly still uses wire lands. Use the shopping list for orderable parts, quantities across duplicate boards and accessories.
 
 The [hardware workflow](.github/workflows/hardware.yml) plots the checked-in KiCad projects so edits in KiCad are preserved. Per board it exports Gerbers and separate drill files, IPC-D-356, a bare-board STEP, schematic and layer PDFs, component and placement CSVs, InteractiveHtmlBom and three PNG views. The placement reference is the part center or stick shaft, in mm using KiCad's drawing origin. All assemblies are hand soldered. Inspect the 1:1 layers at actual size.
 
@@ -71,11 +71,12 @@ blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/animate.py -
 blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/animate.py -- docking check save
 python electrical/build.py
 python electrical/build.py Grip
+python electrical/build.py RightGrip
 python electrical/build.py Shoulder
 python electrical/fabricate.py
 ```
 
-Blender 5.3 and KiCad 10 were used for A3. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
+Blender 5.3 and KiCad 10 were used for A4. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
 
 ## Design references and license
 

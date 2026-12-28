@@ -1,12 +1,12 @@
-(footprint "C2"
+(footprint "SW1"
 	(version 20260206)
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(property "Reference" "C2"
-		(at 1.269999 -1.8415 0)
+	(property "Reference" "SW1"
+		(at -1.45 -4.15 0)
 		(layer "F.SilkS")
-		(uuid "fbaeb2bd-eec8-4a66-b3ac-64e1b3aaa463")
+		(uuid "dadf4d93-7acb-4dd0-864d-3901174d4452")
 		(effects
 			(font
 				(size 0.85 0.85)
@@ -14,11 +14,11 @@
 			)
 		)
 	)
-	(property "Value" "100nF"
+	(property "Value" "B3F-1000"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "9425d063-7d9f-4d40-b892-a10e74390388")
+		(uuid "afb5199c-c32f-4ae3-af25-7c679a7d68c9")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "a1dac48e-ad0d-44e7-a3a8-b71429fb9e97")
+		(uuid "5922bb75-1b29-4c3e-a009-f9b46bcbe4c1")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "dab63e36-1504-4257-8c16-1f34797cfe50")
+		(uuid "5a57bb80-f962-425c-8d1f-3254b43e9fc2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -49,25 +49,41 @@
 	)
 	(duplicate_pad_numbers_are_jumpers no)
 	(pad "1" thru_hole roundrect
-		(at 1.269999 0)
-		(size 1.5 1.5)
-		(drill 0.9)
+		(at -3.25 -2.25)
+		(size 1.8 1.8)
+		(drill 1.1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(roundrect_rratio 0.32)
 		(thermal_bridge_angle 45)
-		(uuid "8c64c107-61e7-4d5f-ae0f-3b968dddb83e")
+		(uuid "ac464d7e-aaf6-4661-bd22-86065a07ec82")
 	)
 	(pad "2" thru_hole circle
-		(at -1.27 0)
-		(size 1.5 1.5)
-		(drill 0.9)
+		(at 3.25 -2.25)
+		(size 1.8 1.8)
+		(drill 1.1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "50a2c4c2-e087-43e2-8b89-1cfa42483cee")
+		(uuid "90606b58-cc86-482e-8b0a-1751a7f33214")
+	)
+	(pad "3" thru_hole circle
+		(at -3.25 2.25)
+		(size 1.8 1.8)
+		(drill 1.1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "31722e06-811c-458c-8f8c-ddf5cafa2296")
+	)
+	(pad "4" thru_hole circle
+		(at 3.25 2.25)
+		(size 1.8 1.8)
+		(drill 1.1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7620b341-eb34-4106-b2d3-2464bb2020de")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/models/100nF.wrl"
+	(model "${KIPRJMOD}/models/B3F-1000.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

@@ -45,7 +45,12 @@ def classify(o):
     if n.startswith('USB A'):return 'plug'
     if n.startswith('USB C'):return 'tail'
     if n.startswith('FFC'):return 'film'
-    if n=='L to R':return 'loom'
+    if n.startswith(('Local ','Bus ')):return 'loom'
+    if n.startswith('PH carrier'):return 'cpu'
+    if n.startswith('Plug carrier'):return 'carrierplug'
+    if n.startswith('Plug '):return 'deckplug'
+    if n.startswith('Module '):return 'modules'
+    if n.startswith(('Socket row','Right RN','Right filter','PH ')):return 'boards'
     if abs(x)<70:
         return 'screen' if z>.18 and n!='Camera' else 'tablet'
     if n.endswith(' tub'):return 'shell'
@@ -125,6 +130,20 @@ for i,v in enumerate(path):
 for v,co in zip(slack.data,ribbon_frame(path)):
     v.co=co
 
+# Deform only the appropriate end of each wire during insertion and closure.
+wire_keys=[]
+for wire in [o for o in s.objects if o.name.startswith(('Bus ','Local '))]:
+    wire.shape_key_add(name='Rest')
+    for tag in ('carrierplug','deckplug'):
+        if wire.name.startswith('Local shoulder '+('L' if tag=='deckplug' else 'R')):continue
+        key=wire.shape_key_add(name=tag)
+        key.slider_min=-1
+        points=list(key.data)
+        if tag=='deckplug' or wire.name.startswith('Local shoulder L'):points.reverse()
+        for j,point in enumerate(points[:2]):
+            for co in (point.co,point.handle_left,point.handle_right):
+                co.z+=40 if j==0 else 32
+        wire_keys.append((tag,key))
 O=(0,0,0)
 H=(0,0,-4000)
 def up(z):return (0,0,z)
@@ -135,7 +154,7 @@ def rig(x,y,z,tilt,yaw,width):
     cam.data.ortho_scale=width
 def angle(t,y,w):return (-7,-10,-6,t,y,w)
 allparts={key:O for key,side in groups}
-base=dict.fromkeys('shell caps bolts switches cpu loom deck boards keys mounts outer bottom lower'.split(),O)
+base=dict.fromkeys('shell caps bolts switches cpu loom modules deckplug carrierplug deck boards keys mounts outer bottom lower'.split(),O)
 seated=dict(base,tablet=O,plug=O,tail=along(12),film=O)
 closed=dict(seated,top=O,upper=O)
 ready=dict(base,top=O,upper=O)
@@ -159,6 +178,12 @@ def shot(seconds,title,description,start,end,parts,moves=None,spacing=0,bend=(0,
         for t,xyz in [(0,path[0][1] if path else fixed),*path,(1,path[-1][1] if path else fixed)]:
             pivot.location=Vector(xyz)+Vector((spacing*side,0,0))
             pivot.keyframe_insert('location',frame=frame+round((count-1)*t))
+    for tag,key in wire_keys:
+        path=(moves or {}).get(tag,[])
+        fixed=parts.get(tag,O)
+        for t,pos in [(0,path[0][1] if path else fixed),*path,(1,path[-1][1] if path else fixed)]:
+            key.value=pos[2]/40 if pos!=H else 0
+            key.keyframe_insert('value',frame=frame+round((count-1)*t))
     for t,value in [(0,bend[0]),(.14,bend[0]),(.84,bend[1]),(1,bend[1])]:
         slack.value=value
         slack.keyframe_insert('value',frame=frame+round((count-1)*t))
@@ -166,7 +191,7 @@ def shot(seconds,title,description,start,end,parts,moves=None,spacing=0,bend=(0,
 
 def move(p,q=O):return [(.14,p),(.84,q)]
 if film=='assembly':
-    shot(2.2,'Tab5 gamepad','Two grips, five populated boards and one USB link.',
+    shot(2.2,'Tab5 gamepad','Five main boards, two plug-in modules and one five-wire link.',
          angle(35,21,454),angle(26,7,414),allparts)
     shot(2.7,'Fit the shoulder buttons','Feed the four plungers through the shells from inside.',
          (-7,31,3,34,-9,252),(-7,30,0,23,0,230),{'shell':O},
@@ -185,9 +210,22 @@ if film=='assembly':
     shot(3.2,'Fit the Grip boards','Guide both sticks through the decks. Secure each PCB with six M2.5 × 6 mm screws.',
          (-7,-9,-13,145,12,348),(-7,-9,-9,160,0,329),dict(deck=O,keys=O),
          {'boards':[(.07,up(-37)),(.57,O)],'mounts':[(.07,up(-56)),(.54,up(-22)),(.9,O)]},68)
-    shot(3.3,'Connect the harnesses','Wire both sides before closing. Keep the loom clear of the lower rail tabs.',
-         (-7,-6,18,54,5,406),(-7,-8,0,32,-7,417),dict(base,outer=H,lower=H,bottom=H),
-         {key:move(up(65)) for key in ('deck','boards','mounts','keys')})
+    decks=dict(deck=O,keys=O,boards=O,mounts=O)
+    shot(3.6,'Socket the right modules','Fit the green PCF8574 at U3 and blue ADS1015 at U4. Align VIN with pin 1.',
+         (104,8,-18,141,-9,174),(104,8,-14,170,0,154),decks,
+         {'modules':move(up(-36))})
+    shot(3.2,'Plug in the grip leads','Right J1 takes five wires. J2 takes the shoulder lead. Use ten wires on the left.',
+         (104,-4,-15,161,6,201),(104,-4,-15,154,-4,213),dict(decks,modules=O,loom=O),
+         {'deckplug':move(up(-13))})
+    open_case=dict(shell=O,caps=O,switches=O,bolts=O,cpu=O,loom=O,deckplug=O,carrierplug=O)
+    shot(3.4,'Connect the carrier','J1 goes to the left grip, J2 to the right grip and J3 to the left shoulder.',
+         (-117,-4,-10,31,-12,213),(-117,-6,-14,12,0,213),open_case,
+         {'carrierplug':move(up(14))})
+    shot(3.3,'Route the five wires','Seat 3.3 V, SCL, SDA, ground and INT in the open slots behind the lower rail.',
+         (-7,-21,-9,31,5,371),(-7,-24,-12,9,0,356),open_case)
+    shot(3.1,'Close both grips','Allow a service loop at each plug. Keep wires clear of posts and screw holes.',
+         (-7,-6,9,51,5,406),(-7,-8,0,32,-7,417),dict(base,outer=H,lower=H,bottom=H),
+         {key:move(up(38)) for key in ('deck','boards','mounts','keys','modules','deckplug')})
     shot(2.4,'Fasten the outer corners','Install four M2.5 × 8 mm screws. Leave the inner holes free.',
          angle(28,-9,436),angle(13,0,402),dict(base,lower=H,bottom=H),
          {'outer':move(up(47))})
@@ -225,7 +263,7 @@ shot(2.7,'Check the battery bay','Confirm the pack clears the rail and the ribbo
 shot(2.8,'Ready for a fit check','Power on the Tab5 and start your USB host app.',
      angle(32,-13,451),angle(17,5,408),allparts)
 # Stop the outgoing camera velocity at cuts, including the 180 degree flips.
-for obj in [cam,cam.data,*groups.values(),ffc.data.shape_keys]:
+for obj in [cam,cam.data,*groups.values(),ffc.data.shape_keys,*set(k.id_data for _,k in wire_keys)]:
     anim=obj.animation_data
     bag=anim.action.layers[0].strips[0].channelbag(anim.action_slot)
     for curve in bag.fcurves:
@@ -274,4 +312,8 @@ else:
         if 'intro' in args:
             assert film=='docking'
             s.frame_end=timeline[1][1]
+        if 'steps' in args:
+            first,last=map(int,args[args.index('steps')+1:args.index('steps')+3])
+            s.frame_start=timeline[first-1][0]
+            s.frame_end=timeline[last-1][1]
         b.ops.render.render(animation=True)

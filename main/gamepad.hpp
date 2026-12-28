@@ -17,7 +17,7 @@ inline espp::UsbDevice::Config usb_config() {
   // Shared pid.codes private test pair only. Replace before distributing hardware.
   cfg.vid = 0x1209;
   cfg.pid = 0x0001;
-  cfg.product = "Tab5 Gamepad A3";
+  cfg.product = "Tab5 Gamepad A4";
   cfg.max_power_ma = 250;
   auto &function = cfg.hid.emplace();
   function.poll_interval_ms = 4;

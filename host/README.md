@@ -11,7 +11,7 @@ if (!board.initialize_io_expanders() || !board.set_usb_a_power(true))
 espp::UsbHost host({
     .on_device_connected = [](const std::shared_ptr<espp::UsbHost::HidDevice> &device) {
       const auto info = device->info();
-      if (info.vid != 0x1209 || info.pid != 0x0001 || info.product != "Tab5 Gamepad A3")
+      if (info.vid != 0x1209 || info.pid != 0x0001 || info.product != "Tab5 Gamepad A4")
         return;
       device->set_input_callback([](std::span<const uint8_t> bytes) {
         if (bytes.size() != Input::num_data_bytes + 1 || bytes[0] != 1)

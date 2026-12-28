@@ -1,57 +1,50 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <thread>
 
+#include "ads1x15.hpp"
 #include "i2c.hpp"
 #include "joystick.hpp"
 #include "oneshot_adc.hpp"
 
 namespace pad {
-// Quasi-bidirectional pins power up released. Never drive a switch line low.
-class SwitchBank {
-public:
-  SwitchBank(espp::I2c &bus, uint8_t address) : bus_(bus), address_(address) {}
-
-  uint8_t read() {
-    uint8_t raw{};
-    if (!bus_.read(address_, &raw, 1)) {
-      previous_ = stable_ = 0;
-      return 0;
-    }
-    // Accept each bit after two matching samples, including releases.
-    const uint8_t sample = ~raw;
-    const uint8_t changed = sample ^ previous_;
-    stable_ = (stable_ & changed) | (sample & ~changed);
-    previous_ = sample;
-    return stable_;
-  }
-
-private:
-  espp::I2c &bus_;
-  uint8_t address_;
-  uint8_t previous_{}, stable_{};
-};
-
 class Sticks {
 public:
   using Sample = std::array<float, 4>;
 
-  Sample read() {
+  explicit Sticks(espp::Ads1x15 &remote) : remote_(remote) {}
+
+  Sample read(bool both = false) {
     Sample values{};
     for (size_t i = 0; i < channels_.size(); ++i) {
       for (int n = 0; n < 4; ++n)
         values[i] += adc_.read_raw(channels_[i]).value_or(center_[i]) * 0.25f;
     }
+    // Alternate the single-shot conversions to leave time for both PCFs at 100 kHz.
+    for (int i = 0; i < (both ? 2 : 1); ++i) {
+      const auto axis = next_axis_;
+      next_axis_ ^= 1;
+      std::error_code ec;
+      const float mv = remote_.sample_mv(axis, ec);
+      if (ec) {
+        right_ = {center_[2], center_[3]};
+        break;
+      }
+      right_[axis] = std::clamp(mv, 0.0f, 3300.0f) * (4095.0f / 3300.0f);
+    }
+    values[2] = right_[0];
+    values[3] = right_[1];
     return values;
   }
 
   void calibrate() {
     Sample average{};
     for (int i = 0; i < 32; ++i) {
-      const auto values = read();
+      const auto values = read(true);
       for (size_t j = 0; j < average.size(); ++j)
         average[j] += values[j] / 32.0f;
       std::this_thread::sleep_for(std::chrono::milliseconds(2));
@@ -70,12 +63,14 @@ public:
   }
 
 private:
+  espp::Ads1x15 &remote_;
+  std::array<float, 2> right_{2048, 2048};
+  int next_axis_{0};
   Sample center_{2048, 2048, 2048, 2048};
   const std::vector<espp::AdcConfig> channels_{
       {.unit = ADC_UNIT_1, .channel = ADC_CHANNEL_0, .attenuation = ADC_ATTEN_DB_12},
       {.unit = ADC_UNIT_1, .channel = ADC_CHANNEL_1, .attenuation = ADC_ATTEN_DB_12},
-      {.unit = ADC_UNIT_1, .channel = ADC_CHANNEL_3, .attenuation = ADC_ATTEN_DB_12},
-      {.unit = ADC_UNIT_1, .channel = ADC_CHANNEL_6, .attenuation = ADC_ATTEN_DB_12}};
+  };
   espp::OneshotAdc adc_{{.unit = ADC_UNIT_1, .channels = channels_}};
 };
 } // namespace pad

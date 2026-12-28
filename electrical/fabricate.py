@@ -16,10 +16,10 @@ def run(*args):
     subprocess.run([cli,*args],check=True)
 
 def archive_name(name, thickness):
-    revision = 'A3.1' if name == 'Grip' else 'A3'
+    revision = 'A3' if name == 'Shoulder' else 'A4'
     return f'{name}-{revision}-{thickness}mm.zip'
 
-for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:
+for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('RightGrip','1.2'),('Shoulder','1.6')]:
     base = (here if name == 'Tab5' else here / name) / name
     pcb = base.with_suffix('.kicad_pcb')
     assert f'(thickness {thickness})' in pcb.read_text()

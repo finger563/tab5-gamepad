@@ -1,4 +1,36 @@
-# A3.1 fit update
+# A4 right-grip electronics
+
+The A3.1 design sent 12 wires across the lower rail. Moving both digital and analog conversion into the right grip reduces this to five, including a shared button interrupt. The left stick still uses GPIO1 and GPIO2. The right stick now feeds A0 and A1 of an ADS1015. D3/GPIO4 now reads INT. GPIO7 is unused. Use A4 hardware and firmware as a set.
+
+| Function | Left / carrier | RightGrip |
+|---|---|---|
+| Buttons | U2 PCF8574N at 0x20 | U3 Adafruit 5545 at 0x21 |
+| Joystick | XIAO ADC1, C3 and C4 | U4 Adafruit 1083, 0x48, C5 and C6 |
+| Digital pull-ups | RN1 | RN2 |
+| Shoulder plug | Carrier J3 | RightGrip J2 |
+| Cross-grip cable | Carrier J2 | RightGrip J1 |
+
+### Why the breakouts fit
+
+The button side only has 6.3 mm of headroom. Behind the Grip board, the flat inner floor is about 19.5 mm away. With 8.51 mm sockets, a 2.54 mm header spacer and a 4.6 mm module envelope, nominal clearance there is about 3.85 mm. Two right deck bosses moved from board coordinates (8,33) and (35,33) to (4,28) and (38,28). The grip contours, buttons, sticks and quick-print fit kit remain unchanged.
+
+[Adafruit PCF8574 PCB](https://github.com/adafruit/Adafruit-PCF8574-PCB) and [ADS1015 QT PCB](https://github.com/adafruit/ADS1X15-Breakout-Board-PCBs) header locations inform the custom footprints. Both use 12.7 mm row spacing. Module centers are at (21,61.35) and (21,38.35) in mm from the unrotated board's top left, viewed from the switch side. These boards mount on the opposite face. Check the [pin map](ASSEMBLY.md) before fitting either module. The ADC sockets are symmetric and electrically sensitive to reversal.
+
+### Button interrupts
+
+Both [PCF8574 open-drain outputs](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) share one line. U2 pin 13 and carrier J2 pin 5 join R3 (4.7 kΩ to 3.3 V) and XIAO D3/GPIO4. RightGrip J1 pin 5 goes to the U3 INT header pin. The [5545 board layout](https://github.com/adafruit/Adafruit-PCF8574-PCB) includes another 10 kΩ pull-up, giving about 3.2 kΩ combined. The ADS1015 ALERT output is separate and unused.
+
+The ESPP falling-edge callback posts a flag. On the next input iteration, the task reads both expanders to acknowledge changes. It repeats while the line stays low or debounce is pending. It also resynchronizes every eight idle reports (nominally 32 ms). An interrupt can clear if the inputs revert before the read. Very short taps may be lost. Button events do not wake the Tab5 from USB suspend.
+
+### Check on the bench
+
+* With power off, confirm the five-wire link is straight through, the socket VIN marks align, and neither 3.3 V nor ground is swapped. The [PCF8574 A0 pin](https://learn.adafruit.com/adafruit-pcf8574/pinouts) is driven high by the PCB. The [ADS1015 ADDR pin](https://learn.adafruit.com/adafruit-4-channel-adc-breakouts/pinouts) is grounded.
+* The carrier's 4.7 kΩ pull-ups in parallel with two nominal 10 kΩ module pull-ups give roughly 2.42 kΩ per line. Scope both ends at 100 kHz with the 305 mm cable fitted. Check rise time, low voltage and intermittent reads while exercising the controls.
+* The ADS1015 uses gain 1, nominal ±4.096 V full scale with a 3.3 V supply. The firmware normalizes 0–3300 mV into the existing calibration range. Right X and Y are sampled on alternate 4 ms task iterations. Measure the actual update interval and test diagonals and centering. Unplug only with power off.
+* Measure stack height, test socket retention and check for header tails under switches. The PH shells and flexible paths are estimates. Check bend clearance and slack with the real leads. The shoulder PCBs retain short, soldered leads due to their tight internal gap. The connectors at the other ends let the decks and shoulders separate.
+* Recheck battery-powered USB current with both extra module LEDs active. A successful CAD or firmware build does not establish physical fit or timing.
+
+## A3.1 fit history
 
 Both stick centers moved 3 mm toward the screen to (−118, 14) and (104, −24) mm. Each is centered on its grip. The USB bay adds 14 mm to the left gap. The stick-to-button-group distance is now 32.4 mm. Use matching A3.1 decks and Grip boards. The carrier, shoulders and rails are unchanged. Start with the [fixed-control fit model](mechanical/quick/PRINT.md).
 

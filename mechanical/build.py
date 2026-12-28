@@ -204,7 +204,7 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         cyl('M2.5',(u,dy,seat+1.25),2.25,2.5,black,.4)
         box('Drive',(u,dy,seat+2.51),(2.3,.5,.06),face)
     # Lower interconnect and USB lead exits
-    boolean(tub,box('cable',(77*k+shift,-44,-19),(9,7,6)))
+    boolean(tub,box('cable',(77*k+shift,-42.7,-10),(9,8,24)))
     if k<0:
         boolean(tub,box('USB',(-118,44,-19.9),(19,12,9)))
         # Four insulated landing pads, with 0.4 mm left for adhesive.
@@ -216,17 +216,19 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         box('XIAO port',(-118,33.98,-19.86),(9,7.3,3.2),metal,.45)
         for a in (-125.62,-110.38):
             box('XIAO header',(a,25.78,-23.93),(2.54,17.78,2.54),black,.2)
+        for a in (-125.62,):
             box('PCF8574',(a,-.89,-22.6),(6.5,19.5,4.4),black,.45)
-        for a in (-131.97,-104.03):
+        for a in (-131.97,):
             box('SIP pullups',(a,-.89,-22.66),(2.49,22.81,5.08),face,.35)
-        for col,row in [(11,19),(23,19),(5,3),(5,7),(5,11),(25,14)]:
+        for col,row in [(11,19),(23,19),(5,3),(5,7)]:
             box('100 nF',(-137.05+col*1.27,35.94-row*1.27,-22.8),(4.6,2.6,4.8),orange,.4)
+        box('4k7 INT',(-131.97,18.16,-23.8),(2.3,6.3,2.3),light,.55)
         for col in (24,26):
             box('4k7',(-137.05+col*1.27,35.94-7*1.27,-23.8),(2.3,6.3,2.3),light,.55)
-    # Universal 42 x 74 board. Rotate the entire right assembly a half turn.
+    # Distinct A4 boards share the controls. Rotate the right assembly 180 degrees.
     rot=-k
     pcb=box(n+' Grip PCB',(x,-5,-7.9),(42,74,1.2),green)
-    mounts=[(u,v) for u in (-17,17) for v in (-33,33)]+[(-13,4),(14,4)]
+    mounts=[(u,v) for u in (-17,17) for v in (-33,33)]+([(-13,4),(14,4)] if k<0 else [(-17,9),(17,9)])
     for mx,my in mounts:
         u,v=x+rot*mx,-5+rot*my
         boolean(lid,cyl('standoff',(u,v,-4),3.05,6.6,face),'UNION')
@@ -291,12 +293,12 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         b.data.objects.remove(part,do_unlink=True)
     export(tub);export(lid)
 # Flexible harness, approximate low-profile overmould
-def lead(name,points,r):
+def lead(name,points,r,color=black):
     cu=b.data.curves.new(name,'CURVE');cu.dimensions='3D';cu.bevel_depth=r;cu.bevel_resolution=4
     sp=cu.splines.new('BEZIER');sp.bezier_points.add(len(points)-1)
     for p,co in zip(sp.bezier_points,points):
         p.co=co;p.handle_left_type=p.handle_right_type='AUTO'
-    o=b.data.objects.new(name,cu);s.collection.objects.link(o);cu.materials.append(black)
+    o=b.data.objects.new(name,cu);s.collection.objects.link(o);cu.materials.append(color)
 box('USB A 4109',(-74,15,-5.25),(20,17,5),black,.6)
 box('USB C 4108',(-118,45.3,-19.9),(17,17,3),black,.5)
 # Approximate FFC service bend, 10 mm wide. Width follows each end connector.
@@ -326,7 +328,54 @@ def ribbon():
     finish(o,o.name,black)
     o.modifiers.new('Film','SOLIDIFY').thickness=.18
 ribbon()
-lead('L to R',[(-94,-44,-19),(-82,-44,-19),(0,-44,-18),(70,-44,-19),(80,-44,-19)],1.8)
+# A4. Coordinates follow the switch-side KiCad datum, right board rotated 180 degrees.
+blue=mat('ADC blue','126c97')
+gold=mat('Contact gold','eda341',.3,.35)
+for ref,cy,topcount,col in [('U3',19.35,10,green),('U4',-3.65,6,blue)]:
+    for d,count in [(-1,6),(1,topcount)]:
+        box('Socket row '+ref,(104,cy+d*6.35,-12.75),(count*2.54,2.54,8.5),black,.2)
+        box('Module '+ref+' header',(104,cy+d*6.35,-18.27),(count*2.54,2.54,2.54),body,.15)
+        for j in range(count):
+            u=104+(j-(count-1)/2)*2.54
+            box('Module '+ref+' pin',(u,cy+d*6.35,-18.85),(.64,.64,6.6),gold,.07)
+    box('Module '+ref,(104,cy,-20.34),(25.4,17.78,1.6),col,.7)
+    cyl('Module '+ref+' VIN',(110.35,cy-4.6,-21.2),.72,.14,orange,.04)
+    box('Module '+ref+' IC',(104,cy,-21.92),(6,6,1.56),black,.24)
+    for u in (-10,10):
+        box('Module '+ref+' QT',(104+u,cy,-22.64),(5,6,3),black,.35)
+    for j in range(4):
+        box('Module '+ref+' passive',(99,cy-3+j*2,-21.55),(1.5,.85,.8),light,.1)
+box('Right RN2',(123.2,1.16,-4.76),(2.49,22.81,5.08),blue,.24)
+for v in (-29,-24):box('Right filter',(120.73,v,-4.9),(4.6,2.6,4.8),orange,.3)
+# Top-entry PH mating pairs. Wire colors identify conductors in the drawings.
+def header(name,x,y,z,count,vertical,d):
+    w=(count-1)*2+3.9
+    a,c=(4.5,w) if vertical else (w,4.5)
+    box('PH '+name,(x,y,z+d*2.6),(a,c,5.2),light,.32)
+    box('Plug '+name,(x,y,z+d*6.6),(a-.4,c-.5,2.8),face,.3)
+header('carrier 10',-114.19,.27,-25.2,10,True,1)
+header('carrier 5',-104.03,.19,-25.2,5,True,1)
+header('carrier 3',-104.03,12.35,-25.2,3,True,1)
+header('left 10',-118,-35.5,-8.5,10,False,-1)
+header('right 5',107,-38.5,-8.5,5,False,-1)
+header('right 3',87,17.5,-8.5,3,True,-1)
+colors=(orange,mint,gold,black)
+for i,col in enumerate((*colors,mat('Interrupt','ad72ef'))):
+    dx=4-2*i
+    v=-42.7+dx*.73
+    lead('Bus '+['V33','SCL','SDA','GND','INT'][i],[(-104.03,.19+dx,-17.4),(-104+dx*.8,-5,-13.6),
+        (-104+dx*.8,-27,-19),(-100,v,-19),(-92,v,-19),(-80,v,-19),(0,v,-19),(70,v,-19),
+        (84,v,-19),(98,v,-21),(107+dx,v,-22),(107+dx,-38.5,-16.4)],.63,col)
+for i in range(10):
+    delta=9-2*i
+    lead('Local left',[(-114.19,.27+delta,-17.4),(-118-delta*.73,-6+delta*.58,-14),
+        (-118-delta,-22,-18),(-118-delta,-32,-23),(-118-delta,-35.5,-16.4)],.59,colors[i%4])
+for i in range(3):
+    delta=2-i*2
+    lead('Local shoulder L',[(-118,35,-9.5+delta),(-112+delta,33.5,-13.7),
+        (-104+delta,24,-14),(-104,12.35+delta,-17.4)],.6,colors[3-i])
+    lead('Local shoulder R',[(104,35,-9.5+delta),(99,33.5,-14+delta),
+        (89,29,-17+delta),(87,22+delta,-22),(87,17.5-delta,-16.4)],.6,colors[3-i])
 def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
 b.ops.object.camera_add(location=(100,-265,470));cam=s.camera=b.context.object;cam.data.type='ORTHO';cam.data.ortho_scale=360;cam.data.clip_end=2500
 aim(cam,(-7,-4,-6))
@@ -369,7 +418,14 @@ for obstacle in ('Lock','Power','Tab5'):
 clear('South','Tab5')
 # Preserve the mounting axes and keep the cross-grip loom outside the rear lip.
 assert (bpy_objects['NP-F550'].location-Vector((36.3,2.4,-16.35))).length<.001
-assert min(-p.co.z-1.8 for p in bpy_objects['L to R'].data.splines[0].bezier_points)>14.5
+for o in trees:
+    if o.name.startswith(('Module ','PH right','Right RN','Right filter','Socket row','Plug right')):
+        for obstacle in ('Right tub','Right deck','Right Shoulder PCB'):clear(o.name,obstacle)
+    if o.name.startswith(('PH carrier','Plug carrier','Plug left','PH left')):
+        for obstacle in ('Left tub','Left Grip PCB' if 'carrier' in o.name else 'Carrier'):clear(o.name,obstacle)
+for o in s.objects:
+    if o.name.startswith('Bus '):
+        assert all(p.co.z < -16 for p in o.data.splines[0].bezier_points if abs(p.co.x)<91)
 
 for name in ['01 Printed parts','02 Tablet and display','03 Left controls','04 Right controls','05 Wiring and carrier','06 Studio']:
     s.collection.children.link(b.data.collections.new(name))
@@ -407,7 +463,9 @@ for o in s.objects:
     if abs(o.location.x)<76:
         if o.name.startswith('USB A'):o.hide_render=True
         continue
-    if 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39
+    if o.name.startswith(('Module ','Socket row','Right filter','Right RN','PH right','PH left')):o.location.z+=10
+    elif o.name.startswith('Plug '):o.hide_render=True
+    elif 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39
     elif 'Grip PCB' in o.name or 'Grip screw' in o.name or o.name.startswith(('B3F','Actuator','JP19')):o.location.z+=10
     elif o.location.z>=-6:
         o.location.z+=52 if o.name.startswith(('M2.','Drive')) else 33

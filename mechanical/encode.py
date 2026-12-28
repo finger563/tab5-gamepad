@@ -35,7 +35,7 @@ for x in list(range(40,160,24))+list(range(1784,1900,24)):
         draw.ellipse((x,y,x+2,y+2),fill='#ced6df')
 draw.rectangle((0,904,width,height),fill=ink)
 draw.rounded_rectangle((60,37,85,62),radius=7,fill=accent)
-draw.text((105,48),'TAB5   /   A3.1',font=header,anchor='lm',fill=ink)
+draw.text((105,48),'TAB5   /   A4',font=header,anchor='lm',fill=ink)
 draw.text((1860,48),titles[film],font=header,anchor='rm',fill=ink)
 
 def caption(idx):
@@ -55,7 +55,7 @@ def composite(idx,f,canvas):
     # The last eight shots use the identical stage, timing, and cameras.
     if film=='docking' and 'reuse' in sys.argv and idx>=2:
         assembly=root/'build/assembly'
-        shared=json.loads((assembly/'shots.json').read_text(encoding='utf8'))[idx+7]
+        shared=json.loads((assembly/'shots.json').read_text(encoding='utf8'))[idx-10]
         assert shared[1]-shared[0]==last-first and shared[2:]==[label,note]
         path=assembly/f'{shared[0]+f-first:04}.png'
     else:

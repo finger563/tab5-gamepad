@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Test shared button interrupt and debounce
+        run: g++ -std=c++20 -Wall -Wextra -Werror tests/buttons.cpp -o /tmp/tab5-buttons && /tmp/tab5-buttons
       - name: Generate Blender assembly, renders and printable parts
         run: |
           python -m pip install bpy==5.3.1

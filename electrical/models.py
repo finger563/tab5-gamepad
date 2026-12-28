@@ -17,7 +17,24 @@ def model(name):
         inds=' '.join(' '.join(map(str,face))+' -1,' for face in faces)
         rgb=' '.join(map(str,color))
         shapes.append(f'Shape {{ appearance Appearance {{ material Material {{ diffuseColor {rgb} }} }} geometry IndexedFaceSet {{ coord Coordinate {{ point [ {verts} ] }} coordIndex [ {inds} ] }} }}')
-    if name=='B3F-1000':
+    if '-PH-' in name:
+        pins=int(name[1:name.index('B-',1)])
+        w=2*(pins-1)+3.9
+        ivory=(.94,.93,.84)
+        solid(0,.55,0,w,4.5,1.2,ivory)
+        for y in [-1.45,2.55]:solid(0,y,1.2,w,.5,4,ivory)
+        for x in [-(w-.5)/2,(w-.5)/2]:solid(x,.55,1.2,.5,4.5,4,ivory)
+        for i in range(pins):solid(2*i-pins+1,0,-3.4,.5,.5,7.6,steel)
+    elif name in ('Adafruit_5545','Adafruit_1083'):
+        pcf=name.endswith('5545')
+        for y,n in [(-6.35,6),(6.35,10 if pcf else 6)]:
+            solid(0,y,0,n*2.54,2.54,8.5)
+            solid(0,y,8.5,n*2.54,2.54,2.54,steel)
+        solid(0,0,11.04,25.4,17.78,1.6,pcb if pcf else (.08,.2,.4))
+        solid(0,0,12.64,6,6,1.6)
+        for x in (-10,10):solid(x,0,12.64,5,6,3)
+        solid(-6.35,-6.35,12.64,1,1,.2,resin,12)
+    elif name=='B3F-1000':
         solid(0,0,0,6,6,3.2)
         solid(0,0,3.2,5.8,5.8,.3,steel)
         solid(0,0,3.5,3.5,3.5,.8,ink,24)

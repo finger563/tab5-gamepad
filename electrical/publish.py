@@ -21,8 +21,9 @@ assert re.fullmatch('main|[a-f0-9]{40}',commit)
 repo = 'https://github.com/finger563/tab5-gamepad'
 cards = []
 for name, title, thickness, dimensions, qty, count in [
-        ('Tab5','Controller','1.6','38.1 × 55.88',1,15),
-        ('Grip','Grip','1.2','42 × 74',2,7),
+        ('Tab5','Controller','1.6','38.1 × 55.88',1,12),
+        ('Grip','Left grip','1.2','42 × 74',1,7),
+        ('RightGrip','Right grip','1.2','42 × 74',1,13),
         ('Shoulder','Shoulder','1.6','35 × 12',2,3)]:
     folder = site/name
     folder.mkdir(exist_ok=True)
@@ -46,14 +47,14 @@ for name, title, thickness, dimensions, qty, count in [
     with (folder/'placement.csv').open(encoding='utf-8-sig',newline='') as f:
         positions=list(csv.DictReader(f))
     assert len(positions)==count and len({p['Ref'] for p in positions})==count
-    assert all(p['Side']=='top' for p in positions)
+    assert all(p['Side'] in ('top','bottom') for p in positions)
     assert (folder/'ibom.html').stat().st_size>30000
     links = [(target,'Gerbers + drills'),('placement.csv','Placement CSV'),('bom.csv','Board BOM'),
              ('schematic.pdf','Schematic'),('layers.pdf','1:1 layers'),('board.step','Bare STEP'),('test.d356','IPC-D-356')]
     downloads=''.join(f'<a href="{name}/{file}">{label}</a>' for file,label in links)
     views=''.join(f'<a href="{name}/{v}.png">{v.title()}</a>' for v in ['front','back','angle'])
     cards.append(f"""<article><h2>{title} <small>× {qty}</small></h2><p>{dimensions} mm · {thickness} mm FR-4</p>
-    <a class="board" href="{name}/ibom.html"><img src="{name}/angle.png" alt="{title} board"></a>
+    <a class="board" href="{name}/ibom.html"><img src="{name}/{'back' if name=='RightGrip' else 'angle'}.png" alt="{title} board"></a>
     <nav>{views}</nav><a class="action" href="{name}/ibom.html">Interactive BOM ↗</a>
     <div class="files">{downloads}</div></article>""")
 
@@ -73,7 +74,7 @@ archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
 for film in ('assembly','docking'):
     for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
         shutil.copyfile(src,site/src.name)
-for source in ('BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
+for source in ('electrical/wiring.svg','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
                'renders/rear.png','renders/exploded.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
