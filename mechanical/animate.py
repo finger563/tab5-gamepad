@@ -53,8 +53,8 @@ def classify(o):
     if n.startswith('PH carrier'):return 'cpu'
     if n.startswith('Plug carrier'):return 'carrierplug'
     if n.startswith('Plug '):return 'deckplug'
-    if n.startswith('Module '):return 'modules'
-    if n.startswith(('Selector','Socket row','Grip RN','Grip filter','PH ')):return 'boards'
+    if n.startswith('SMD '):return 'boards' if ' land' in n else 'smd'
+    if n.startswith(('Selector','Grip RN','Grip filter','PH ')):return 'boards'
     if abs(x)<70:
         return 'screen' if z>.18 and n!='Camera' else 'tablet'
     if n.endswith(' tub'):return 'shell'
@@ -71,7 +71,7 @@ groups={}
 for o in list(s.objects):
     if o.type in ('CAMERA','LIGHT'):continue
     tag=classify(o)
-    side=0 if tag not in ('modules','deck','keys','boards','caps','switches','shell') else (1 if o.location.x<0 else -1)
+    side=0 if tag not in ('smd','deck','keys','boards','caps','switches','shell') else (1 if o.location.x<0 else -1)
     if (tag,side) not in groups:
         pivot=b.data.objects.new(tag+{1:' L',-1:' R',0:''}[side],None)
         s.collection.objects.link(pivot)
@@ -175,7 +175,7 @@ def rig(x,y,z,tilt,yaw,width):
     cam.data.ortho_scale=width
 def angle(t,y,w):return (-7,-10,-6,t,y,w)
 allparts={key:O for key,side in groups}
-base=dict.fromkeys('shell caps switches cpu retention loom modules deckplug carrierplug deck boards keys outer bottom lower tape'.split(),O)
+base=dict.fromkeys('shell caps switches cpu retention loom smd deckplug carrierplug deck boards keys outer bottom lower tape'.split(),O)
 unlatched=base.copy()
 base.update(shoe=O,spring=O,upper=O,catch=O)
 seated=dict(base,tablet=O,plug=O,tail=along(12),film=O)
@@ -227,7 +227,7 @@ def shot(seconds,title,description,start,end,parts,moves=None,spacing=0,bend=(0,
 
 def move(p,q=O):return [(.14,p),(.84,q)]
 if film=='assembly':
-    shot(2.2,'Tab5 gamepad','Two identical Grip boards, four modules and a shared five-wire bus.',
+    shot(2.2,'Tab5 gamepad','Two identical A6 Grip boards with onboard I/O and ADCs share one five-wire bus.',
          angle(35,21,454),angle(26,7,414),allparts)
     shot(2.7,'Fit the shoulder buttons','Feed the four plungers through the shells from inside.',
          (-7,31,3,34,-9,252),(-7,30,0,23,0,230),{'shell':O},
@@ -246,20 +246,20 @@ if film=='assembly':
          {'retention':[(.08,up(26)),(.55,up(3)),(.87,O)]})
     shot(2.5,'Inspect the deck tabs','These two narrow ribs keep the shoulder board seated. Clear any support material.',
          (-118,35,-2,138,-14,90),(-118,35,-2,156,0,69),{'deck':O})
+    shot(3.8,'Populate the rear pads','Align both dots to pin 1. Solder the six rear parts before the through-hole controls.',
+         (-121,4.5,-10,164,-5,104),(-121,4.5,-10,180,0,96),dict(boards=O),
+         {'smd':move(up(-10))})
     shot(2.6,'Load the face buttons','Underside view. Fit five captive plungers in each deck.',
          (-7,-10,-9,147,-7,344),(-7,-10,-6,167,0,328),{'deck':O},
          {'keys':move(up(-38))},68)
     shot(3.6,'Seat the Grip boards','JP1 left 1–2, right 2–3. Rotate the right board. Lower each PCB over six locating pins.',
          (-7,-9,-13,145,12,348),(-7,-9,-9,160,0,329),dict(deck=O,keys=O),
-         {'boards':move(up(-31))},68)
-    decks=dict(deck=O,keys=O,boards=O)
+         {'boards':move(up(-31)),'smd':move(up(-31))},68)
+    decks=dict(deck=O,keys=O,boards=O,smd=O)
     shot(2.8,'Check the locating pins','Support the deck face down. All six posts must touch. Keep the board seated.',
          (-118,1,-8,143,5,168),(-118,4,-8,162,-7,136),decks)
-    shot(3.6,'Socket both pairs','Fit the green PCF8574 at U3 and blue ADS1015 at U4. Align VIN with pin 1.',
-         (-7,-9,-18,146,-6,352),(-7,-9,-14,168,0,332),decks,
-         {'modules':move(up(-36))},68)
     shot(3.2,'Plug in the grip leads','Use five pre-crimped wires at J1. Plug the trimmed shoulder pigtail into J2.',
-         (-7,-4,-15,161,6,399),(-7,-4,-15,154,-4,382),dict(decks,modules=O,loom=O),
+         (-7,-4,-15,161,6,399),(-7,-4,-15,154,-4,382),dict(decks,loom=O),
          {'deckplug':move(up(-13))})
     open_case=dict(shell=O,caps=O,switches=O,cpu=O,retention=O,loom=O,deckplug=O,carrierplug=O)
     shot(3.4,'Connect the carrier','Fit the 2-inch PH leads to J1 and the 12-inch leads to J2. Check pin 1 at each end.',
@@ -273,7 +273,7 @@ if film=='assembly':
          (-118,-5,-7,20,-9,170),(-118,-4,-8,4,3,166),open_case)
     shot(3.6,'Close both grips','Hold the boards on their pins. Align the shoulder tabs. Close both seams by hand.',
          (-7,-6,9,51,5,406),(-7,-8,0,32,-7,417),dict(unlatched,outer=H,lower=H,bottom=H,tape=H),
-         {key:move(up(11)) for key in ('deck','boards','keys','modules','deckplug')})
+         {key:move(up(11)) for key in ('deck','boards','keys','smd','deckplug')})
     shot(2.4,'Fasten the outer corners','Install four M2.5 × 8 mm screws. Leave the inner holes free.',
          angle(28,-9,436),angle(13,0,402),dict(unlatched,lower=H,bottom=H,tape=H),
          {'outer':move(up(47))})

@@ -20,6 +20,7 @@ def dip(x,y,w,n):
     return [(x,y+2*i) for i in range(n)]+[(x+w,y+2*i) for i in reversed(range(n))]
 grips=nameplate=='Grip'
 rear=set()
+smd={}
 def ph(ref,nets,x,y,vertical=False):
     count=len(nets.split())
     pitch=2/1.27 if not custom else 2
@@ -28,7 +29,7 @@ def ph(ref,nets,x,y,vertical=False):
 add('U1','XIAO-ESP32S3','- - - INT SDA SCL - - - - - V33 GND -',dip(9,2,12,7),'D0 D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 3V3 GND 5V')
 ph('J1','V33 SCL SDA GND INT',7,21)
 ph('J2','V33 SCL SDA GND INT',19,21)
-# Four module pull-ups are present. Leave the two bus tuning positions empty.
+# A6 has two parallel pairs of 4.7k pull-ups. Leave the two bus tuning positions empty.
 for i in range(2):
     add('R'+str(i+1),'4k7_DNP','V33 '+['SDA','SCL'][i],[(26+2*i,4),(26+2*i,10)])
 add('R3','4k7','V33 INT',[(2,4),(2,10)])
@@ -48,15 +49,23 @@ if custom:
         keys=[(26,39,"N"),(37,50,"E"),(26,61,"S"),(15,50,"W"),(7,58,"AUX")]
         ph('J1','V33 SCL SDA GND INT',8.5,8,True)
         ph('J2','GND SH1 SH2',38,57.5,True)
-        # Viewed from the switch side. Modules face the rear, reflected in Y.
-        # Both modules: VIN on the left of the lower row in the module view.
-        def row(count,y):
-            return [(21+(i-(count-1)/2)*2.54,y) for i in range(count)]
-        rear.update(('U3','U4'))
-        add('U3','Adafruit_5545','V33 GND SCL SDA INT SIDE V33 AUX CLICK SH1 SH2 S E W N GND',
-            row(6,55)+row(10,67.7),'VIN GND SCL SDA INT A0 VDD P7 P6 P5 P4 P3 P2 P1 P0 GND2')
-        add('U4','Adafruit_1083','V33 GND SCL SDA SIDE - - - - AD2 AD1 -',
-            row(6,32)+row(6,44.7),'VIN GND SCL SDA ADDR ALERT AVDD A3 A2 A1 A0 AGND')
+        centers=json.load(open('rear.json'))
+        # Rear parts mirrored in X when viewed from the switch side. TI DW0016A
+        # and DGS0010A recommended copper, pin 1 top right through the board.
+        def chip(ref,name,signals,pins,n,pitch,span,land):
+            x,y=centers[ref]
+            row=[(i-(n-1)/2)*pitch for i in range(n)]
+            smd[ref]=land
+            add(ref,name,signals,[(x+span/2,y+a) for a in row]+[(x-span/2,y-a) for a in row],pins)
+        chip('U3','PCF8574DWR','SIDE GND GND N E S W GND SH2 SH1 CLICK AUX INT SCL SDA V33',
+             'A0 A1 A2 P0 P1 P2 P3 GND P4 P5 P6 P7 INT SCL SDA VCC',8,1.27,9.3,(2,.6))
+        chip('U4','ADS1015IDGSR','SIDE - GND AD1 AD2 GND GND V33 SDA SCL',
+             'ADDR ALERT_RDY GND AIN0 AIN1 AIN2 AIN3 VDD SDA SCL',5,.5,4.4,(1.45,.3))
+        for ref,signal in [('C7','GND'),('C8','GND'),('R4','SCL'),('R5','SDA')]:
+            x,y=centers[ref]
+            smd[ref]=(1.05,1.4)
+            add(ref,'100nF_0805' if signal=='GND' else '4k7_0805','V33 '+signal,[(x-1,y),(x+1,y)] if ref=="C7" else [(x+1,y),(x-1,y)])
+        rear.update(smd)
         add('C5','100nF','AD1 GND',[(3,13),(5.54,13)])
         add('C6','100nF','AD2 GND',[(3,18),(5.54,18)])
         add('RN2','4609X-101-222LF','V33 N W E S SH2 SH1 CLICK AUX',[(1.8,33+2.54*j) for j in range(9)],'COM R1 R2 R3 R4 R5 R6 R7 R8')
@@ -68,8 +77,13 @@ if custom:
         add("J1","SHOULDER","GND ONE TWO",[(17.5,3.46+2.54*j) for j in range(3)])
     for i,(x,y,signal) in enumerate(keys,1):
         add("SW"+str(i),"B3F-1000",signal+" "+signal+" GND GND",[(x+u,y+v) for v in (-2.25,2.25) for u in (-3.25,3.25)],"A1 A2 B1 B2")
+    sequence='JS1 J1 J2 U3 U4 C7 C8 R4 R5 JP1 C5 C6 RN2 SW1 SW2 SW3 SW4 SW5'.split()
     for i,ref in enumerate(parts):
-        locations[ref]=(50.8+63.5*(i%4),[45.72,93.98,134.62,172.72][i//4] if grips else 55.88)
+        if grips:
+            k=sequence.index(ref)
+            locations[ref]=(40.64+54.61*(k%5),[45.72,100.33,142.24,180.34][k//5])
+            continue
+        locations[ref]=(50.8+63.5*(i%4),55.88)
 actual={}
 board=p.BOARD()
 if grips:board.GetDesignSettings().SetBoardThickness(p.FromMM(1.2))
@@ -88,16 +102,17 @@ def legend(text,x,y):
     board.Add(label)
 
 if grips:
-    legend('VIN',14.65,29.5)
-    legend('ADS1015',23,29.5)
-    legend('VIN',14.65,52.75)
-    legend('PCF8574',24,57.1)
-    legend('A5 GRIP',22,13)
+    legend('A6 GRIP',27,5)
+    legend('PCF8574',15,31.9)
+    legend('ADS1015',25.5,15.25)
+    for ref in ('U3','U4'):
+        px,py=parts[ref][2][0]
+        legend('1',px+1.65,py-1.65 if ref=='U3' else py)
     legend('3V3',12.5,8)
     legend('INT',12.5,16)
     legend('L',40.3,19)
     legend('R',40.3,23)
-    legend('G',35,57.5)
+    legend('G',33.8,57.5)
 elif not custom:
     legend('A5.2',15,10)
     legend('J1',7,18.5)
@@ -123,13 +138,30 @@ if not custom:
         board.Add(fp)
 nets={};pads=collections.defaultdict(list)
 lib=[];items=[];root=uid('root')
+if grips:
+    for y,title in [(20,'A6    /    Grip     /     Identical hardware on both sides'),
+                    (77,'Rear bypass and bus bias     /     JP1 couples U3 A0 to U4 ADDR'),
+                    (116,'Stick filters     /     Button bias and active-low switches'),
+                    (166,'Remaining switches')]:
+        items.append(f'(text "{title}" (exclude_from_sim no) (at 17 {y} 0) (effects (font (size 1.8 1.8) (bold yes)) (justify left bottom)) (uuid {uid(title)}))')
+    for y,note in [(80,'Left JP1 1-2     0x20 + 0x48       |       Right JP1 2-3     0x21 + 0x49       |       Leave carrier R1 and R2 open.'),
+                   (84,'U3 PCF8574 DW 1.27 mm pitch     /     U4 ADS1015 DGS 0.50 mm pitch     /     V33 = 3.3 V     /     100 kHz I2C')]:
+        items.append(f'(text "{note}" (exclude_from_sim no) (at 17 {y} 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid {uid(note)}))')
 for ref,(name,signals,pos,pins) in parts.items():
     fp=p.FOOTPRINT(board);fp.SetReference(ref);fp.SetValue(name);fp.SetFPID(p.LIB_ID(nameplate,ref))
     x,y=pos[0]
     center=tuple(sum(axis)/len(pos) for axis in zip(*pos))
     fp.SetPosition(xy(*(center if ref!='JS1' else (21,18))))
     if name.endswith('_DNP'):fp.SetDNP(True)
-    if ref in ('U3','U4'):fp.SetPosition(xy(21,pos[0][1]+6.35))
+    if ref in smd:
+        fp.SetAttributes(p.FP_SMD)
+        fp.SetOrientationDegrees(180) # component-side library has pin 1 at upper left
+        w,h={'U3':(11.9,10.9),'U4':(6.4,3.6)}.get(ref,(3.6,1.9))
+        for layer,a,b in [(p.B_CrtYd,w,h),(p.B_Fab,*{'U3':(7.6,10.3),'U4':(3.1,3.1)}.get(ref,(2,1.25)))]:
+            corners=[xy(center[0]+i*a/2,center[1]+j*b/2) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+            for start,end in zip(corners,corners[1:]+corners[:1]):
+                line=p.PCB_SHAPE(fp);line.SetShape(p.SHAPE_T_SEGMENT);line.SetStart(start);line.SetEnd(end)
+                line.SetLayer(layer);line.SetWidth(mm(.05 if layer==p.B_CrtYd else .1));fp.Add(line)
     if ref in rear:fp.Flip(fp.GetPosition(),p.FLIP_DIRECTION_TOP_BOTTOM)
     fp.Value().SetVisible(False)
     filename=model(name)
@@ -163,10 +195,12 @@ for ref,(name,signals,pos,pins) in parts.items():
                 line=p.PCB_SHAPE(board);line.SetShape(p.SHAPE_T_SEGMENT);line.SetStart(xy(*u));line.SetEnd(xy(*v));line.SetWidth(mm(.12));line.SetLayer(p.F_Fab);board.Add(line)
     if grips:
         if ref=='J1':field.SetPosition(xy(8.5,5))
+        if ref=='J2':field.SetPosition(xy(38,53.8))
         if ref=='JP1':field.SetPosition(xy(38,16.5))
         if ref=='JS1':field.SetPosition(xy(24,4))
         if ref=='SW4':field.SetPosition(xy(15,50))
-        if ref in ('U3','U4'):field.SetPosition(xy(21,y+6.35))
+        if ref in smd:
+            field.SetPosition(xy(*{'U3':(15,34),'U4':(21,15.25),'C7':(7.75,34),'C8':(15.5,20),'R4':(20.5,9),'R5':(20.5,12)}[ref]))
         if ref=='RN2':field.SetPosition(xy(2,30.5))
     if ref in rear:
         field.SetLayer(p.B_SilkS);field.SetMirrored(True)
@@ -188,7 +222,14 @@ for ref,(name,signals,pos,pins) in parts.items():
         if custom:
             dia,bore=(1.8,1.1) if ref.startswith("SW") else (1.55,1.0)
             pad.SetSize(p.VECTOR2I(mm(dia),mm(dia)));pad.SetDrillSize(p.VECTOR2I(mm(bore),mm(bore)))
-        if ref in ('U3','U4'):pad.SetDrillSize(p.VECTOR2I(mm(1.05),mm(1.05)))
+        if ref in smd:
+            pad.SetAttribute(p.PAD_ATTRIB_SMD)
+            pad.SetShape(p.PAD_SHAPE_RECT)
+            pad.SetDrillSize(p.VECTOR2I(0,0))
+            pad.SetSize(p.VECTOR2I(*(mm(v) for v in smd[ref])))
+            layers=p.LSET()
+            for layer in (p.B_Cu,p.B_Paste,p.B_Mask):layers.AddLayer(layer)
+            pad.SetLayerSet(layers)
         if '-PH-' in name:
             pad.SetSize(p.VECTOR2I(mm(1.35),mm(1.35)));pad.SetDrillSize(p.VECTOR2I(mm(.75),mm(.75)))
         dy=h-2.54*j;xx=X-w-5.08;yy=Y-dy
@@ -204,8 +245,12 @@ for ref,(name,signals,pos,pins) in parts.items():
         pad.SetNet(nets[net]);pads[net].append((round(steps*px),round(steps*py)))
     lib.append(symbol+'))')
     items.append(inst+f'(instances(project "{nameplate}"(path "/{root}"(reference "{ref}")(unit 1)))))')
-open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "{"A3" if nameplate=="Shoulder" else "A5" if grips else "A5.2"}"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
-open(nameplate+'.kicad_pro','w').write(json.dumps({'meta':{'filename':nameplate+'.kicad_pro','version':1}}))
+open(nameplate+'.kicad_sch','w').write(f'(kicad_sch(version 20231120)(generator "eeschema")(uuid {root})(paper "A4")(title_block(title "Tab5  /  {nameplate}")(rev "{"A3" if nameplate=="Shoulder" else "A6" if grips else "A5.2"}"))(lib_symbols '+ '\n'.join(lib)+')\n'+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
+project={'meta':{'filename':nameplate+'.kicad_pro','version':1}}
+if grips:
+    project['board']={'design_settings':{'rules':{'min_clearance':.18,'min_track_width':.2,
+        'min_hole_clearance':.2,'min_via_annular_width':.15,'min_copper_edge_clearance':.4}}}
+open(nameplate+'.kicad_pro','w').write(json.dumps(project))
 # Prefer through-hole transitions, adding vias only when no single-layer path fits.
 blocked=[{},{}]
 def mark(layer,x,y,r,net):
@@ -215,29 +260,46 @@ def mark(layer,x,y,r,net):
                 key=x+i,y+j
                 if layer.get(key,net)==net:layer[key]=net
                 else:layer[key]='!'
+surface_nodes=set()
 for ref,(_,signals,pos,_) in parts.items():
     for (x,y),net in zip(pos,signals):
+        if ref in smd:
+            surface_nodes.add((round(steps*x),round(steps*y)))
+            w,h=smd[ref]
+            for i in range(math.ceil(4*(x-w/2-.31)),math.floor(4*(x+w/2+.31))+1):
+                for j in range(math.ceil(4*(y-h/2-.31)),math.floor(4*(y+h/2+.31))+1):
+                    blocked[1][i,j]=net
+            continue
         for layer in blocked:mark(layer,round(steps*x),round(steps*y),5 if custom else (3.7 if pos[0]==(x,y) else 3.4),net)
 for x,y,d in holes:
     for layer in blocked:mark(layer,round(steps*x),round(steps*y),11 if d>2 else 5,'!')
+if grips:
+    # Keep straight escape lanes at the fine-pitch ADC until all signals clear its pads.
+    for (x,y),net in zip(parts['U4'][2],parts['U4'][1]):
+        if x>21:
+            for i in range(93,102):mark(blocked[1],i,round(4*y),.5,net)
+    for (x,y),net in zip(parts['U3'][2],parts['U3'][1]):
+        for dx in range(10):
+            mark(blocked[1],round(x*4)+dx*(1 if x>15 else -1),round(y*4),1,net)
 via_keepout=set()
 def reserve(x,y,r):
     for i in range(-int(r),int(r)+1):
         for j in range(-int(r),int(r)+1):
             if i*i+j*j<=r*r:via_keepout.add((x+i,y+j))
+for x,y in surface_nodes:reserve(x,y,8)
 for x,y in actual:reserve(x,y,7 if custom else 5)
 for x,y,d in holes:reserve(round(x*steps),round(y*steps),11 if d>2 else 6)
 def path(a,b,net,allow=False):
     def dist(q):return abs(q[0]-b[0])+abs(q[1]-b[1])
-    queue=[(dist(a),0,a,l,None) for l in (0,1)]
+    queue=[(dist(a),0,a,l,None) for l in (0,1) if l or a not in surface_nodes]
     prev={}
     while queue:
         _,g,q,l,last=heapq.heappop(queue)
         if (q,l) in prev:continue
         prev[q,l]=last
-        if q==b:
+        if q==b and (l or b not in surface_nodes):
             route=[(q,l)]
-            while q!=a:
+            while prev[q,l] is not None:
                 q,l=prev[q,l];route.append((q,l))
             return route
         x,y=q
@@ -253,15 +315,29 @@ for net,nodes in pads.items():
     seen=[nodes[0]]
     while len(seen)<len(nodes):
         d,a,b=min((math.dist(a,b),a,b) for a in seen for b in nodes if b not in seen)
-        seen.append(b);edges.append((d,net,a,b))
+        seen.append(b)
+        if grips and net in ('SCL','SDA') and b[1]>90:a=nodes[0]
+        if grips and a in surface_nodes and b not in surface_nodes and net in ('S','N','W','SH1','SH2','AUX','CLICK'):
+            candidates=[v for v in seen[:-1] if v not in surface_nodes]
+            if candidates:a=min(candidates,key=lambda v:math.dist(v,b))
+        edges.append((d,net,a,b))
 def order(e):
-    length,signal,*_=e
-    if grips:return (signal!="N" and length>65,*e)
+    length,signal,a,b=e
+    if grips:
+        priority=['SDA','SCL','GND','AD1','AD2','V33','SIDE']
+        # Local bypass connections first, then the fine-pitch ADC, then
+        # the two analog filters, expander and through-hole connections.
+        if length<13:group=0
+        elif signal in ('AD1','AD2') and b[0]<20:group=2
+        elif max(a[1],b[1])<90:group=1
+        elif a in surface_nodes or b in surface_nodes:group=3
+        else:group=4
+        return (group,priority.index(signal) if signal in priority else 9,*e)
     if custom:return e
     priority=['INT','SCL','SDA','V33','GND']
     return (0 if length<15 else 1,priority.index(signal) if signal in priority else 9,length,signal)
 for d,net,a,b in sorted(edges,key=order):
-    result=path(a,b,net) or path(a,b,net,True)
+    result=path(a,b,net,True) if grips else path(a,b,net) or path(a,b,net,True)
     if not result:raise RuntimeError(('UNROUTED',net,a,b))
     for (v,l),(w,r) in zip(result,result[1:]):
         x,y=v
@@ -277,7 +353,23 @@ for d,net,a,b in sorted(edges,key=order):
             mark(blocked[l],x,y,1.8 if grips else (2 if custom else 1),net)
         corners=[line[0]]+[v for u,v,w in zip(line,line[1:],line[2:]) if u[0]!=w[0] and u[1]!=w[1]]+[line[-1]]
         for (x,y),(u,v) in zip(corners,corners[1:]):
-            t=p.PCB_TRACK(board);t.SetNet(nets[net]);t.SetLayer([p.F_Cu,p.B_Cu][l]);t.SetWidth(mm(.2));t.SetStart(actual.get((x,y),xy(x/4,y/4)));t.SetEnd(actual.get((u,v),xy(u/4,v/4)));board.Add(t)
+            t=p.PCB_TRACK(board);t.SetNet(nets[net]);t.SetLayer([p.F_Cu,p.B_Cu][l]);t.SetWidth(mm(.2));t.SetStart(xy(x/4,y/4) if grips else actual.get((x,y),xy(x/4,y/4)));t.SetEnd(xy(u/4,v/4) if grips else actual.get((u,v),xy(u/4,v/4)));board.Add(t)
+if grips:
+    for layer in (p.F_Cu,p.B_Cu):
+        plane=p.ZONE(board)
+        plane.SetLayer(layer)
+        plane.SetNet(nets['GND'])
+        plane.SetLocalClearance(mm(.25))
+        plane.SetMinThickness(mm(.2))
+        plane.SetPadConnection(p.ZONE_CONNECTION_THERMAL)
+        plane.SetThermalReliefGap(mm(.25))
+        plane.SetThermalReliefSpokeWidth(mm(.25))
+        poly=plane.Outline()
+        poly.NewOutline()
+        for a,b in [(.5,.5),(41.5,.5),(41.5,73.5),(.5,73.5)]:poly.Append(xy(a,b))
+        board.Add(plane)
+    board.BuildConnectivity()
+    p.ZONE_FILLER(board).Fill(board.Zones())
 p.SaveBoard(os.path.abspath(nameplate+'.kicad_pcb'),board)
 
 os.makedirs(nameplate+'.pretty',exist_ok=True)

@@ -1,7 +1,7 @@
 """Build a standalone static manufacturing guide from the checked-in KiCad projects."""
 import csv
 import json
-from interface_checks import check_fit, check_carrier_copper, check_shoulder_outline
+from interface_checks import check_fit, check_carrier_copper, check_shoulder_outline, check_grip_smd
 import hashlib
 import os
 from pathlib import Path
@@ -24,7 +24,7 @@ repo = 'https://github.com/finger563/tab5-gamepad'
 cards = []
 for name, title, thickness, dimensions, qty, count in [
         ('Tab5','Controller','1.6','38.1 × 30.48',1,6),
-        ('Grip','Universal grip','1.2','42 × 74',2,14),
+        ('Grip','Universal grip','1.2','42 × 74',2,18),
         ('Shoulder','Shoulder','1.6','35 × 12',2,3)]:
     folder = site/name
     folder.mkdir(exist_ok=True)
@@ -52,6 +52,29 @@ for name, title, thickness, dimensions, qty, count in [
     assert (folder/'ibom.html').stat().st_size>30000
     links = [(target,'Gerbers + drills'),('placement.csv','Placement CSV'),('bom.csv','Board BOM'),
              ('schematic.pdf','Schematic'),('layers.pdf','1:1 layers'),('board.step','Bare STEP'),('test.d356','IPC-D-356')]
+    if name=='Grip':
+        check_grip_smd(pcb)
+        run('pcb','export','gerbers','--layers','B.Paste','--no-protel-ext','-o',folder,pcb)
+        paste=(folder/'Grip-B_Paste.gbr').read_text()
+        assert 'FileFunction,Paste,Bot' in paste and paste.count('D03*')==34
+        (folder/'Grip-job.gbrjob').unlink(missing_ok=True)
+        smt={'U3':('Texas Instruments','PCF8574DWR'),'U4':('Texas Instruments','ADS1015IDGSR'),
+             'C7 C8':('KEMET','C0805C104K5RACTU'),'R4 R5':('Yageo','RC0805FR-074K7L')}
+        fitted={r for group in smt for r in group.split()}
+        with (folder/'smt-bom.csv').open('w',newline='') as f:
+            writer=csv.writer(f)
+            writer.writerow(['References','Manufacturer','MPN','Qty per PCB','Qty per controller'])
+            for group,(mfr,part) in smt.items():
+                n=len(group.split())
+                writer.writerow([group,mfr,part,n,2*n])
+        with (folder/'smt-placement.csv').open('w',newline='') as f:
+            writer=csv.DictWriter(f,fieldnames=list(positions[0]))
+            writer.writeheader()
+            subset=[p for p in positions if p['Ref'] in fitted]
+            assert len(subset)==6 and all(p['Side']=='bottom' for p in subset)
+            writer.writerows(subset)
+        links.extend([('Grip-B_Paste.gbr','Rear paste'),('smt-bom.csv','SMT BOM'),
+                      ('smt-placement.csv','SMT placement')])
     downloads=''.join(f'<a href="{name}/{file}">{label}</a>' for file,label in links)
     views=''.join(f'<a href="{name}/{v}.png">{v.title()}</a>' for v in ['front','back','angle'])
     cards.append(f"""<article><h2>{title} <small>× {qty}</small></h2><p>{dimensions} mm · {thickness} mm FR-4</p>
@@ -107,7 +130,7 @@ for film in ('assembly','docking'):
     for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
         shutil.copyfile(src,site/src.name)
 for source in ('electrical/wiring.svg','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
-               'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','renders/locators.png','renders/supports.png','renders/dovetail.png','renders/latch.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
+               'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','renders/locators.png','renders/supports.png','renders/integrated.png','renders/dovetail.png','renders/latch.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
     .replace('@@SHA@@',commit[:8]).replace('@@SOURCE@@',repo+'/blob/'+commit),encoding='utf8')

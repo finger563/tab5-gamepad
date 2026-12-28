@@ -35,7 +35,7 @@ for x in list(range(40,160,24))+list(range(1784,1900,24)):
         draw.ellipse((x,y,x+2,y+2),fill='#ced6df')
 draw.rectangle((0,904,width,height),fill=ink)
 draw.rounded_rectangle((60,37,85,62),radius=7,fill=accent)
-draw.text((105,48),'TAB5   /   A5.5',font=header,anchor='lm',fill=ink)
+draw.text((105,48),'TAB5   /   A6',font=header,anchor='lm',fill=ink)
 draw.text((1860,48),titles[film],font=header,anchor='rm',fill=ink)
 
 def caption(idx):
@@ -74,10 +74,25 @@ def composite(idx,f,canvas):
         frame.paste(base.crop((0,0,1920,88)),(0,0))
     else:
         frame.paste(im,(160,3),im)
-        if label in ('Inspect the deck tabs','Seat both springs','Load the buttons',
+        if label in ('Populate the rear pads','Inspect the deck tabs','Seat both springs','Load the buttons',
                      'Fit the dovetails','Secure the fixed blocks','Press both releases',
                      'Engage the latches'):
             frame.paste(base.crop((0,0,1920,88)),(0,0))
+    if label=='Populate the rear pads' and (f-first)/(last-first)>.55:
+        overlay=frame.copy()
+        d=ImageDraw.Draw(overlay)
+        for ref,value,x,y,left in [
+            ('U3','PCF8574',1020,232,False),('U4','ADS1015',1072,612,False),
+            ('C7','100 nF',809,345,True),('C8','100 nF',876,612,True),
+            ('R4 + R5','4.7 kΩ each',1000,736,False)]:
+            end=470 if left else 1460
+            tx=end-26 if left else end+26
+            anchor='rm' if left else 'lm'
+            d.line((x,y,end,y),fill=accent,width=4)
+            d.ellipse((x-7,y-7,x+7,y+7),fill=accent)
+            d.text((tx,y-22),ref,font=header,fill=ink,anchor=anchor)
+            d.text((tx,y+20),value,font=copy,fill=ink,anchor=anchor)
+        frame=Image.blend(frame,overlay,min(1,((f-first)/(last-first)-.55)*6))
     d=ImageDraw.Draw(frame)
     d.rectangle((0,904,1920,911),fill='#354358')
     d.rectangle((0,904,round(width*(idx+(f-first+1)/(last-first+1))/len(shots)),911),fill=accent)
@@ -86,7 +101,7 @@ def composite(idx,f,canvas):
 if film=='assembly' and 'sample' not in sys.argv:
     for label,name in [('Check the stops','guide'),('Inspect the deck tabs','capture'),
                        ('Check the locating pins','locators'),('Inspect the rear supports','supports'),
-                       ('Fit the dovetails','dovetail'),('Engage the latches','latch')]:
+                       ('Populate the rear pads','integrated'),('Fit the dovetails','dovetail'),('Engage the latches','latch')]:
         idx,=[i for i,shot in enumerate(shots) if shot[2]==label]
         frame=shots[idx][0 if name=='locators' else 1]
         still=composite(idx,frame,caption(idx))

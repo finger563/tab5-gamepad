@@ -1,4 +1,4 @@
-"""A5.4 installed harness checks. Run after build.py with Blender or Python + bpy."""
+"""A6 installed harness checks. Run after build.py with Blender or Python + bpy."""
 import bpy
 from mathutils import Vector
 from mathutils.kdtree import KDTree
@@ -83,7 +83,7 @@ if variant=='nominal':
             for table in (trees,verts,faces):del table['TDK envelope']
 
 # Additional envelopes for trimmed switch, stick, filter and RN tails.
-# The rear-mounted socket and PH tails project AWAY from the harness.
+# The rear-mounted PH tails project AWAY from the harness.
 for x,s in ((-118,-1),(104,1)):
     pins=[(33.6,9.3+2*i) for i in range(6)]
     pins+=[(u,v) for u in (3,5.54) for v in (13,18)]
@@ -160,7 +160,7 @@ for hand,x,rot in [('Left',-118,1),('Right',104,-1)]:
         assert not mesh.overlap(trees[part]),(n,part)
     if not length_delta:
         for n in trees:
-            if not n.startswith(('Grip tail','Selector','Module ','Socket row','Plug left','Plug right',
+            if not n.startswith(('Grip tail','Selector','SMD ','Plug left','Plug right',
                                  'Shroud PH left','Shroud PH right')):continue
             if abs(verts[n][0].x-x)>35:continue
             for i in range(45):
@@ -222,12 +222,15 @@ for x in (-54,0,49):
 
 for hand in ('Left','Right'):
     def same(n):return (verts[n][0].x<0)==(hand=='Left')
-    for ref in ('U3','U4'):
-        group=[n for n in trees if n.startswith(('Module '+ref,'Socket row '+ref)) and same(n)]
-        if ref=='U3':
-            other=[n for n in trees if n.startswith(('Module U4','Socket row U4')) and same(n)]
-            assert all(not trees[a].overlap(trees[b]) for a in group for b in other)
-        assert len([n for n in group if 'Socket row' in n])==2 and any(' QT' in n for n in group)
+    assert not any(name.startswith(('Module ','Socket row')) for name in trees)
+    rear=json.loads((root/'electrical/Grip/rear.json').read_text())
+    for ref in rear:
+        group=[n for n in trees if n.startswith('SMD '+ref) and same(n)]
+        assert len(group)=={'U3':34,'U4':22}.get(ref,3),(hand,ref,len(group))
+        for n in group:
+            for b in trees:
+                if b.startswith(('Grip tail','Selector','SMD ')) and b not in group and same(b):
+                    assert not trees[n].overlap(trees[b]),(n,b)
         for prefix in [(hand+' tub',),('Shroud ','Plug ','Carrier','XIAO','4k7',hand+' Shoulder PCB')]:
             dist,a,b=min((gap(a,b),a,b) for a in group for b in trees if b.startswith(prefix) and same(b))
             print(hand,ref,b,round(dist,3))
@@ -314,7 +317,7 @@ for part,x,s in [('Grip',-118,-1),('Grip',104,1),('Shoulder',-118,-1),('Shoulder
         for head in heads:
             assert not gauge.overlap(trees[head.replace('head','shank')]),head
     for n in spec:
-        assert not gauge.overlap(trees[n]),(part,x,n)
+        for i,j in gauge.overlap(trees[n])[:1]:raise AssertionError((part,x,n,points[3*i]))
 
 # Combine stationary surfaces for nearest queries. Endpoint hardware gets checked
 # separately so only the intended termination is exempt.

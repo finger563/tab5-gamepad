@@ -442,20 +442,24 @@ ribbon()
 blue=mat('ADC blue','126c97')
 gold=mat('Contact gold','eda341',.3,.35)
 before=set(s.objects)
-for ref,cy,topcount,col in [('U3',19.35,10,green),('U4',-3.65,6,blue)]:
-    for d,count in [(-1,6),(1,topcount)]:
-        box('Socket row '+ref,(104,cy+d*6.35,-12.75),(count*2.54,2.54,8.5),black,.2)
-        box('Module '+ref+' header',(104,cy+d*6.35,-18.27),(count*2.54,2.54,2.54),body,.15)
-        for j in range(count):
-            u=104+(j-(count-1)/2)*2.54
-            box('Module '+ref+' pin',(u,cy+d*6.35,-18.85),(.64,.64,6.6),gold,.07)
-    box('Module '+ref,(104,cy,-20.34),(25.4,17.78,1.6),col,.7)
-    cyl('Module '+ref+' VIN',(110.35,cy-4.6,-21.2),.72,.14,orange,.04)
-    box('Module '+ref+' IC',(104,cy,-21.92),(6,6,1.56),black,.24)
-    for u in (-10,10):
-        box('Module '+ref+' QT',(104+u,cy,-22.64),(5,6,3),black,.35)
-    for j in range(4):
-        box('Module '+ref+' passive',(99,cy-3+j*2,-21.55),(1.5,.85,.8),light,.1)
+rear=json.loads((root/'electrical/Grip/rear.json').read_text())
+for ref,(px,py) in rear.items():
+    # Right board rotated 180 degrees. Pin 1 is +X, -Y in board coordinates.
+    x,y=125-px,py-42
+    tag='SMD '+ref
+    if ref.startswith('U'):
+        w,h,z,count,pitch,span,length,width=(7.6,10.3,2.65,8,1.27,9.3,2,.60) if ref=='U3' else (3.1,3.1,1.1,5,.5,4.4,1.45,.30)
+        box(tag,(x,y,-8.5-z/2),(w,h,z),black,.18)
+        cyl(tag+' dot',(x-w*.32,y-h*.33,-8.51-z),w*.065,.04,orange)
+        for side in (-1,1):
+            for i in range(count):
+                cy=y+pitch*(i-(count-1)/2)
+                box(tag+' land',(x+side*span/2,cy,-8.54),(length,width,.08),gold,.025)
+                box(tag+' lead',(x+side*(span+w)/4,cy,-8.69),((span-w)/2+.44,width*.76,.28),metal,.04)
+    else:
+        box(tag,(x,y,-9.02),(2,1.25,1.04),orange if ref[0]=='C' else black,.09)
+        for side in (-1,1):
+            box(tag+' end',(x+side*.92,y,-9.04),(.42,1.27,1.08),metal,.05)
 box('Grip RN2',(123.2,1.16,-4.76),(2.49,22.81,5.08),blue,.24)
 for v in (-29,-24):box('Grip filter',(120.73,v,-4.9),(4.6,2.6,4.8),orange,.3)
 for src in [o for o in s.objects if o not in before]:
@@ -568,7 +572,7 @@ fit={}
 for hand,side in [('left',-1),('right',1)]:
     fit[hand]={}
     for ref,tag in [('J1','PH '+hand+' 5'),('J2','PH '+hand+' 3'),
-                    ('U3','Module U3'),('U4','Module U4'),('JS1','Stem')]:
+                    *[(ref,'SMD '+ref) for ref in rear],('JS1','Stem')]:
         obj,=near(tag,side)
         fit[hand][ref]=datum(obj,side)
     # Locate the actual underside tip circles of the six printed pins.
@@ -596,7 +600,7 @@ fit['carrier']['mounts']=sorted([round(19.05+o.location.x-carrier.location.x,3),
 # Preserve the mounting axes and keep the cross-grip loom outside the rear lip.
 assert (bpy_objects['NP-F550'].location-Vector((36.3,2.4,-16.35))).length<.001
 for o in trees:
-    if o.name.startswith(('Selector','Module ','PH right','Grip RN','Grip filter','Socket row','Plug right')):
+    if o.name.startswith(('Selector','SMD ','PH right','Grip RN','Grip filter','Plug right')):
         hand='Left' if o.location.x<0 else 'Right'
         for part in (' tub',' deck',' Shoulder PCB'):clear(o.name,hand+part)
         if hand=='Left':
@@ -650,7 +654,7 @@ for o in s.objects:
     elif o.name.startswith('Latch button'):o.location.z+=44
     elif o.name.startswith('Dovetail'):o.location.z+=49
     elif o.name.startswith('Carrier M2'):o.location.z+=20
-    elif o.name.startswith(('Selector','Module ','Socket row','Grip filter','Grip RN','PH right','PH left')):o.location.z+=10
+    elif o.name.startswith(('Selector','SMD ','Grip filter','Grip RN','PH right','PH left')):o.location.z+=10
     elif o.name.startswith('Plug '):o.hide_render=True
     elif 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39
     elif 'Grip PCB' in o.name or o.name.startswith(('B3F','Actuator','JP19')):o.location.z+=10

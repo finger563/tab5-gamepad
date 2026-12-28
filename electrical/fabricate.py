@@ -16,7 +16,7 @@ def run(*args):
     subprocess.run([cli,*args],check=True)
 
 def archive_name(name, thickness):
-    revision = {'Shoulder':'A3','Grip':'A5','Tab5':'A5.2'}[name]
+    revision = {'Shoulder':'A3','Grip':'A6','Tab5':'A5.2'}[name]
     return f'{name}-{revision}-{thickness}mm.zip'
 
 for name, thickness in [('Tab5','1.6'),('Grip','1.2'),('Shoulder','1.6')]:

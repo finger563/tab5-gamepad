@@ -37,7 +37,7 @@ jobs:
           python mechanical/build.py
           python mechanical/gauges.py
           python mechanical/check.py
-      - name: Check latches, Grip flex, screwless capture, harness and rail installation
+      - name: Check A6 IC and wiring clearance, latches, Grip flex and rail installation
         run: |
           python mechanical/clearance.py
           python mechanical/latch_check.py
@@ -47,7 +47,7 @@ jobs:
           done
           python mechanical/animate.py -- assembly check save
           python mechanical/animate.py -- docking check save
-      - name: Check circuits and generate board manufacturing and placement files
+      - name: Verify rear SMT lands and generate fabrication, paste and assembly files
         run: |
           docker run --rm --user "$(id -u):$(id -g)" --entrypoint /bin/bash -v "$PWD:/work" -w /work \
             -e HOME=/tmp -e GITHUB_SHA -e INTERACTIVE_HTML_BOM_NO_DISPLAY=1 \

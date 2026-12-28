@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="607" viewBox="0 0 1200 607" role="img" aria-labelledby="title desc">
-<title id="title">Tab5 A5.2 internal harnesses</title>
+<title id="title">Tab5 A6 internal harnesses</title>
 <desc id="desc">Carrier J1 feeds the left grip. J2 feeds the right grip through a five-pin cable carrying 3.3 V, SCL, SDA, ground and INT. The left and right shoulders use three-pin pigtails.</desc>
 <style>
 text{font:19px 'Segoe UI',sans-serif;fill:#182232}
@@ -10,7 +10,7 @@ text{font:19px 'Segoe UI',sans-serif;fill:#182232}
 .pad{fill:#206767}
 </style>
 <rect width="1200" height="607" rx="18" fill="#edf2f1"/>
-<text x="40" y="47" class="name">Tab5 A5.2  /  Internal wiring</text>
+<text x="40" y="47" class="name">Tab5 A6  /  Internal wiring</text>
 <text x="1160" y="46" text-anchor="end">JST PH  ·  2 mm pitch  ·  24 AWG pre-crimped leads</text>
 <g class="block">
 <rect x="40" y="86" width="280" height="84" rx="10"/>
@@ -29,7 +29,7 @@ text{font:19px 'Segoe UI',sans-serif;fill:#182232}
 <text y="151">J1 · GND / L1 / L2</text>
 <path class="wire" stroke="#206767" d="M0 170V246"/>
 <text class="id" x="65" y="215">J2 · 3 PIN</text>
-<text y="287" class="name">Left Grip</text>
+<text y="287" class="name">Left Grip A6</text>
 <text y="326" class="id">JP1 · 1–2 / GND</text>
 <text y="368">U3 PCF8574 · 0x20</text>
 <text y="406">U4 ADS1015 · 0x48</text>
@@ -41,7 +41,7 @@ text{font:19px 'Segoe UI',sans-serif;fill:#182232}
 <text y="151">J1 · GND / R2 / R1</text>
 <path class="wire" stroke="#206767" d="M0 170V246"/>
 <text class="id" x="65" y="215">J2 · 3 PIN</text>
-<text y="287" class="name">Right Grip</text>
+<text y="287" class="name">Right Grip A6</text>
 <text y="326" class="id">JP1 · 2–3 / 3.3 V</text>
 <text y="368">U3 PCF8574 · 0x21</text>
 <text y="406">U4 ADS1015 · 0x49</text>

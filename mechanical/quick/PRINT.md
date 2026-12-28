@@ -1,4 +1,4 @@
-# Tab5 fit model · A5.5
+# Tab5 fit model · A6 (A5.5 enclosure)
 
 Start with the two thin **controls** prints. Rest them flat, 166 mm apart between the straight inside edges, with the left stick high and the right stick low. Check thumb reach before printing the deeper parts. Each stick moved 3 mm toward the screen and now sits on its grip centerline. The shaft-to-button-group distance is 32.4 mm.
 

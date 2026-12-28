@@ -37,7 +37,7 @@ for path in files:
 
     if path.parent==gauges:
         assert abs(min(z for _,_,z in adj))<.001
-        target={'Grip':16.85,'Carrier':7.15,'Shoulder':2.4,'Guide':16.55,'Capture':5.3,'Latch':12,'Receiver':9.84}[path.stem.split()[0]]
+        target={'Grip':3.95,'Carrier':7.15,'Shoulder':2.4,'Guide':16.55,'Capture':5.3,'Latch':12,'Receiver':9.84}[path.stem.split()[0]]
         assert abs(max(z for _,_,z in adj)-target)<.001
     if path.parent==quick and path.name.startswith(('Left ','Right ')):
         assert abs(min(z for x,y,z in adj))<.001

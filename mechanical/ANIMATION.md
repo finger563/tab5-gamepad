@@ -2,10 +2,10 @@
 
 The [assembly guide](https://finger563.github.io/tab5-gamepad/#videos) includes two 24 fps videos with numbered steps and direct links to their editable Blender projects. Scrub between named timeline markers in Blender. Each moving part group has a parent empty. The cable has a shape key for the last part of the slide.
 
-* **System assembly** starts with the five populated boards. It shows shoulder installation, the controller carrier, both decks from underneath, the two JP1 settings, installing both PCF8574 and ADS1015 pairs, connecting both five-pin buses and local shoulder plugs and routing the five-wire link, closing the grips, the lower rail and docking.
+* **System assembly** starts with the five populated boards. It shows shoulder installation, the controller carrier, both decks from underneath, the two JP1 settings, an exploded close-up of each A6 rear component type with orientation dots, bypass capacitors and bus resistors, connecting both five-pin buses and local shoulder plugs and routing the five-wire link, closing the grips, the lower rail and docking.
 * **Docking** starts with both rails attached to an empty controller. Press both latch buttons and slide off the top rail, connect the tablet end of the cable while powered off, lower the tablet, slide it into the bottom channel, secure the top rail and connect the grip end last.
 
-Use the [assembly notes](../ASSEMBLY.md) for soldering, the harness map and bench checks. The battery is already fitted. Internal wiring, screw engagement and the flexible cable are simplified. The model does not simulate strain, torque, hand clearance or actual loads. The display is a mockup.
+Use the [assembly notes](../ASSEMBLY.md) for soldering, the harness map and bench checks. The battery is already fitted. The rear placement sequence isolates the six SMT parts for clarity. Fit these before the through-hole controls on the real boards. Internal wiring, screw engagement and the flexible cable are simplified. The model does not simulate strain, torque, hand clearance or actual loads. The display is a mockup.
 
 A5.5 adds the spring seats, cup-down buttons, keyed dovetail blocks and their permanent fasteners after deck closure. The docking film shows the buttons dropping, the rail sliding clear, the ramps compressing the springs on return and both noses rising. Check both catches before lifting. The springs use separate free and compressed shapes.
 

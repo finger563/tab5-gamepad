@@ -25,15 +25,16 @@ def model(name):
         for y in [-1.45,2.55]:solid(0,y,1.2,w,.5,4,ivory)
         for x in [-(w-.5)/2,(w-.5)/2]:solid(x,.55,1.2,.5,4.5,4,ivory)
         for i in range(pins):solid(2*i-pins+1,0,-3.4,.5,.5,7.6,steel)
-    elif name in ('Adafruit_5545','Adafruit_1083'):
-        pcf=name.endswith('5545')
-        for y,n in [(-6.35,6),(6.35,10 if pcf else 6)]:
-            solid(0,y,0,n*2.54,2.54,8.5)
-            solid(0,y,8.5,n*2.54,2.54,2.54,steel)
-        solid(0,0,11.04,25.4,17.78,1.6,pcb if pcf else (.08,.2,.4))
-        solid(0,0,12.64,6,6,1.6)
-        for x in (-10,10):solid(x,0,12.64,5,6,3)
-        solid(-6.35,-6.35,12.64,1,1,.2,resin,12)
+    elif name in ('PCF8574DWR','ADS1015IDGSR'):
+        w,h,z,n,span,pitch,pad=(7.6,10.3,2.65,8,9.3,1.27,.6) if name=='PCF8574DWR' else (3.1,3.1,1.1,5,4.4,.5,.3)
+        solid(0,0,.12,w,h,z-.12)
+        solid(-w*.32,h*.33,z,.13*w,.13*w,.03,resin,16)
+        for side in (-1,1):
+            for i in range(n):
+                solid(side*(w+span)/4,(i-(n-1)/2)*pitch,0,(span-w)/2+.44,pad*.76,.28,steel)
+    elif name.endswith('_0805'):
+        solid(0,0,0,2,1.25,1.04,resin if name.startswith('100') else ink)
+        for x in (-.92,.92):solid(x,0,0,.42,1.27,1.08,steel)
     elif name=='B3F-1000':
         solid(0,0,0,6,6,3.2)
         solid(0,0,3.2,5.8,5.8,.3,steel)

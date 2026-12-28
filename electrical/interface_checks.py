@@ -1,4 +1,4 @@
-"""A5 independent interface tests against KiCad exports. Coordinates are in mm."""
+"""A6 independent interface tests against KiCad exports. Coordinates are in mm."""
 import csv
 import json
 import re
@@ -22,7 +22,7 @@ def check(name, directory):
     with (directory/'pos.csv').open(encoding='utf-8-sig',newline='') as f:
         # KiCad Y is positive up, PCB datum is the upper left of Edge.Cuts.
         rows=list(csv.DictReader(f))
-        expected={'Grip':{'J1','J2','U3','U4'}}.get(name,set())
+        expected={'Grip':{'J1','J2','U3','U4','C7','C8','R4','R5'}}.get(name,set())
         assert {r['Ref'] for r in rows if r['Side']=='bottom'}==expected,rows
         coord = {p['Ref']:(round(float(p['PosX'])-100,3),round(-float(p['PosY'])-70,3))
                  for p in rows}
@@ -47,9 +47,12 @@ def check(name, directory):
         expect('C6','AD2 GND')
         assert coord['C5']==(4.27,13) and coord['C6']==(4.27,18)
         expect('RN2','V33 N W E S SH2 SH1 CLICK AUX')
-        expect('U3','V33 GND SCL SDA INT SIDE V33 AUX CLICK SH1 SH2 S E W N GND')
-        expect('U4','V33 GND SCL SDA SIDE - - - - AD2 AD1 -')
-        assert coord['U3']==(21,61.35) and coord['U4']==(21,38.35)
+        expect('U3','SIDE GND GND N E S W GND SH2 SH1 CLICK AUX INT SCL SDA V33')
+        expect('U4','SIDE - GND AD1 AD2 GND GND V33 SDA SCL')
+        for ref in ('C7','C8'):expect(ref,'V33 GND')
+        expect('R4','V33 SCL')
+        expect('R5','V33 SDA')
+        assert coord['U3']==(15,40.75) and coord['U4']==(21,18)
         expect('JS1','AD1 GND CLICK AD2 GND V33')
         assert coord['JS1']==(21,18)
         for i,(key,xy) in enumerate(zip('N E S W AUX'.split(),[(26,39),(37,50),(26,61),(15,50),(7,58)]),1):
@@ -84,6 +87,45 @@ def _mounts(path, diameter, count):
     assert len(holes)==count,holes
     return holes
 
+def check_grip_smd(path):
+    """Verify rear copper and pin numbering independently of the layout generator."""
+    import pcbnew as pcb
+    board=pcb.LoadBoard(str(path))
+    assert board.GetDesignSettings().GetBoardThickness()==pcb.FromMM(1.2)
+    assert {z.GetLayer() for z in board.Zones() if z.GetNetname()=='/GND' and z.IsFilled()}=={pcb.F_Cu,pcb.B_Cu}
+    parts={fp.GetReference():fp for fp in board.GetFootprints() if fp.GetAttributes() & pcb.FP_SMD}
+    assert set(parts)=={'U3','U4','C7','C8','R4','R5'}
+    for ref,fp in parts.items():
+        assert fp.GetLayer()==pcb.B_Cu
+        # Coordinates relative to package center, looking through the switch side.
+        if ref=='U3':
+            n,pitch,span,w,h=8,1.27,9.3,2,.6
+            assert fp.GetValue()=='PCF8574DWR'
+        elif ref=='U4':
+            n,pitch,span,w,h=5,.5,4.4,1.45,.30
+            assert fp.GetValue()=='ADS1015IDGSR'
+        else:
+            n,pitch,span,w,h=1,0,2,1.05,1.4
+            assert fp.GetValue()==('100nF_0805' if ref.startswith('C') else '4k7_0805')
+        assert len(list(fp.Pads()))==2*n
+        for pad in fp.Pads():
+            assert pad.GetAttribute()==pcb.PAD_ATTRIB_SMD and pad.GetDrillSize().x==0
+            assert all(pad.IsOnLayer(layer) for layer in (pcb.B_Cu,pcb.B_Paste,pcb.B_Mask))
+            assert not pad.IsOnLayer(pcb.F_Cu)
+            index=int(pad.GetNumber())-1
+            side=1 if index<n else -1
+            if ref=='C7':side=-side
+            point=pad.GetPosition()-fp.GetPosition()
+            assert abs(pcb.ToMM(point.x)-side*span/2)<.001,(ref,index)
+            assert abs(pcb.ToMM(point.y)-side*((index%n)-(n-1)/2)*pitch)<.001,(ref,index)
+            assert pad.GetSize()==pcb.VECTOR2I(pcb.FromMM(w),pcb.FromMM(h))
+            # No untented holes in the paste area.
+            for via in board.GetTracks():
+                if isinstance(via,pcb.PCB_VIA):
+                    d=via.GetPosition()-pad.GetPosition()
+                    assert abs(pcb.ToMM(d.x))>w/2+.35 or abs(pcb.ToMM(d.y))>h/2+.35
+    print('A6 rear SMD pin order, lands, paste, vias and ground pours passed')
+
 def check_filters(grip_archive):
     # TDK FG18: 2.50 mm lead pitch, leads up to 0.60 mm. At the pitch
     # tolerance extremes pre-form the leads to 2.54 mm before insertion.
@@ -106,7 +148,7 @@ def check_fit(build, grip_archive, carrier_archive):
                    for p in csv.DictReader(file)}
         refs = ['J1','J2','mounts']
         if hand!='carrier':
-            refs += ['JS1','U3','U4']
+            refs += ['JS1','U3','U4','C7','C8','R4','R5']
         pos['mounts'] = mounts[name]
         for ref in refs:
             assert fit[hand][ref]==pos[ref], (hand,ref,fit[hand][ref],pos[ref])

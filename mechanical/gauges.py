@@ -1,5 +1,6 @@
-"""A5.5 harness and latch gauges, in mm. Run in Blender background mode or bpy."""
+"""A6 harness and latch gauges, in mm. Run in Blender background mode or bpy."""
 from pathlib import Path
+import json
 import bpy as b
 import bmesh
 
@@ -49,15 +50,9 @@ for x in (-17,17):
     for y in (-33,9,33):hole(x,y,2.9)
 for i in range(5):hole(12.5,29-i*2)
 for i in range(3):hole(-17,-20.5-i*2)
-body(0,-24.35,15.24,15.24,11.15)
-body(0,-30.7,25.4,2.54,11.15)
-boolean(part,block(0,-24.35,thickness+11.85,25.4,17.78,1.6),'UNION')
-for x in (-10,10):
-    boolean(part,block(x,-24.35,thickness+14.1,5,6,3.1),'UNION')
-boolean(part,block(0,-24.35,thickness+13.38,6,6,1.66),'UNION')
-# A0/A1 module overhang. Preserve the wire space alongside the two 6-way sockets.
-body(0,-1.35,15.24,15.24,11.15)
-boolean(part,block(0,-1.35,thickness+13.35,25.4,17.78,4.60),'UNION')
+for ref,(x,y) in json.loads((root.parent/'electrical/Grip/rear.json').read_text()).items():
+    size={'U3':(11.3,10.5,2.75),'U4':(5.85,3.2,1.2)}.get(ref,(3.1,1.45,1.15))
+    body(21-x,37-y,*size)
 body(-12.6,22.7,1.8,11.8,1.2)
 for y in (19,24):body(16.73,y,4.34,1.8,1.2)
 body(-17,16,2,6,.95)

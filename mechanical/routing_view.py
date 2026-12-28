@@ -1,14 +1,16 @@
 """Project checked Blender centerlines, looking from the screen through the decks."""
 from pathlib import Path
+import json
 
 def render(points, dest: Path):
+    rear=json.loads((Path(__file__).resolve().parents[1]/'electrical/Grip/rear.json').read_text())
     elements=[]
     add=elements.append
     add("""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">
-<title>A5.2 installed wire routes and lower saddle section</title>
+<title>A6 installed wire routes and lower saddle section</title>
 <style>text{font:18px Arial,sans-serif;fill:#162437}.head{font-size:30px;font-weight:700}.sub{font-size:22px;font-weight:bold}.tag{font:bold 16px monospace;fill:#235754}</style>
 <rect width="1200" height="1000" rx="20" fill="#f1f4f4"/>
-<text x="46" y="52" class="head">A5.2   /   Wire routing</text>
+<text x="46" y="52" class="head">A6   /   Wire routing</text>
 <text x="46" y="86">Looking through the decks from the screen side  ·  Shoulders up  ·  Tablet span omitted  ·  Three M2 × 4 screws on carrier</text>""")
     colors=['#f16c28','#16978c','#e8ad16','#252935','#9454cc']
     for center,origin,hand in [(-118,300,'Left'),(104,900,'Right')]:
@@ -31,9 +33,11 @@ def render(points, dest: Path):
             for u,v in [(-130.7,27.05),(-105.3,27.05),(-105.3,15.62)]:
                 x,y=xy(u,v)
                 add(f'<g transform="translate({x},{y})"><circle r="12" fill="#535e70"/><path fill="white" d="M-5 0l2.5-4.33h5L5 0 2.5 4.33h-5Z"/></g>')
-        for y,ref in [(-5+s*24.35,'U3'),(-5+s*1.35,'U4')]:
-            rect(center,y,25.4,17.78,'#bfddd0' if ref=='U3' else '#c0dcee')
-            label(center,y,'PCF8574' if ref=='U3' else 'ADS1015')
+        for ref,(u,v) in rear.items():
+            x,y=center+s*(21-u),-5+s*(v-37)
+            w,h={'U3':(11.3,10.3),'U4':(5.85,3.1)}.get(ref,(3.05,1.4))
+            rect(x,y,w,h,'#bfddd0' if ref=='U3' else '#c0dcee' if ref=='U4' else '#f1b48c')
+            if ref.startswith('U'):label(x,y,ref)
         for dx in (-17,17):
             for dy in (-33,33,-9*s):
                 x,y=xy(center+dx,-5+dy)
@@ -61,6 +65,7 @@ def render(points, dest: Path):
         if s<0:
             label(-124.16,4,'J1')
             label(-113,4,'J2')
+    add('<text x="600" y="763" text-anchor="middle">U3 · PCF8574     /     U4 · ADS1015     /     Orange · 0805 passives</text>')
     add('<text x="46" y="811" class="sub">South rail  /  end view</text>')
     add('<path d="M61 846V953H294V846" stroke="#526a72" stroke-width="17" fill="none"/>')
     for i,(signal,col) in enumerate(zip(('3.3 V','SCL','SDA','GND','INT'),colors)):

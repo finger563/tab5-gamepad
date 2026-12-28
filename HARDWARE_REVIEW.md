@@ -1,6 +1,12 @@
-# A5.5 pre-order review
+# A6 pre-order review
 
-**CAD checks passed. Physical validation is still open.** Use A5.4 tubs and A5.5 decks with the A5.2 carrier. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+**CAD checks passed. Physical validation is still open.** Use A5.4 tubs and A5.5 decks with the A5.2 carrier. Use two A6 universal Grips and two A3 Shoulder boards. Keep the [A5.5 socketed design](https://github.com/finger563/tab5-gamepad/releases/tag/A5.5) separate. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+
+## A6 integrated rear electronics
+
+The board outline, six supports, controller inputs and harness locations stay fixed. The updated [printable gauge](mechanical/gauges/FIT.md) projects 2.75 mm behind the board at U3 instead of the old 15.65 mm module stack. The controller’s outside dimensions are unchanged. The extra space belongs to the wiring and carrier.
+
+[The fit test](mechanical/clearance.py) checks the rear devices, their lands and solder tails against both shells, one another, the carrier and connectors. Each board is checked in its actual orientation. The six placement centers in [rear.json](electrical/Grip/rear.json) feed Blender and KiCad. CI compares the assembled centers to the placement export and independently checks land sizes, pitches, mirroring, paste layers and net assignments. It checks the 34 rear paste flashes on each board. Remaining through-hole footprints use simplified models. Check physical pin 1 and actual component availability before ordering.
 
 ## A5.5 sliding North rail
 
@@ -60,10 +66,10 @@ Insert the carrier from the heel and slide 39 mm under the shelves, maintaining 
 
 | Installed check | Result in mm |
 |---|---:|
-| Left U3 / U4 to shell, sampled | 4.10 / 3.86 |
-| Right U3 / U4 to shell, sampled | 3.86 / 3.86 |
-| Closest rear module to support or shell | 3.86 |
-| Left U4 to conservative PH envelope | 3.93 |
+| Left U3 / U4 to shell, sampled | 7.92 / 11.91 |
+| Right U3 / U4 to shell, sampled | 7.92 / 11.71 |
+| Closest new rear component to support or shell (C7) | 6.83 |
+| Left U4 to conservative PH envelope | 6.78 |
 | Wire insulation to wire insulation | 0.319 |
 | Insulation to rigid part, left shoulder solder tail | 0.354 |
 | Smallest modeled centerline bend radius | 4.72 |
@@ -85,37 +91,38 @@ The [automated check](mechanical/clearance.py) compares the 16 evaluated Blender
 
 The assembly test sweeps the carrier and fasteners through their installation paths, allowing contact at the seating faces and ignoring intentional thread engagement. The shape keys lift the cross-grip bundle over the three South guides. The animation test checks all 70 installation frames against the rail, the two tubs and other bus conductors. The harness is schematic during plugging and deck closure. The checks do not simulate stiffness, compression, strain, tape creep, solder quality, print shrinkage or hand access. The assumed 4 mm bend threshold is an engineering target. Verify your actual leads tolerate the bends without lifting the plugs. The backside of the carrier has only 1.2 mm to the shell floor off the mounting lands. Keep tails there within 0.8 mm and inspect for contact.
 
-## A5 universal Grip
+## A6 universal Grip
 
-Both grips use one PCB design. This replaces the A4 left stick wiring, discrete carrier expander and 10-pin connector. The carrier shrinks from 38.10 × 55.88 to 38.10 × 30.48 mm, leaving room for the left module stack. The tradeoffs are two additional breakouts, more bus traffic and an address selection step. Use A5 firmware and hardware together.
+Both boards share one layout. Each uses a non-A PCF8574 and a 12-bit ADS1015 on the back. Preserve the JST PH cable order and the existing ESPP addresses.
 
 | Connection | Left | Right |
 |---|---|---|
 | Grip JP1 | 1–2 to ground | 2–3 to 3.3 V |
-| U3 Adafruit 5545 | 0x20 | 0x21 |
-| U4 Adafruit 1083 | 0x48 | 0x49 |
+| U3 PCF8574DWR | 0x20 | 0x21 |
+| U4 ADS1015IDGSR | 0x48 | 0x49 |
 | Shoulder | Grip J2, GND/L1/L2 | Grip J2, GND/R2/R1 |
 | Grip J1 | Carrier J1 | Carrier J2 |
 
-### Why the breakouts fit
+### Package and bus checks
 
-The button side only has 6.3 mm of headroom. Behind the Grip board, the flat inner floor is about 19.5 mm away. With 8.51 mm sockets, a 2.54 mm header spacer and a 4.6 mm module envelope, nominal clearance there is about 3.85 mm. The left deck now matches the A4 right mounting pattern. Two intermediate bosses moved from board coordinates (8,33) and (35,33) to (4,28) and (38,28). The grip contours, buttons and sticks are unchanged. Both print kits include the new South rail.
-
-[Adafruit PCF8574 PCB](https://github.com/adafruit/Adafruit-PCF8574-PCB) and [ADS1015 QT PCB](https://github.com/adafruit/ADS1X15-Breakout-Board-PCBs) header locations inform the custom footprints. Both use 12.7 mm row spacing. Module centers are at (21,61.35) and (21,38.35) in mm from the unrotated board's top left, viewed from the switch side. These boards mount on the opposite face. Check the [pin map](ASSEMBLY.md) before fitting either module. The ADC sockets are symmetric and electrically sensitive to reversal.
+* [TI PCF8574 DW](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) uses 2.00 × 0.60 mm pads on 1.27 mm pitch with 9.30 mm row centers. U3 P0 through P7 map to N, E, S, W, SH2, SH1, CLICK and AUX. A0 follows JP1. Ground A1 and A2.
+* [TI ADS1015 DGS](https://www.ti.com/lit/ds/symlink/ads1015.pdf) uses 1.45 × 0.30 mm pads on 0.50 mm pitch with 4.40 mm row centers. ADDR follows JP1. AIN0 and AIN1 sense the two filtered wipers. AIN2 and AIN3 are grounded. Leave pin 2 open.
+* C7 and C8 bypass the two ICs on the same copper side. Each Grip adds 4.7 kΩ to 3.3 V on SCL and SDA. Together they present about 2.35 kΩ per line, roughly 1.4 mA when pulled fully low. Leave the carrier R1/R2 open. Verify rise time, noise and voltage at the far end of the harness during simultaneous button and stick activity.
+* Both layers have ground pours. Confirm the 0.20 mm spaces between VSSOP pads, solder mask registration, via tenting and fine-pitch assembly capabilities with the fabricator. The rear placement file uses KiCad’s origin and rotation conventions. Inspect the fabricator’s preview before authorizing assembly.
 
 ### Button interrupts
 
-Both [PCF8574 open-drain outputs](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) share one line. Pin 5 on carrier J1 and J2 join R3 (4.7 kΩ to 3.3 V) and XIAO D3/GPIO4. On each grip J1 pin 5 goes to U3 INT. The [5545 board layout](https://github.com/adafruit/Adafruit-PCF8574-PCB) includes a 10 kΩ pull-up on each module, giving about 2.42 kΩ combined. The ADS1015 ALERT output is separate and unused.
+Both [PCF8574 open-drain outputs](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) share one line. Pin 5 on carrier J1 and J2 join R3 (4.7 kΩ to 3.3 V) and XIAO D3/GPIO4. On each grip J1 pin 5 goes to U3 INT. Carrier R3 provides the single external pull-up for both U3 pin 13 outputs. The ADS1015 ALERT output is separate and unused.
 
 The ESPP falling-edge callback posts a flag. On the next input iteration, the task reads both expanders to acknowledge changes. It repeats while the line stays low or debounce is pending. It also resynchronizes every eight idle reports (nominally 32 ms). An interrupt can clear if the inputs revert before the read. Very short taps may be lost. Button events do not wake the Tab5 from USB suspend.
 
 ### Check on the bench
 
-* With power off, confirm the five-wire link is straight through, the socket VIN marks align, and neither 3.3 V nor ground is swapped. The [PCF8574 A0 pin](https://learn.adafruit.com/adafruit-pcf8574/pinouts) and the [ADS1015 ADDR pin](https://learn.adafruit.com/adafruit-4-channel-adc-breakouts/pinouts) both follow JP1. Check each board separately to detect duplicate address settings.
+* With power off, check for shorts, verify the five-wire link and confirm both IC pin 1 pads connect to the selected JP1 end. Power each Grip separately before testing both addresses together.
 * Leave carrier R1 and R2 empty. Four nominal 10 kΩ pull-ups in parallel give roughly 2.5 kΩ per bus line. Scope both ends at 100 kHz with the complete dressed harness fitted. Check rise time, low voltage and intermittent reads while exercising the controls.
 * The ADS1015 uses gain 1, nominal ±4.096 V full scale with a 3.3 V supply. The firmware normalizes 0–3300 mV into the existing calibration range. The [ADS1015 timing](https://www.ti.com/lit/ds/symlink/ads1015.pdf) allows overlapping single shots at 3300 SPS. The ESPP subclass splits start and read, disables ALERT and waits at least 400 µs from the configuration write. Four configuration writes and four register reads use 324 clocks, about 3.24 ms at 100 kHz. Two button reads add 0.36 ms. The nominal 4 ms budget leaves little time for driver overhead and scheduling. Measure the actual update interval and test diagonals and centering. Unplug only with power off.
-* Measure stack height, test socket retention and check for header tails under switches. The PH shells and flexible paths are estimates. Check bend clearance and slack with the real leads. The shoulder PCBs retain short, soldered leads due to their tight internal gap. The connectors at the other ends let the decks and shoulders separate.
-* Recheck battery-powered USB current with all four modules active. A successful CAD or firmware build does not establish physical fit or timing.
+* Inspect the U4 leads under magnification and check the clearance of the trimmed tails. The PH shells and flexible paths are estimates. Check bend clearance and slack with the real leads. The shoulder PCBs retain short, soldered leads due to their tight internal gap. The connectors at the other ends let the decks and shoulders separate.
+* Recheck battery-powered USB current with all four ICs active. A successful CAD or firmware build does not establish physical fit or timing.
 
 ## A3.1 fit history
 

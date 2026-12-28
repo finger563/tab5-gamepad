@@ -5,10 +5,10 @@ import numpy as np
 
 def draw(dest,fields,contacts):
     svg=['''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="810" viewBox="0 0 1200 810">
-<title>A5.4 modeled Grip PCB movement, face view</title>
+<title>A6 modeled Grip PCB movement, face view</title>
 <style>text{font:18px Arial,sans-serif;fill:#1b3341}.title{font-size:32px;font-weight:bold}.item{font-size:21px;font-weight:bold}.small{font-size:16px}</style>
 <rect width="1200" height="810" rx="22" fill="#eff3f4"/>
-<text x="46" y="55" class="title">A5.4   /   Grip PCB movement</text>
+<text x="46" y="55" class="title">A6   /   Grip PCB movement</text>
 <text x="46" y="91">Peak absolute displacement   ·   1.2 mm plate   ·   All supports fitted   ·   Screen side facing you</text>''']
     add=svg.append
     colors=['#132e49','#184562','#1b657a','#18878d','#38a398','#72bc94','#b1ce80',

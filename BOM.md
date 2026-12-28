@@ -1,25 +1,28 @@
-# A5.5 shopping list · one Tab5 gamepad
+# A6 shopping list · one Tab5 gamepad
 
-US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.4 tubs with new A5.5 decks, North rail and latch parts. Keep the A5.2 carrier. The A5 Grip boards, A3 shoulders and A5.1 South rail still fit.
+US estimates for the integrated Grip. For through-hole Grip boards use the [complete A5.5 release](https://github.com/finger563/tab5-gamepad/releases/tag/A5.5). Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.4 tubs with new A5.5 decks, North rail and latch parts. Keep the A5.2 carrier. Use the A6 Grip pair, A3 shoulders and A5.1 South rail. All production enclosure parts carry over from A5.5.
 
-## Estimated cost for one A5.5 build
+## Estimated cost for one A6 build
 
-**Budget $118–160 before the spring supplier’s shipping and handling**, US pre-tax, excluding Tab5, battery, tools and consumables already on hand. Assumes home printing, hand assembly, socketed Adafruit modules and two Acxess springs. These are small-quantity estimates. Verify stock, pack sizes, fees and shipping at checkout.
+**Budget $95–136 before the spring supplier’s shipping and handling**, US pre-tax, excluding Tab5, battery, tools and consumables already on hand. Assumes home printing, hand assembly, directly soldered ICs and two Acxess springs. These are small-quantity estimates. Verify stock, pack sizes, fees and shipping at checkout.
 
 | Order | Estimate |
 |---|---:|
 | XIAO, two joysticks and fourteen switches | $20.68 |
-| Two PCF8574 and two ADS1015 Adafruit boards | $29.80 |
+| Two PCF8574DWR and two ADS1015IDGSR | $10.64 |
+| Four 0805 bypass capacitors and four 0805 pull-ups | $1.12 |
 | Both USB adapters and ribbon | $11.40 |
-| Sockets and headers | $5–7 |
+| XIAO header strips if needed | $0–2 |
 | JST PH headers, housings and leads | $7–9 |
 | Four TDK capacitors ($0.27 each) | $1.08 |
 | Two resistor networks and R3 | ~$1 |
 | Three minimum PCB batches | $6–15 |
 | Two Acxess springs ($4.76 sale or $5.48 regular each) | $9.52–10.96 |
 | Screw packs and PETG used | $9–15 |
-| **Subtotal** | **$100–122** |
+| **Subtotal** | **$77–98** |
 | Other shipping allowance | $18–38 |
+
+The estimate uses catalog unit pricing. U3 was listed at $2.05 with no direct DigiKey stock at the check. Check TI, Mouser and marketplace inventory before ordering the PCB. Factory assembly, stencil, setup fees and distributor minimums are extra. Keep R1 and R2 on the carrier empty.
 
 ### Spring and capacitor sourcing
 
@@ -37,11 +40,10 @@ US sourcing, checked December 27, 2026. Links go to suppliers or fabrication fil
 | 14 | 14 | Grip SW1–5 × 2 and Shoulder SW1–2 × 2 | [Omron B3F-1000 · DigiKey SW400-ND](https://www.digikey.com/en/products/detail/aratas-formerly-omron-components/B3F-1000/33150) | 6 × 6 mm, 4.3 mm seated height, 100 gf, 0.25 mm travel. A different actuator height changes preload |
 | 1 | 1 | Carrier U1 | [Seeed Studio 113991114](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/113991114/19285530) | Standard XIAO ESP32-S3, 8 MB flash, onboard USB-C and 3.3 V regulator |
 | 2 | 2 | U1 interconnect | [Sullins PEC07SAAN](https://www.digikey.com/en/products/detail/sullins-connector-solutions/PEC07SAAN/859160) | Two seven-position 2.54 mm rows. Skip if equivalent headers ship with the XIAO. Trim both sides after soldering |
-| 2 | 2 | Each Grip U3 | [Adafruit 5545 PCF8574](https://www.adafruit.com/product/5545) | QT board with 6 + 10 header positions. JP1 selects A0 and U4 ADDR together |
-| 2 | 2 | Each Grip U4 | [Adafruit 1083 ADS1015](https://www.adafruit.com/product/1083) | 12-bit STEMMA QT revision with two 6-pin rows, 12.7 mm apart. Avoid the legacy single-row version |
-| 6 | 6 | U3 and U4 sockets | [Sullins PPTC061LFBN-RC](https://www.digikey.com/en/products/detail/sullins-connector-solutions/PPTC061LFBN-RC/810145) | 1 × 6, 2.54 mm pitch, 8.51 mm height |
-| 2 | 2 | U3 socket | [Sullins PPTC101LFBN-RC](https://www.digikey.com/en/products/detail/sullins-connector-solutions/PPTC101LFBN-RC/810149) | 1 × 10, same mounting height |
-| 56 pins | 1 pack if needed | U3 and U4 male pins | [Adafruit 392](https://www.adafruit.com/product/392) | Per grip, break into three 6-pin rows and one 10-pin row. Use included pins if supplied |
+| 2 | 2 | Grip U3 | [TI PCF8574DWR](https://www.ti.com/product/PCF8574/part-details/PCF8574DWR) · [DigiKey](https://www.digikey.com/en/products/detail/texas-instruments/PCF8574DWR/484758) · [Mouser](https://www.mouser.com/en/ProductDetail/Texas-Instruments/PCF8574DWR?qs=bkMXpVdiF427kosefzagkg%3D%3D) | $2.05 each budget. Check availability before ordering boards. DigiKey showed marketplace stock only at review. DW wide SOIC-16, 1.27 mm pitch. PCF8574A uses a different address range |
+| 2 | 2 | Grip U4 | [TI ADS1015IDGSR](https://www.digikey.com/en/products/detail/texas-instruments/ADS1015IDGSR/2231559) | $3.27 each. DGS VSSOP-10, 0.50 mm pitch. Avoid the leadless package |
+| 4 | 4 | Grip C7, C8 | [KEMET C0805C104K5RACTU](https://www.digikey.com/en/products/detail/kemet/C0805C104K5RACTU/411169) | $0.18 each. 100 nF ±10%, 50 V X7R, 0805 imperial. C7 bypasses U3 and C8 bypasses U4 |
+| 4 | 4 | Grip R4, R5 | [Yageo RC0805FR-074K7L](https://www.digikey.com/en/products/detail/yageo/RC0805FR-074K7L/730876) | $0.10 each. 4.7 kΩ ±1%, 0805 imperial. SCL and SDA pull-ups to 3.3 V |
 | 4 | 4 | Grip C5, C6 × 2 | [TDK FG18X7R1H104KNT06 · DigiKey 445-173265-1-ND](https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT06/5811870) | $1.08 for four. 100 nF X7R radial, 2.50 mm lead spacing. See fit notes above |
 | 2 | 2 | Grip RN2 × 2 | [Bourns 4609X-101-222LF](https://www.digikey.com/en/products/detail/bourns-inc/4609X-101-222LF/3593652) | Nine-pin SIP, eight bussed 2.2 kΩ resistors. Pin 1 common to 3.3 V |
 | 1 | 1 | Carrier R3 | [Stackpole CF14JT4K70](https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT4K70/1741428) | 4.7 kΩ, ¼ W, axial, form leads to 7.62 mm for INT. Leave R1 and R2 empty |
@@ -53,18 +55,9 @@ US sourcing, checked December 27, 2026. Links go to suppliers or fabrication fil
 
 The estimate uses $4.50 per 5628 and the ten-piece price break of $0.299 per B3F-1000, or **$13.19** for all controls. Supplier inventory and prices can change.
 
-### I²C ADC options for a future Grip revision
+### Optional board house assembly
 
-Keep **Adafruit 1083 × 2** on A5.5. The alternatives below need different connections. None has been qualified in the existing sockets.
-
-| Candidate | Unit price | Tradeoff |
-|---|---:|---|
-| [Adafruit PCF8591 #4648](https://www.adafruit.com/product/4648) | $6.50 | Saves $6.90 per pair. Only 8 bits, [different pinout and address jumpers](https://learn.adafruit.com/adafruit-pcf8591-adc-dac/pinouts). Requires a new read routine and axis scaling |
-| [ProtoCentral tinyADC](https://protocentral.com/product/protocentral-tinyadc-tla2024-12-bit-delta-sigma-adc-breakout-board-qwiic-stemma-qt/) | ₹695 | Socketed-board candidate for a redesigned footprint. TLA2024, 12 bits, up to 3300 samples/s and two selectable addresses. Verify landed price and mechanical fit |
-| [TI TLA2024IRUGR](https://www.digikey.com/en/products/detail/texas-instruments/TLA2024IRUGR/8106225) | $2.12 IC only | $4.24 per pair before PCB, passives and assembly. Needs a small surface-mount adapter or redesigned Grip |
-| [TI ADS1015IDGSR](https://www.digikey.com/en/products/detail/texas-instruments/ADS1015IDGSR/2231559) | $3.27 IC only | Same converter family as the current board. A custom socketed adapter could preserve the Grip pinout and existing ESPP driver |
-
-The [TLA2024](https://www.ti.com/lit/ds/symlink/tla2024.pdf) supports the current address pair (ADDR to GND or VDD), single-ended AIN0/AIN1 and 12-bit left-aligned data. Validate initialization, reserved bits, conversion timing and scaling with [the paired ESPP scan](main/inputs.hpp) before substitution.
+Order two identical A6 Grips. The [SMT BOM](https://finger563.github.io/tab5-gamepad/Grip/smt-bom.csv) covers only U3, U4, C7, C8, R4 and R5. Submit the [six placements](https://finger563.github.io/tab5-gamepad/Grip/smt-placement.csv) and [rear paste](https://finger563.github.io/tab5-gamepad/Grip/Grip-B_Paste.gbr) separately from the bare-board ZIP as required by the assembler. Check the board origin, bottom rotations, dot orientation and paste preview. Leave JP1 open at the factory. Hand-fit the controls, JST headers, RN2, C5 and C6 and bridge JP1 for each side. The full placement CSV includes all 18 positions.
 
 ## Removable harnesses
 
@@ -84,12 +77,12 @@ Drawing lengths are 50.8, 304.8 and 152.4 mm inside the terminals, each ±5 mm. 
 
 ## Fabricated boards
 
-Upload each ZIP separately to [JLCPCB](https://cart.jlcpcb.com/quote) or [PCBWay](https://www.pcbway.com/orderonline.aspx). Order bare two-layer FR-4 with 1 oz copper, solder mask and silkscreen on both sides. Use the smallest offered quantity covering the build. Five of each is sufficient for two controllers. All parts are hand-soldered through-hole. No stencil is needed.
+Upload each ZIP separately to [JLCPCB](https://cart.jlcpcb.com/quote) or [PCBWay](https://www.pcbway.com/orderonline.aspx). Order bare two-layer FR-4 with 1 oz copper, solder mask and silkscreen on both sides. Use the smallest offered quantity covering the build. Five of each is sufficient for two controllers. The two Grip boards use rear surface-mount components. For hand soldering use magnification, a fine tip, flux, tweezers and solder wick.
 
 | Install | Gerber and Excellon ZIP | Finished size | Thickness |
 |---:|---|---|---|
 | 1 | [Carrier](electrical/fabrication/Tab5-A5.2-1.6mm.zip) | 38.10 × 30.48 mm | 1.6 mm |
-| 2 | [Universal Grip](electrical/fabrication/Grip-A5-1.2mm.zip) | 42 × 74 mm | **1.2 mm** |
+| 2 | [Universal Grip](electrical/fabrication/Grip-A6-1.2mm.zip) | 42 × 74 mm | **1.2 mm** |
 | 2 | [Shoulder](electrical/fabrication/Shoulder-A3-1.6mm.zip) | 35 × 12 mm | 1.6 mm |
 
 ## Printed parts and fasteners
