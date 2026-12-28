@@ -1,8 +1,8 @@
-# A5 assembly and bring-up
+# A5.1 assembly and bring-up
 
 [Shopping list and order links](BOM.md) · [Fabrication archives](electrical/fabrication) · [Printed parts](mechanical/print)
 
-All dimensions are in mm. Looking at the glass, +X points right, +Y points toward the shoulders and Z = 0 is the glass. Overall width is 290. The USB bay is 26 wide and the right gap is 12. Use the A5 left deck, left tub and electronics together. The right enclosure, rails and shoulder boards carry over from A4. Try the [six-piece fit model](mechanical/quick/PRINT.md) first.
+All dimensions are in mm. Looking at the glass, +X points right, +Y points toward the shoulders and Z = 0 is the glass. Overall width is 290. The USB bay is 26 wide and the right gap is 12. Use the A5 decks, tubs, carrier and both Grip boards with A3 shoulders, existing North rail and **A5.1 South rail**. Use the [six-piece model](mechanical/quick/PRINT.md) for hand fit. For a wiring trial before PCB fabrication, use the [three printable gauges](mechanical/gauges/FIT.md) with the production enclosure.
 
 ![Back and wiring concept](renders/rear.png)
 
@@ -22,15 +22,17 @@ Each face and shoulder switch uses an identical captive plunger. Print flange do
 
 Before fitting modules, solder a short clipped lead across exactly two JP1 pads. **Left 1–2 (L to center, GND) selects 0x20 and 0x48. Right 2–3 (center to R, 3.3 V) selects 0x21 and 0x49.** Pad 1 is square. Check SIDE continuity to U3 pin 6 and U4 pin 5, then confirm isolation from the opposite end. Bridging all three shorts the supply. Label the assemblies before rotating the right one.
 
-1. Fit RN2 (common pin 1 to 3.3 V) and C5/C6 on the switch side. On the back fit J1 (5), J2 (3) and the four 2.54 mm sockets. Trim protruding tails away from the buttons. Check the 12.7 mm row spacing and dry-fit the headers before soldering. Fit the matching male pins to the modules with their long ends facing the sockets.
+1. Fit RN2 (common pin 1 to 3.3 V) and C5/C6 on the switch side. On the back fit J1 (5), J2 (3) and the four 2.54 mm sockets. Dry-fit the keyed headers by the square pin-1 lands. With the back facing you and the stick end up, both grip PH headers have pin 1 uppermost. Keep the shorter side of the J1 body toward the C5 solder pads. On the carrier, pin 1 is on the left with USB-C up. Check the housing orientation with a meter before docking. Trim protruding tails away from the buttons. Check the 12.7 mm row spacing and dry-fit the headers before soldering. Fit the matching male pins to the modules with their long ends facing the sockets.
 2. U3 takes [Adafruit 5545](https://learn.adafruit.com/adafruit-pcf8574/pinouts), one 6-pin row and one 10-pin row. U4 takes [Adafruit 1083](https://learn.adafruit.com/adafruit-4-channel-adc-breakouts/pinouts), two 6-pin rows. On each, line up VIN with the square pad numbered 1. Mark both socket ends before soldering. **U4 can be reversed.** Confirm GND, SCL and SDA against the module labels before applying power. Leave QT sockets vacant.
 3. JP1 drives both U3 A0 and U4 ADDR. Leave all Adafruit jumpers as shipped. The ADC reads AD1 on A0 and AD2 on A1. C5 and C6 filter these signals locally. The colors in Blender identify module roles only.
 
 ### Build four cables
 
-![A5 internal harnesses](electrical/wiring.svg)
+[Installed routing and saddle cross section](https://finger563.github.io/tab5-gamepad/harness.svg) · [Printable gauge instructions](mechanical/gauges/FIT.md)
 
-Use [the pre-crimped leads and housings](BOM.md). Disconnect power before plugging anything in. Both five-wire harnesses connect **pin 1 to pin 1**, then pin 2 to pin 2 and so on. Use the board pad numbers, since mating views can appear reversed. Insert each terminal until retained and check continuity end to end before docking.
+![A5.1 internal harnesses](electrical/wiring.svg)
+
+Use [individual 26 AWG wires, loose contacts and housings](BOM.md). Disconnect power before plugging anything in. Both five-wire harnesses connect **pin 1 to pin 1**, then pin 2 to pin 2 and so on. Use the board pad numbers, since mating views can appear reversed. Insert each terminal until retained and check continuity end to end before docking.
 
 | Start | Destination | Signals in order from pin 1 |
 |---|---|---|
@@ -39,8 +41,17 @@ Use [the pre-crimped leads and housings](BOM.md). Disconnect power before pluggi
 | Left Grip J2 | Left Shoulder J1 | GND, L1, L2 |
 | Right Grip J2 | Right Shoulder J1 | GND, R2, R1 |
 
-* Left grip uses five intact 51 mm leads. The cross-grip cable uses five intact 305 mm leads. This is a custom PH pinout. Never substitute a QT cable.
-* For the two shoulder pigtails, dry-route three 152 mm leads and cut each about 100 mm from one end for the left and 52 mm for the right. Check before cutting. Load the six crimp ends into two PHR-3 plugs. Trim the bare ends to fit and solder flat to the back of each shoulder board in the order above. Insulate and strain-relieve the joints. Each shoulder unplugs at the other end. The shoulder-to-grip board gap is only 3.1 mm.
+The following measurements are **exposed paths in mm**, rounded to 0.1 mm from the [CI schedule](https://finger563.github.io/tab5-gamepad/harness.csv). A shoulder length starts where insulation ends at the solder joint. Pin numbers refer to each connector, including the right after rotation.
+
+| Harness | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|
+| Carrier J1 to left J1 | 41.7 | 40.0 | 39.6 | 39.5 | 40.2 |
+| Carrier J2 to right J1 | 300.1 | 297.0 | 295.6 | 291.5 | 293.6 |
+| Left shoulder to J2 | 79.5 | 80.6 | 84.8 | | |
+| Right shoulder to J2 | 43.6 | 39.4 | 36.2 | | |
+
+* Start with the [oversize blanks](BOM.md), crimp one end and insert it fully. Mark the other housing exit with the wire dressed loosely in its final route. Add the actual contact insertion and strip allowance before cutting. For shoulder wires allow for the soldered end instead. Check pull retention and continuity. Do not substitute a QT cable or a bonded ribbon.
+* Keep insulation OD at or below 1.3 mm. The model assumes the first 1.5 mm outside each housing is straight. Allow at least 4 mm centerline bend radius and observe any higher wire-specific minimum. Keep the shoulder switch solder tails within 0.8 mm of the PCB, Grip rear solder tails within 1.2 mm and carrier underside tails within 0.8 mm. Inspect the solder fillets after trimming and insulate exposed metal. Dress each shoulder pigtail flat toward the tablet before turning toward J2. The shoulder-to-grip board gap is only 3.1 mm.
 * Left U3 ports P0–P7 are Up, Left, Right, Down, L2, L1, L3, Back. Rotate the right Grip 180° in its plane, switches toward the glass. U3 ports P0–P7 are A, B, X, Y, R1, R2, R3, Start. The firmware reverses both right axes. Check AD1/AD2 orientation and calibration with a physical stick. Correct axis mapping in firmware if necessary. Never reverse the supply.
 
 ## Mechanical sequence
@@ -49,7 +60,12 @@ Use [the pre-crimped leads and housings](BOM.md). Disconnect power before pluggi
 2. Dry-fit both shells 166 apart with the left one at X = −118 and right one at X = 104. The broad left stop faces the USB bay. Dry-fit all four rail tabs and check that the deck seats flush. Both rails are removable. Load-test with a dummy tablet before docking the Tab5.
 3. Insert two plungers into each tub from the inside. Fit Shoulder boards at Y = 36.7 using two M2.5 × 6 screws each before installing the carrier or decks. Use the short leg of a hex key. Check switch return with the screws snug.
 4. Insert five plungers from the inside of each deck. Place the populated Grip boards with joysticks passing through the large holes. Fasten each board with six M2.5 × 6 screws. The two additional bosses near the center reduce board flex. Check all keys and both sticks for interference.
-5. Dry-fit the carrier at (−118, 20.7, −26), component side toward the screen. Fit USB-C through the 19 × 9 slot. Trim solder tails to clear the shell. Secure only the four insulated lands with small epoxy dots after verifying alignment. Avoid pressure on the XIAO. Connect all four cables while the decks are loose. Drop the five-wire link into the 8 mm wide open slots at Y = −42.7 and tape it below the south channel, near Z = −19. Fold excess wire into loose loops inside the grips. Keep wires away from the carrier and module sockets, screw posts and moving controls. Tape the looms in place and fit four outer 8 mm deck screws. Secure the south rail with two inner 12 mm screws. Keep wires clear of the rail tabs.
+5. Dry-fit the carrier at (−118, 20.7, −26), component side toward the screen. Fit USB-C through the 19 × 9 slot. Trim solder tails to clear the shell. Secure only the four insulated lands with small epoxy dots after verifying alignment. Avoid pressure on the XIAO. Keep the decks supported near their mating surfaces while connecting the harnesses. Avoid pulling on the short left lead.
+
+   * Plug both shoulders into local J2. Route left shoulder wires behind the middle screw head, then turn back to enter J2 straight. Plug both buses into the grip J1s and then into the carrier. Form the short left loop toward the outside wall, away from R3. The long bus passes next to the ADC socket under its board overhang. Keep it off the module face.
+   * Feed the five wires through the 8 mm slots, leaving the return loop in the right heel. Inspect for pinched insulation and confirm the seam closes by hand before fitting the four outer 8 mm screws. Keep the bus loose behind the rail. Lift the middle span clear of the saddle lips while sliding South home. Secure both tabs with 12 mm screws.
+   * Working from the rear, place pins 1, 3, 5 (3.3 V, SDA, INT) nearest the rail from the outer edge toward the screen. Nest pins 2 and 4 (SCL, GND) above them in the valleys. At each of the three saddles, bridge the lips with a strip of 6.35 mm insulating tape and fold the ends down the sides. Avoid covering speaker openings. Inspect for twist, pinching, taut wires and lifted plugs before docking.
+
 6. With both USB ends disconnected, install the 100 mm ribbon in the 4109 and 4108 adapters according to their contact markings. Verify VBUS, GND and data continuity plus isolation before applying power. Cover exposed backs with insulating tape. The modeled path spans 85.7 mm between exits. Check insertion depth at both ends and form broad bends with the remaining slack. If tight, use the [200 mm alternative](https://www.adafruit.com/product/3561) and secure a loose loop behind the left grip. Avoid folds and tension. Exercise the cable on a bench before relying on it for mobile use.
 7. With the Tab5 off, fit the NP-F550 and insert the USB-A adapter before lowering the tablet into the south channel. Keep the socket unloaded. The channels allow 12.8 thickness and 129 between end stops. Shim only against the outer frame as needed. Fit the top rail with the two 12 mm screws, then connect the USB-C end. Check access to buttons and vents. Support the tablet during docking and removal. Undock before changing the battery.
 

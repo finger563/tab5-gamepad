@@ -77,6 +77,11 @@ for d,n in [(1,'North'),(-1,'South')]:
             boolean(rail,box('button window',(center,43,-6),(w,13,10),body,1.8))
         boolean(rail,box('rear clearance',(battery_x,36,-14),(44,8.5,6),body,.6))
     else:
+        # Rear saddles for two layers of separated 26 AWG wires, tape across lips.
+        for gx in (-54,0,49):
+            boolean(rail,box('bed',(gx,-42.7,-15.1),(7,7.4,2.4),body,.28),'UNION')
+            for gy in (-46.4,-39):
+                boolean(rail,box('fence',(gx,gy,-18.45),(7,1.15,6.45),body,.22),'UNION')
         for dx in range(-9,10,3):
             boolean(rail,box('sound',(battery_x+dx,-43,-5.25),(1.9,12,7.6),body,.85))
     for k in (-1,1):
@@ -285,12 +290,6 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         b.data.objects.remove(part,do_unlink=True)
     export(tub);export(lid)
 # Flexible harness, approximate low-profile overmould
-def lead(name,points,r,color=black):
-    cu=b.data.curves.new(name,'CURVE');cu.dimensions='3D';cu.bevel_depth=r;cu.bevel_resolution=4
-    sp=cu.splines.new('BEZIER');sp.bezier_points.add(len(points)-1)
-    for p,co in zip(sp.bezier_points,points):
-        p.co=co;p.handle_left_type=p.handle_right_type='AUTO'
-    o=b.data.objects.new(name,cu);s.collection.objects.link(o);cu.materials.append(color)
 box('USB A 4109',(-74,15,-5.25),(20,17,5),black,.6)
 box('USB C 4108',(-118,45.3,-19.9),(17,17,3),black,.5)
 # Approximate FFC service bend, 10 mm wide. Width follows each end connector.
@@ -320,7 +319,7 @@ def ribbon():
     finish(o,o.name,black)
     o.modifiers.new('Film','SOLIDIFY').thickness=.18
 ribbon()
-# A5. Coordinates follow the switch-side KiCad datum, right board rotated 180 degrees.
+# A5.1. Coordinates follow the switch-side KiCad datum, right board rotated 180 degrees.
 blue=mat('ADC blue','126c97')
 gold=mat('Contact gold','eda341',.3,.35)
 before=set(s.objects)
@@ -359,22 +358,39 @@ header('left 5',-130.5,20,-8.5,5,True,-1)
 header('right 5',116.5,-30,-8.5,5,True,-1)
 header('left 3',-101,-27.5,-8.5,3,True,-1)
 header('right 3',87,17.5,-8.5,3,True,-1)
-colors=(orange,mint,gold,black)
-for i,col in enumerate((*colors,mat('Interrupt','ad72ef'))):
-    dx=4-2*i
-    v=-42.7+dx*.73
-    x=-100-dx*.69
-    lead('Bus '+['V33','SCL','SDA','GND','INT'][i],[(-108.92-dx,9.27,-17.4),(-108.92-dx,7,-13),
-        (x,1,-13),(x,-27,-18),(x+2,v,-19),(-92,v,-19),(-80,v,-19),(0,v,-19),(70,v,-19),
-        (84,v,-19),(107,v,-21),(116.5,v,-22),(116.5,-30-dx,-16.4)],.63,col)
-    lead('Local left',[(-124.16-dx,9.27,-17.4),(-124.16-dx,12,-13),
-        (-126.5,20+dx,-13.5),(-130.5,20+dx,-16.4)],.59,col)
+# A5.1 harness. Knots store world coordinates and cubic tangent handles in mm.
+paths=json.loads((root/'mechanical/paths.json').read_text())
+def wire(name,knots,color,start,end):
+    pairs=[(Vector(p),Vector(t)) for p,t in knots]
+    p,t=pairs[-1]
+    tip=Vector(end)
+    pairs.append((tip,(tip-p)/3))
+    if start:
+        p,t=pairs[0]
+        pairs.insert(0,(Vector(start),(p-Vector(start))/3))
+    cu=b.data.curves.new(name,'CURVE')
+    cu.dimensions='3D';cu.bevel_depth=.65;cu.bevel_resolution=3;cu.resolution_u=16
+    cu.use_fill_caps=True
+    sp=cu.splines.new('BEZIER');sp.bezier_points.add(len(pairs)-1)
+    for pt,(p,t) in zip(sp.bezier_points,pairs):
+        pt.handle_left_type=pt.handle_right_type='FREE'
+        pt.co=p;pt.handle_left=p-t;pt.handle_right=p+t
+    o=b.data.objects.new(name,cu);s.collection.objects.link(o);cu.materials.append(color)
+colors=(orange,mint,gold,black,mat('Interrupt','ad72ef'))
+for i,col in enumerate(colors):
+    d=i-2
+    left=paths[f'B{i}'];right=paths[f'C{i}']
+    _,y,z=left[-1][0]
+    trunk=[((x,y,z),(1,0,0)) for x in (-78,-58,54,69)]
+    wire('Bus '+['V33','SCL','SDA','GND','INT'][i],left+trunk+right,col,
+         (-108.92+2*d,9.27,-17.2),(116.5,-30+2*d,-16.5))
+    wire('Local left '+str(i+1),paths[f'L{i}'],col,
+         (-124.16+2*d,9.27,-17.2),(-130.5,20-2*d,-16.5))
 for i in range(3):
-    delta=2-i*2
-    lead('Local shoulder L',[(-118,35,-9.5+delta),(-112+delta,33.5,-13.7),
-        (-101+delta,24,-13),(-101+delta,-15,-11),(-101,-27.5+delta,-16.4)],.6,colors[3-i])
-    lead('Local shoulder R',[(104,35,-9.5+delta),(99,33.5,-14+delta),
-        (89,29,-17+delta),(87,22+delta,-22),(87,17.5-delta,-16.4)],.6,colors[3-i])
+    for side,key,x in [('L','S',-118),('R','R',104)]:
+        end=(-101,-25.5-2*i,-16.5) if side=='L' else (87,15.5+2*i,-16.5)
+        wire('Local shoulder '+side+str(i+1),paths[key+str(i)],colors[3-i],None,end)
+        cyl('Shoulder joint',(x,34.1,-6.96-2.54*i),.72,2.0,metal,.12,True)
 def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
 b.ops.object.camera_add(location=(100,-265,470));cam=s.camera=b.context.object;cam.data.type='ORTHO';cam.data.ortho_scale=360;cam.data.clip_end=2500
 aim(cam,(-7,-4,-6))

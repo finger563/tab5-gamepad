@@ -21,7 +21,7 @@ s.render.resolution_x=1600
 s.render.resolution_y=900
 s.render.resolution_percentage=100
 s.render.use_persistent_data=True
-s.cycles.samples=6
+s.cycles.samples=5
 s.render.image_settings.color_mode='RGBA'
 s.render.image_settings.compression=12
 s.render.filepath='//'+film+'/'
@@ -55,6 +55,7 @@ def classify(o):
         return 'screen' if z>.18 and n!='Camera' else 'tablet'
     if n.endswith(' tub'):return 'shell'
     if n.endswith(' deck') or n.startswith('Inlay'):return 'deck'
+    if n.startswith('Shoulder joint'):return 'switches'
     if n.startswith('Shoulder cap'):return 'caps'
     if n.startswith('Shoulder screw'):return 'bolts'
     if 'Shoulder' in n:return 'switches'
@@ -102,6 +103,17 @@ for y in (12,18):
 detail('tail',(-118,33.9,-19.9),(8.3,6,2.4),'Nickel',1.05)
 for tag,x,y,z in [('plug',-75,15,-2.74),('tail',-118,46,-18.39)]:
     detail(tag,(x,y,z),(5,1,.1),'Tangerine',.04)
+# Illustrate the three retaining strips, omitting their folded ends.
+for gx in (-54,0,49):
+    b.ops.mesh.primitive_cube_add(size=1,location=(gx,-42.7,-21.74))
+    strip=b.context.object
+    strip.name='Saddle tape'
+    strip.dimensions=(6.35,8.65,.13)
+    strip.data.materials.append(b.data.materials['Tangerine'])
+    if ('tape',0) not in groups:
+        groups['tape',0]=b.data.objects.new('tape',None)
+        s.collection.objects.link(groups['tape',0])
+    strip.parent=groups['tape',0]
 # Keep the flexible tail attached while the tablet slides the last 12 mm.
 ffc=b.data.objects['FFC USB 3560']
 # Transport the width along the centerline and distribute residual twist.
@@ -136,14 +148,21 @@ for wire in [o for o in s.objects if o.name.startswith(('Bus ','Local '))]:
     wire.shape_key_add(name='Rest')
     for tag in ('carrierplug','deckplug'):
         if wire.name.startswith('Local shoulder') and tag=='carrierplug':continue
-        key=wire.shape_key_add(name=tag)
+        key=wire.shape_key_add(name=tag,from_mix=False)
         key.slider_min=-1
         points=list(key.data)
         if tag=='deckplug':points.reverse()
-        for j,point in enumerate(points[:2]):
+        for j,point in enumerate(points[:5]):
             for co in (point.co,point.handle_left,point.handle_right):
-                co.z+=40 if j==0 else 32
+                co.z+=(40,40,30,15,4)[j]
         wire_keys.append((tag,key))
+    if wire.name.startswith('Bus '):
+        key=wire.shape_key_add(name='Clear saddle lips',from_mix=False)
+        for point in key.data:
+            if -78.1 < point.co.x < 69.1:
+                for co in (point.co,point.handle_left,point.handle_right):
+                    co.z-=7.5 if -60<point.co.x<60 else 0
+        wire_keys.append(('saddle',key))
 O=(0,0,0)
 H=(0,0,-4000)
 def up(z):return (0,0,z)
@@ -154,7 +173,7 @@ def rig(x,y,z,tilt,yaw,width):
     cam.data.ortho_scale=width
 def angle(t,y,w):return (-7,-10,-6,t,y,w)
 allparts={key:O for key,side in groups}
-base=dict.fromkeys('shell caps bolts switches cpu loom modules deckplug carrierplug deck boards keys mounts outer bottom lower'.split(),O)
+base=dict.fromkeys('shell caps bolts switches cpu loom modules deckplug carrierplug deck boards keys mounts outer bottom lower tape'.split(),O)
 seated=dict(base,tablet=O,plug=O,tail=along(12),film=O)
 closed=dict(seated,top=O,upper=O)
 ready=dict(base,top=O,upper=O)
@@ -179,6 +198,11 @@ def shot(seconds,title,description,start,end,parts,moves=None,spacing=0,bend=(0,
             pivot.location=Vector(xyz)+Vector((spacing*side,0,0))
             pivot.keyframe_insert('location',frame=frame+round((count-1)*t))
     for tag,key in wire_keys:
+        if tag=='saddle':
+            for t,v in [(0,1),(.62,1),(.94,0),(1,0)]:
+                key.value=v if title=='Attach the lower rail' else 0
+                key.keyframe_insert('value',frame=frame+round((count-1)*t))
+            continue
         path=(moves or {}).get(tag,[])
         fixed=parts.get(tag,O)
         for t,pos in [(0,path[0][1] if path else fixed),*path,(1,path[-1][1] if path else fixed)]:
@@ -221,17 +245,21 @@ if film=='assembly':
     shot(3.4,'Connect the carrier','Connect the short left lead to J1 and the long right lead to J2.',
          (-117,15,-10,31,-12,184),(-117,13,-14,12,0,162),open_case,
          {'carrierplug':move(up(14))})
-    shot(3.3,'Route the five wires','Seat 3.3 V, SCL, SDA, ground and INT in the open slots behind the lower rail.',
+    shot(4.0,'Dress the left harness','Loop J1 outward. Take the shoulder wires behind the middle screw. Check both plugs.',
+         (-117,2,-14,31,-9,164),(-117,0,-14,5,0,171),open_case)
+    shot(3.3,'Route the five wires','Use two layers in the slots. Leave slack at the right heel. Keep all five wires loose.',
          (-7,-21,-9,31,5,371),(-7,-24,-12,9,0,356),open_case)
     shot(3.1,'Close both grips','Allow a service loop at each plug. Keep wires clear of posts and screw holes.',
-         (-7,-6,9,51,5,406),(-7,-8,0,32,-7,417),dict(base,outer=H,lower=H,bottom=H),
-         {key:move(up(38)) for key in ('deck','boards','mounts','keys','modules','deckplug')})
+         (-7,-6,9,51,5,406),(-7,-8,0,32,-7,417),dict(base,outer=H,lower=H,bottom=H,tape=H),
+         {key:move(up(11)) for key in ('deck','boards','mounts','keys','modules','deckplug')})
     shot(2.4,'Fasten the outer corners','Install four M2.5 × 8 mm screws. Leave the inner holes free.',
-         angle(28,-9,436),angle(13,0,402),dict(base,lower=H,bottom=H),
+         angle(28,-9,436),angle(13,0,402),dict(base,lower=H,bottom=H,tape=H),
          {'outer':move(up(47))})
-    shot(2.9,'Attach the lower rail','Speaker slots face out. Fit two M2.5 × 12 mm screws through the tabs.',
-         (-7,-33,0,36,4,399),(-7,-25,0,22,-4,389),base,
+    shot(2.9,'Attach the lower rail','Hold wires clear of the guides. Slide the rail home. Fit two M2.5 × 12 mm screws.',
+         (-7,-33,0,36,4,399),(-7,-25,0,22,-4,389),dict(base,tape=H),
          {'bottom':[(.08,along(-39)),(.6,O)],'lower':[(.08,(0,-39,31)),(.6,up(31)),(.9,O)]})
+    shot(4.0,'Secure the bus','Seat 3 wires near the rail and 2 above. Tape across each saddle. Check for pinching.',
+         (0,-42,-18,156,-4,111),(0,-42,-18,139,4,78),base,{'tape':move(up(-9))})
 else:
     shot(2.5,'Release the upper rail','Power off the Tab5. Remove the two inner screws nearest the shoulders.',
          angle(26,12,427),(-7,12,2,33,0,403),ready,{'upper':move(O,up(40))})
@@ -291,6 +319,22 @@ if 'check' in args:
                 o=b.data.objects[n].evaluated_get(deps)
                 if o.matrix_world.translation.z < -500:continue
                 trees[n]=BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[p.vertices[:] for p in o.data.polygons])
+            # The cross-grip bundle moves away from the saddles until the rail is seated.
+            if title=='Attach the lower rail':
+                bus={}
+                for wire in s.objects:
+                    if not wire.name.startswith('Bus '):continue
+                    o=wire.evaluated_get(deps)
+                    mesh=o.to_mesh()
+                    bus[wire.name]=BVHTree.FromPolygons([o.matrix_world@v.co for v in mesh.vertices],
+                                                         [p.vertices[:] for p in mesh.polygons])
+                    o.to_mesh_clear()
+                assert len(bus)==5
+                for name,tree in bus.items():
+                    for n in ('South','Left tub','Right tub'):
+                        if tree.overlap(trees[n]):contacts.append((title,f,name,n))
+                for a,c in combinations(bus,2):
+                    if bus[a].overlap(bus[c]):contacts.append((title,f,a,c))
             for a,c in combinations(trees,2):
                 if {a,c}<={'Tab5','Power','Lock','NP-F550','USB A 4109'}:continue
                 if 'FFC' in c and a.startswith('USB'):continue

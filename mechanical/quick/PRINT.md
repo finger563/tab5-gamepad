@@ -1,4 +1,4 @@
-# Tab5 fit model · A3.1
+# Tab5 fit model · A5.1
 
 Start with the two thin **controls** prints. Rest them flat, 166 mm apart between the straight inside edges, with the left stick high and the right stick low. Check thumb reach before printing the deeper parts. Each stick moved 3 mm toward the screen and now sits on its grip centerline. The shaft-to-button-group distance is 32.4 mm.
 
@@ -19,4 +19,4 @@ For a full fit test use four M2.5 × 12 mm socket cap screws and a 2 mm hex key.
 3. Over a padded table, seat the powered-off Tab5 with its battery fitted and USB-A on your left. Fit North and gently snug the remaining two screws. Stop if the rails bow, the screen is under pressure or either tablet button is pressed. Support the tablet from below throughout the test. Remove North before undocking.
 4. Test alternating thumbs between the 15 mm stick caps and all four buttons while keeping your index fingers on the shoulders. Check little-finger support, wrist angle, battery clearance and rocking in the channels. Note any desired change in millimetres toward the screen, away from it, up or down.
 
-These grips have solid geometry for sparse slicing. They cannot take electronics. The shoulders, face buttons and thumb pads are fixed at rest height. This tests reach and fit only. It cannot validate stick sweep, button feel, final weight, wiring or retention under load. Reuse the rails if they fit well and are strong enough for the final build.
+These grips have solid geometry for sparse slicing. They cannot take electronics. The shoulders, face buttons and thumb pads are fixed at rest height. This tests reach and fit only. It cannot validate stick sweep, button feel, final weight, wiring or retention under load. The South rail includes the A5.1 cable saddles. Reuse both rails if they fit well and are strong enough for the final build. To check the wiring use [the PCB gauges](../gauges/FIT.md) and production shells instead.

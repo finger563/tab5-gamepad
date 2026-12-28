@@ -14,11 +14,11 @@ The videos start with populated boards and an installed battery. Harness routing
 
 **[Quick-print fit kit](https://finger563.github.io/tab5-gamepad/quick.zip)** · [Print instructions](mechanical/quick/PRINT.md) · Six pieces with fixed sticks and buttons. Start with the two faceplates to check thumb reach.
 
-**A5 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five main PCBs, four socketed modules, four removable harnesses and enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
+**A5.1 engineering prototype.** The [shopping list](BOM.md) covers two Adafruit 5628 sticks, fourteen B3F-1000 switches, five main PCBs, four socketed modules, four removable harnesses and enclosure hardware. Nothing has been fabricated or tested on a Tab5 yet. Check the control footprints, USB adapters, cable bends, rail clearances, port access and host power budget before ordering parts. The display shows a Blender mockup. The device firmware runs on the controller.
 
 ![Rear view with the battery in the side bay](renders/rear.png)
 
-**A5 wiring** — Build two copies of the same Grip PCB. Each has an Adafruit 5545 PCF8574 and 1083 ADS1015 on 0.1-inch sockets, local stick traces and its own shoulder plug. Bridge JP1 pins 1–2 on the left (0x20 / 0x48) and 2–3 on the right (0x21 / 0x49). Rotate the right board 180°. The 38.1 × 30.48 mm XIAO carrier feeds each J1 through five wires carrying 3.3 V, SCL, SDA, ground and shared active-low INT. Use the A5 electronics, firmware, left tub and left deck together. See the [hardware review](HARDWARE_REVIEW.md) for clearance estimates and test priorities.
+**A5.1 wiring** — Build two copies of the same Grip PCB. Each has an Adafruit 5545 PCF8574 and 1083 ADS1015 on 0.1-inch sockets, local stick traces and its own shoulder plug. Bridge JP1 pins 1–2 on the left (0x20 / 0x48) and 2–3 on the right (0x21 / 0x49). Rotate the right board 180°. The 38.1 × 30.48 mm XIAO carrier feeds each J1 through five wires carrying 3.3 V, SCL, SDA, ground and shared active-low INT. Keep A5 electronics and firmware. Print the A5.1 South rail and use separate 1.3 mm OD wires in the three new saddles. [Harness gauges](https://finger563.github.io/tab5-gamepad/gauges.zip) let you try the wiring in the production enclosure before ordering PCBs. See the [fit procedure](mechanical/gauges/FIT.md) and [measured paths](https://finger563.github.io/tab5-gamepad/harness.csv) before cutting leads. See the [hardware review](HARDWARE_REVIEW.md) for clearance estimates and test priorities.
 
 | Start here | Contents |
 | --- | --- |
@@ -60,13 +60,15 @@ Each main push regenerates the printed parts, Blender assembly and system render
 
 The [hardware workflow](.github/workflows/hardware.yml) plots the checked-in KiCad projects so edits in KiCad are preserved. Per board it exports Gerbers and separate drill files, IPC-D-356, a bare-board STEP, schematic and layer PDFs, component and placement CSVs, InteractiveHtmlBom and three PNG views. The placement reference is the part center or stick shaft, in mm using KiCad's drawing origin. CI compares the Grip mounting drills, module centers, stick shafts and PH connector positions against both Blender assemblies and checks video chapter names. Placement files include carrier R1 and R2 for reference only. Leave those positions empty. All assemblies are hand soldered. Inspect the 1:1 layers at actual size.
 
-To reproduce the site locally, check out [InteractiveHtmlBom v2.13.0](https://github.com/openscopeproject/InteractiveHtmlBom/tree/v2.13.0) into the ignored directory `build/ibom`. Run the Blender model generator first to export the assembly coordinates, then build both animation projects as shown below. Run `python electrical/publish.py` using KiCad 10's Python. Serve `build/site` or open its index.html. The site includes checksums and an offline archive.
+To reproduce the site locally, check out [InteractiveHtmlBom v2.13.0](https://github.com/openscopeproject/InteractiveHtmlBom/tree/v2.13.0) into the ignored directory `build/ibom`. Run the model and gauge generators, clearance checks and both animation builds below. Run `python electrical/publish.py` using KiCad 10's Python. Serve `build/site` or open its index.html. The site includes checksums and an offline archive.
 
 Use a fresh checkout or commit edits first. Both generators overwrite their outputs. The KiCad generator uses KiCad 10's bundled Python with pcbnew. Its custom router is specific to this layout. Check any changed layout in the editor.
 
 ```sh
 blender --background --python-exit-code 1 --python mechanical/build.py
+blender --background --python-exit-code 1 --python mechanical/gauges.py
 python mechanical/check.py
+blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/clearance.py
 blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/animate.py -- assembly check save
 blender -b mechanical/Tab5.blend --python-exit-code 1 -P mechanical/animate.py -- docking check save
 python electrical/build.py
@@ -75,7 +77,7 @@ python electrical/build.py Shoulder
 python electrical/fabricate.py
 ```
 
-Blender 5.3 and KiCad 10 were used for A5. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
+Blender 5.3 and KiCad 10 were used for A5.1. [Harness CI](mechanical/clearance.py) checks 16 paths against one another, the printed gauges, the two breakout stacks per grip, lug and screw geometry, estimated solder tails and the enclosure. It writes build/harness.csv. [The animation check](mechanical/animate.py) also tests the rail installation sweep. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and the footprints lack courtyards. The checks cannot validate pin functions, body interference or cable fit.
 
 ## Design references and license
 

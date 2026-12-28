@@ -9,6 +9,10 @@ assert len(parts)==6
 for rail in ['North.stl','South.stl']:
     assert (quick/rail).read_bytes()==(quick.parent/'print'/rail).read_bytes()
 files.extend(parts)
+gauges=quick.parent/'gauges'
+templates=sorted(gauges.glob('*.stl'))
+assert len(templates)==3
+files.extend(templates)
 for path in files:
     data=path.read_bytes()
     edges=collections.Counter()
@@ -31,6 +35,10 @@ for path in files:
     print(path.name,count,'triangles',bad,'bad directed edges',len(adj)-len(visited),'disconnected vertices')
     assert not bad and len(visited)==len(adj)
 
+    if path.parent==gauges:
+        assert abs(min(z for _,_,z in adj))<.001
+        target={'Grip':16.85,'Carrier':7.15,'Shoulder':2.4}[path.stem.split()[0]]
+        assert abs(max(z for _,_,z in adj)-target)<.001
     if path.parent==quick and ' ' in path.name:
         assert abs(min(z for x,y,z in adj))<.001
         left=path.name.startswith('Left')

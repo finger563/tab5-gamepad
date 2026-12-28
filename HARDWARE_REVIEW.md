@@ -1,4 +1,22 @@
-# A5 universal Grip
+# A5.1 pre-order review
+
+**Pass in the nominal assembled CAD model.** The original A5 left shoulder wires touched a screw and the left grip leads approached the wrong side of their plugs. A5.1 changes the harness, lower rail and assembly sequence. The A5 PCBs, sockets and connector locations remain usable. Before ordering a batch, dry-fit the [printed substitutes](mechanical/gauges/FIT.md) in the production shells. The smallest gaps are under half a millimetre.
+
+| Installed check | Result in mm |
+|---|---:|
+| Left U3 / U4 to shell, sampled | 4.46 / 3.86 |
+| Right U3 / U4 to shell, sampled | 3.86 / 3.86 |
+| Closest socket row to mounting screw | 2.22 |
+| Left U4 to conservative PH envelope | 3.93 |
+| Wire insulation to wire insulation | 0.45 |
+| Insulation to rigid part, left shoulder solder tail | 0.45 |
+| Smallest modeled centerline bend radius | 4.71 |
+
+The [automated check](mechanical/clearance.py) compares the 16 evaluated Blender wire surfaces against fixed obstacles and one another. It samples centerlines at intervals up to 0.12 mm, checks nonlocal self-approach, connector positions, axial exit segments and cubic curvature. It rejects sampled gaps at or below 0.25 mm, bends below 4 mm, or unintended intersections. The fixed-part model adds 1.2 mm Grip and 0.8 mm shoulder solder projections plus a 5.6 mm wide symmetric PH shroud envelope for the off-center pin row. The intended wire contacts at their own terminations are excluded locally. The [wire schedule](https://finger563.github.io/tab5-gamepad/harness.csv) reports exposed paths and sampled distances. Treat these as design checks, not guaranteed manufacturing tolerances.
+
+The shape keys lift the cross-grip bundle over the three South guides. The animation test checks all 70 installation frames against the rail, the two tubs and other bus conductors. The harness is schematic during plugging and deck closure. The checks do not simulate stiffness, compression, strain, tape creep, solder quality, print shrinkage or hand access. The assumed 4 mm bend threshold is an engineering target. Verify your particular wire tolerates the bends and its insulation fits the crimp. The backside of the carrier has only 1.2 mm to the shell floor off the mounting lands. Keep tails there within 0.8 mm and inspect for contact.
+
+## A5 universal Grip
 
 Both grips use one PCB design. This replaces the A4 left stick wiring, discrete carrier expander and 10-pin connector. The carrier shrinks from 38.10 × 55.88 to 38.10 × 30.48 mm, leaving room for the left module stack. The tradeoffs are two additional breakouts, more bus traffic and an address selection step. Use A5 firmware and hardware together.
 
@@ -12,7 +30,7 @@ Both grips use one PCB design. This replaces the A4 left stick wiring, discrete 
 
 ### Why the breakouts fit
 
-The button side only has 6.3 mm of headroom. Behind the Grip board, the flat inner floor is about 19.5 mm away. With 8.51 mm sockets, a 2.54 mm header spacer and a 4.6 mm module envelope, nominal clearance there is about 3.85 mm. The left deck now matches the A4 right mounting pattern. Two intermediate bosses moved from board coordinates (8,33) and (35,33) to (4,28) and (38,28). The grip contours, buttons, sticks and quick-print fit kit remain unchanged.
+The button side only has 6.3 mm of headroom. Behind the Grip board, the flat inner floor is about 19.5 mm away. With 8.51 mm sockets, a 2.54 mm header spacer and a 4.6 mm module envelope, nominal clearance there is about 3.85 mm. The left deck now matches the A4 right mounting pattern. Two intermediate bosses moved from board coordinates (8,33) and (35,33) to (4,28) and (38,28). The grip contours, buttons and sticks are unchanged. Both print kits include the new South rail.
 
 [Adafruit PCF8574 PCB](https://github.com/adafruit/Adafruit-PCF8574-PCB) and [ADS1015 QT PCB](https://github.com/adafruit/ADS1X15-Breakout-Board-PCBs) header locations inform the custom footprints. Both use 12.7 mm row spacing. Module centers are at (21,61.35) and (21,38.35) in mm from the unrotated board's top left, viewed from the switch side. These boards mount on the opposite face. Check the [pin map](ASSEMBLY.md) before fitting either module. The ADC sockets are symmetric and electrically sensitive to reversal.
 
@@ -25,7 +43,7 @@ The ESPP falling-edge callback posts a flag. On the next input iteration, the ta
 ### Check on the bench
 
 * With power off, confirm the five-wire link is straight through, the socket VIN marks align, and neither 3.3 V nor ground is swapped. The [PCF8574 A0 pin](https://learn.adafruit.com/adafruit-pcf8574/pinouts) and the [ADS1015 ADDR pin](https://learn.adafruit.com/adafruit-4-channel-adc-breakouts/pinouts) both follow JP1. Check each board separately to detect duplicate address settings.
-* Leave carrier R1 and R2 empty. Four nominal 10 kΩ pull-ups in parallel give roughly 2.5 kΩ per bus line. Scope both ends at 100 kHz with the 305 mm cable fitted. Check rise time, low voltage and intermittent reads while exercising the controls.
+* Leave carrier R1 and R2 empty. Four nominal 10 kΩ pull-ups in parallel give roughly 2.5 kΩ per bus line. Scope both ends at 100 kHz with the complete dressed harness fitted. Check rise time, low voltage and intermittent reads while exercising the controls.
 * The ADS1015 uses gain 1, nominal ±4.096 V full scale with a 3.3 V supply. The firmware normalizes 0–3300 mV into the existing calibration range. The [ADS1015 timing](https://www.ti.com/lit/ds/symlink/ads1015.pdf) allows overlapping single shots at 3300 SPS. The ESPP subclass splits start and read, disables ALERT and waits at least 400 µs from the configuration write. Four configuration writes and four register reads use 324 clocks, about 3.24 ms at 100 kHz. Two button reads add 0.36 ms. The nominal 4 ms budget leaves little time for driver overhead and scheduling. Measure the actual update interval and test diagonals and centering. Unplug only with power off.
 * Measure stack height, test socket retention and check for header tails under switches. The PH shells and flexible paths are estimates. Check bend clearance and slack with the real leads. The shoulder PCBs retain short, soldered leads due to their tight internal gap. The connectors at the other ends let the decks and shoulders separate.
 * Recheck battery-powered USB current with all four modules active. A successful CAD or firmware build does not establish physical fit or timing.

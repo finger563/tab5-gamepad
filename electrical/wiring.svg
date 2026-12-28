@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="550" viewBox="0 0 1200 550" role="img" aria-labelledby="title desc">
-<title id="title">Tab5 A5 internal harnesses</title>
+<title id="title">Tab5 A5.1 internal harnesses</title>
 <desc id="desc">Carrier J1 feeds the left grip. J2 feeds the right grip through a five-pin cable carrying 3.3 V, SCL, SDA, ground and INT. The left and right shoulders use three-pin pigtails.</desc>
 <style>
 text{font:19px 'Segoe UI',sans-serif;fill:#182232}
@@ -10,7 +10,7 @@ text{font:19px 'Segoe UI',sans-serif;fill:#182232}
 .pad{fill:#206767}
 </style>
 <rect width="1200" height="550" rx="18" fill="#edf2f1"/>
-<text x="40" y="47" class="name">Tab5 A5  /  Internal wiring</text>
+<text x="40" y="47" class="name">Tab5 A5.1  /  Internal wiring</text>
 <text x="1160" y="46" text-anchor="end">JST PH  ·  2 mm pitch  ·  Match numbered pads</text>
 <g class="block">
 <rect x="40" y="86" width="280" height="84" rx="10"/>
@@ -59,6 +59,6 @@ text{font:19px 'Segoe UI',sans-serif;fill:#182232}
 <text x="600" y="417">4 · GND</text>
 <path class="wire" stroke="#8558a5" d="M320 444H460V241 M880 444H740V241"/>
 <text x="600" y="451">5 · INT</text>
-<text x="600" y="526">Route the long J2 cable behind the lower rail. Match pad numbers at both ends.</text>
+<text x="600" y="526">South guides · V33 / SDA / INT against rail · SCL / GND above · tape over all three guides</text>
 </g>
 </svg>

@@ -74,6 +74,13 @@ quick = root/'mechanical/quick'
 mockup = list(quick.glob('*.stl'))
 assert len(mockup)==6 and (quick/'PRINT.md').is_file()
 archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
+gauges=root/'mechanical/gauges'
+assert len(list(gauges.glob('*.stl')))==3
+archive(site/'gauges.zip',list(gauges.glob('*.stl'))+[gauges/'FIT.md'],gauges)
+shutil.copyfile(root/'build/harness.csv',site/'harness.csv')
+shutil.copyfile(root/'build/harness.svg',site/'harness.svg')
+with (site/'harness.csv').open(newline='') as f:
+    assert len(list(csv.DictReader(f)))==16
 for film in ('assembly','docking'):
     shots=json.loads((root/'build'/film/'shots.json').read_text(encoding='utf8'))
     cues=(root/'renders'/f'{film}.vtt').read_text(encoding='utf8').strip().split('\n\n')
