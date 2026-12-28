@@ -1,6 +1,6 @@
-# A5.4 shopping list · one Tab5 gamepad
+# A5.5 shopping list · one Tab5 gamepad
 
-US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.4 tubs with their A5.4 decks. Keep the A5.2 carrier. The A5 Grip boards, A3 shoulders and A5.1 South rail still fit.
+US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.4 tubs with new A5.5 decks, North rail and latch parts. Keep the A5.2 carrier. The A5 Grip boards, A3 shoulders and A5.1 South rail still fit.
 
 ## Electronics
 
@@ -60,10 +60,12 @@ Print in PETG or upload the linked files to [JLC3DP](https://jlc3dp.com/3d-print
 |---:|---|---|
 | 1 each | [Left tub](mechanical/print/Left%20tub.stl) · [Right tub](mechanical/print/Right%20tub.stl) | Lower shells with shoulder guides and nine Grip support ledges each |
 | 1 each | [Left deck](mechanical/print/Left%20deck.stl) · [Right deck](mechanical/print/Right%20deck.stl) | Faceplates with six Grip locator pins and two shoulder capture ribs each |
-| 1 each | [South](mechanical/print/South.stl) · [North](mechanical/print/North.stl) | Two removable retention rails. Print the A5.1 South rail with three wire saddles |
+| 1 each | [South](mechanical/print/South.stl) · [North](mechanical/print/North.stl) | Fixed A5.1 South with three wire saddles and sliding A5.5 North |
+| 2 each | [Dovetail](mechanical/print/Dovetail.stl) · [Latch button](mechanical/print/Latch%20button.stl) | Print identical pairs without mirroring. Use a contrasting button color to see engagement |
+| 2 | [Lee Spring LC 016A 01 S · order stainless LC016A01S](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) | One per button. Ground ends, 3.05 mm OD, 0.41 mm wire, 6.35 mm free length, 2.90 mm solid height, 2.56 N/mm |
 | 14 | [Plunger](mechanical/print/Plunger.stl) | 10 face, 4 shoulder. Print at least two extra to check fit. Legends are optional paint |
 | 4 | [M2.5 × 8 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Outer deck screws |
-| 4 | [M2.5 × 12 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Two per rail through the inner deck mounts |
+| 4 | [M2.5 × 12 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Two through South and one through each fixed dovetail. Leave installed when docking |
 | 3 | [Accu SSCF-M2-4-A2](https://www.accu.co.uk/metric-cap-head-screws/3790-SSCF-M2-4-A2) | Carrier only, M2 × 0.4 × 4 mm socket caps, 1.5 mm hex. No washers |
 
 **11 screws total.** Each Grip PCB and Shoulder PCB is captured by the enclosure. Omit all M2.5 × 6 screws. The two M2.5 links use the same length selector. Choose A2 stainless socket caps with 0.45 mm pitch. Tap the printed pilots before fitting. No nuts or heat-set inserts are used.

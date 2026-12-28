@@ -66,7 +66,79 @@ def rounded(n,x,y,z,w,h,t,r,a):
 def soften(o,r):
     mod=o.modifiers.new('Edge radius','BEVEL');mod.width=r;mod.segments=6;mod.limit_method='ANGLE'
     apply(o,mod)
-# A3. Four mechanical tabs and open side windows, no structural glue joints.
+# A5.5 permanent keys. The top two case screws never come out for docking.
+def profile_solid(name,section,lo,hi,axis,material):
+    # Sweep an ordered, planar XZ or YZ polygon.
+    verts=[(a,d,z) if axis=='Y' else (d,a,z) for d in (lo,hi) for a,z in section]
+    count=len(section)
+    faces=[tuple(range(count)),tuple(reversed(range(count,2*count)))]
+    for i in range(count):
+        j=(i+1)%count
+        faces.append((j,i,i+count,j+count))
+    mesh=b.data.meshes.new(name)
+    mesh.from_pydata(verts,[],faces);mesh.update()
+    bm=bmesh.new();bm.from_mesh(mesh)
+    if bm.calc_volume(signed=True)<0:bm.faces.ensure_lookup_table();bmesh.ops.reverse_faces(bm,faces=list(bm.faces))
+    bm.to_mesh(mesh);bm.free()
+    o=b.data.objects.new(name,mesh);s.collection.objects.link(o)
+    return finish(o,name,material)
+def key_shape(x,slot=False):
+    levels=[(-.5,5.2),(3.3,5.2),(7.1,7.05),(8.7,7.05)] if slot else [(2,4.8),(3.4,4.8),(7.2,6.6),(8.4,6.6)]
+    section=[(x+r,z) for z,r in levels]+[(x-r,z) for z,r in reversed(levels)]
+    return profile_solid('Socket cut' if slot else 'Dovetail',section,20 if slot else 21.8,43.35 if slot else 43,'Y',face)
+def coil(x):
+    # LC016A01S. End turns close up at the seats. Morph the pitch only.
+    N=336
+    def helix(t,L):
+        a=2*m.pi*t
+        z=.205+.41*min(1,t)+max(0,min(1,(t-1)/4.99))*(L-1.23)+.41*max(0,t-5.99)
+        return Vector((1.32*m.cos(a),1.32*m.sin(a),z))
+    coords=[];faces=[]
+    for i in range(N+1):
+        t=i*6.99/N
+        for j in range(10):
+            a=j*m.pi/5
+            offset=Vector((m.cos(2*m.pi*t)*m.cos(a),m.sin(2*m.pi*t)*m.cos(a),m.sin(a)))*.205
+            coords.append(helix(t,5.5)+offset)
+            if i:
+                u=(i-1)*10+j;v=(i-1)*10+(j+1)%10
+                faces.append((u,u+10,v+10,v))
+    mesh=b.data.meshes.new('LC016A01S')
+    mesh.from_pydata(coords,[],faces);mesh.update()
+    o=b.data.objects.new('Latch spring',mesh);s.collection.objects.link(o)
+    o.location=(x,30,.25)
+    finish(o,'Latch spring',metal)
+    o.shape_key_add(name='Basis')
+    for name,L in [('Released',3.5),('Free',6.35)]:
+        key=o.shape_key_add(name=name,from_mix=False)
+        key.value=0
+        for i,v in enumerate(key.data):
+            t=(i//10)*6.99/N
+            v.co.z+=helix(t,L).z-helix(t,5.5).z
+def latch(rail,x):
+    # Ramped mouth cams the nose down on entry. Flat reverse shoulder locks.
+    shell=box('Receiver',(x,33.5,6.5),(18.8,25,8.3),body,.65)
+    boolean(rail,shell,'UNION')
+    boolean(rail,box('Ramp hood',(x,23.3,10.8),(10.6,4.6,2.8),body,.55),'UNION')
+    boolean(rail,key_shape(x,True))
+    boolean(rail,profile_solid('Entry ramp',[(20,8),(26,8),(26,8.7),(21,11),(20,11.46)],x-3.7,x+3.7,'X',body))
+    boolean(rail,cyl('Lock opening',(x,30,10.5),3.1,5))
+    b.ops.mesh.primitive_cone_add(vertices=64,radius1=3.1,radius2=7.5,depth=1.2,location=(x,30,10.8))
+    boolean(rail,b.context.object)
+    shoe=key_shape(x)
+    boolean(shoe,cyl('Datum stud',(x,24.1,1.6),1.55,1.6,face),'UNION')
+    boolean(shoe,cyl('Button well',(x,30,4),3.75,6))
+    boolean(shoe,cyl('Guide',(x,30,7.5),2.85,4))
+    boolean(shoe,cyl('Case clearance',(x,39,5),1.5,10))
+    boolean(shoe,cyl('Head clearance',(x,39,6.85),2.65,6))
+    button=cyl('Latch button',(x,30,5.5),3.45,3,orange,.12)
+    boolean(button,cyl('Nose',(x,30,8.45),2.6,3.5,orange,.16),'UNION')
+    boolean(button,cyl('Spring cup',(x,30,4.25),1.85,3))
+    coil(x)
+    if x<0:
+        for o in (shoe,button):
+            export(o);export(o,quick)
+
 battery_x=36.3
 for d,n in [(1,'North'),(-1,'South')]:
     rail=box(n,(-7,d*42,-6),(165.4,8,17),body,.82)
@@ -90,6 +162,9 @@ for d,n in [(1,'North'),(-1,'South')]:
         bolt=k*(82 if d==1 else 85)+shift
         y=39 if d==1 else -51
         boolean(rail,box('root',(k*72+shift,d*40,1.7),(6.3,9,5),body,.45),'UNION')
+        if d==1:
+            latch(rail,bolt)
+            continue
         lug=rounded('lug',k*(78 if d==1 else 79.5)+shift,39 if d==1 else -47,4.30,
                     18 if d==1 else 21,10 if d==1 else 17,4.6,4.5,body)
         soften(lug,.75)
@@ -206,6 +281,10 @@ for k,n in [(-1,'Left'),(1,'Right')]:
         if not outer:
             boolean(palm,cyl('rail pilot',(u,dy,-6),1.06,12))
             boolean(dummy,cyl('rail clearance',(u,dy,0),1.5,9))
+        if not outer and dy>0:
+            for cover in (lid,dummy):
+                boolean(cover,cyl('Spring seat',(u,30,1.625),1.85,2.75))
+                boolean(cover,cyl('Key seat',(u,24.1,1.8),1.8,2.4))
         seat=-.65 if outer else 3.85
         cyl('M2.5',(u,dy,seat+1.25),2.25,2.5,black,.4)
         box('Drive',(u,dy,seat+2.51),(2.3,.5,.06),face)
@@ -564,10 +643,13 @@ for o in s.objects:
         o.location.y+=23
         o.location.z+=26
     if o.type=='CURVE' or o.name.startswith(('FFC','USB A')):o.hide_render=True
-    if abs(o.location.x)<76:
+    if abs(o.location.x)<76 and not o.name.startswith('Dovetail'):
         if o.name.startswith('USB A'):o.hide_render=True
         continue
-    if o.name.startswith('Carrier M2'):o.location.z+=20
+    if o.name.startswith('Latch spring'):o.location.z+=39
+    elif o.name.startswith('Latch button'):o.location.z+=44
+    elif o.name.startswith('Dovetail'):o.location.z+=49
+    elif o.name.startswith('Carrier M2'):o.location.z+=20
     elif o.name.startswith(('Selector','Module ','Socket row','Grip filter','Grip RN','PH right','PH left')):o.location.z+=10
     elif o.name.startswith('Plug '):o.hide_render=True
     elif 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39

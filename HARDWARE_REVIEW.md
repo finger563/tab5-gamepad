@@ -1,6 +1,19 @@
-# A5.4 pre-order review
+# A5.5 pre-order review
 
-**CAD checks passed. Physical validation is still open.** Use both A5.4 tubs and decks with the A5.2 carrier. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+**CAD checks passed. Physical validation is still open.** Use A5.4 tubs and A5.5 decks with the A5.2 carrier. The A5 universal Grip and A3 Shoulder boards remain compatible. Try the [printed substitutes](mechanical/gauges/FIT.md) and the actual jumpers before ordering a batch. The smallest gaps are under half a millimetre.
+
+## A5.5 sliding North rail
+
+The two upper M2.5 × 12 screws now secure keyed dovetails to the grips. The undercuts resist lift. The closed ends stop insertion and each button independently blocks withdrawal. The nominal roof gap is 0.30 mm. Each Ø5.2 mm nose runs in a Ø5.7 mm guide, enters a Ø6.2 mm hole and sits 0.45 mm below the rail surface. A 2.0 mm stroke takes the nose from 1.50 mm engagement to 0.50 mm clear.
+
+| Per [LC016A01S spring](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) | Installed length | Above nominal solid | Force | Spring tolerance range |
+|---|---:|---:|---:|---:|
+| Locked | 5.50 mm | 2.60 mm | 2.18 N | 0.90–3.69 N |
+| Fully pressed | 3.50 mm | 0.60 mm | 7.30 N | 5.50–9.33 N |
+
+Force equals rate times compression. The [CSV](https://finger563.github.io/tab5-gamepad/latches.csv) combines the extremes of free length (6.35 ± 0.46 mm) and rate (2.56 ± 0.26 N/mm) at nominal seat positions. A 3.13 mm maximum OD leaves 0.285 mm radial clearance in the 3.70 mm cups. These values exclude print error, friction and spring bow. They do not predict pull-out strength. The worst independent combination gives 9.33 N, just above the catalog’s nominal 9.27 N at solid height. The catalog figure describes a nominal spring at full compression, not a cycle-life rating. For the prototype, select springs near nominal free length and check the actual printed seats. At 6.35 mm free length and 3.40 mm installed, even the high rate predicts 8.32 N. Verify the stroke ends on the flange before coil bind.
+
+[CI](mechanical/latch_check.py) samples 261 offsets over 26 mm for insertion and release, checks both stops, individual catches, spring lengths and seats, and tests the [single-latch sample](mechanical/gauges/FIT.md). The ramp motion is prescribed. Print the sample first, then exercise the assembled pair with a dummy load over padding. Check independent return, one-sided release, twisting and repeated cycles. Reject binding, cracking or a catch that slips. Wear, fatigue, accidental release and drop resistance remain untested.
 
 ### Screwless Grip boards
 
@@ -127,7 +140,7 @@ I incorrectly centered the battery in A2. The [M5Stack housing mesh](https://git
 
 The reference body uses [M5Stack dimensions](https://docs.m5stack.com/en/core/Tab5). The modeled battery is 38.4 × 70.8 × 20.7 mm at (+36.3, +2.4, −16.35) mm from glass center, with 6 mm recessed. Treat the pack envelope, vertical offset and latch travel as estimates. The north rail has a relief behind the pack and openings for the latch and power button. Undock to swap batteries. Check SD and tripod access if needed.
 
-Both rails now screw to the grips. The south rail no longer relies on adhesive. The channels allow 0.8 mm total thickness clearance and 1 mm total end play for the nominal 128 × 80 × 12 mm body. Shim against the frame if needed. Print tolerances, retention force and thread life remain unmeasured.
+A5.5 replaces the original screw-on North rail with a sliding latch assembly. The south rail no longer relies on adhesive. The channels allow 0.8 mm total thickness clearance and 1 mm total end play for the nominal 128 × 80 × 12 mm body. Shim against the frame if needed. Print tolerances, retention force and thread life remain unmeasured.
 
 ## Electrical findings
 

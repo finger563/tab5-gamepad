@@ -2,16 +2,16 @@
 import collections, struct, math
 from pathlib import Path
 files=sorted(Path(__file__).with_name('print').glob('*.stl'))
-assert len(files)==7
+assert len(files)==9
 quick=Path(__file__).with_name('quick')
 parts=sorted(quick.glob('*.stl'))
-assert len(parts)==6
-for rail in ['North.stl','South.stl']:
+assert len(parts)==8
+for rail in ['North.stl','South.stl','Dovetail.stl','Latch button.stl']:
     assert (quick/rail).read_bytes()==(quick.parent/'print'/rail).read_bytes()
 files.extend(parts)
 gauges=quick.parent/'gauges'
 templates=sorted(gauges.glob('*.stl'))
-assert len(templates)==5
+assert len(templates)==7
 files.extend(templates)
 for path in files:
     data=path.read_bytes()
@@ -37,9 +37,9 @@ for path in files:
 
     if path.parent==gauges:
         assert abs(min(z for _,_,z in adj))<.001
-        target={'Grip':16.85,'Carrier':7.15,'Shoulder':2.4,'Guide':16.55,'Capture':5.3}[path.stem.split()[0]]
+        target={'Grip':16.85,'Carrier':7.15,'Shoulder':2.4,'Guide':16.55,'Capture':5.3,'Latch':12,'Receiver':9.84}[path.stem.split()[0]]
         assert abs(max(z for _,_,z in adj)-target)<.001
-    if path.parent==quick and ' ' in path.name:
+    if path.parent==quick and path.name.startswith(('Left ','Right ')):
         assert abs(min(z for x,y,z in adj))<.001
         left=path.name.startswith('Left')
         shaft=-118 if left else 104

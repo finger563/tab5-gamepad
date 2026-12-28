@@ -37,9 +37,10 @@ jobs:
           python mechanical/build.py
           python mechanical/gauges.py
           python mechanical/check.py
-      - name: Check Grip flex, screwless capture, harness and rail installation
+      - name: Check latches, Grip flex, screwless capture, harness and rail installation
         run: |
           python mechanical/clearance.py
+          python mechanical/latch_check.py
           OPENBLAS_NUM_THREADS=1 python mechanical/flex.py
           for sample in short long inset; do
             python mechanical/clearance.py -- "$sample"

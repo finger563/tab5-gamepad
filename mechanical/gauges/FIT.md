@@ -1,4 +1,17 @@
-# A5.4 screwless board and harness fit tests
+# A5.5 latch, board and harness fit tests
+
+## Test one latch
+
+[Download the four-part latch kit](https://finger563.github.io/tab5-gamepad/latch-fit.zip). The receiver and base reproduce the right grip. Both sides use identical dovetails and buttons. Use one [Lee Spring LC016A01S](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) and one M2.5 × 12 mm socket cap screw.
+
+1. Print one each of Latch base, Receiver sample, Dovetail and Latch button in PETG at 100%, 0.16 mm layers and four walls. Put the base flat on its bottom. Stand the receiver on its closed end so the track prints vertically, mouth up. Use this orientation for North as well. Put the broad dovetail crown down. Print the button cup down, bridging its small opening. Clear all bores, tracks and the ramp of strings and first-layer bulges.
+2. Tap the base pilot M2.5 × 0.45. Test the dovetail without spring or button first. Seat the stud in the small recess and tighten the screw gently. Slide the receiver on from the screw end toward the stud. Check that it runs to the stop and resists lifting off.
+3. Remove the block. Seat the spring in the larger well, place the button cup down on top and guide the block over the nose. Hold the block flat while refitting the screw. Check 2 mm of smooth button travel and positive return.
+4. Slide the receiver on again. The nose should pop into its hole and block withdrawal. Press the nose down, slide back toward the screw and repeat. Check fingertip access and force before printing the full pair. If it binds, inspect the guide, ramp and spring seating. Keep the locking edge square. Support the block when disassembling so the spring stays contained.
+
+Measure free length before assembly. For the first build, select springs near 6.35 mm and compare their return and feel side by side. Check the seated length by adding the two cup depths and the gap between the button flange and base. With the button against its stop the gap is zero, leaving 3.50 mm nominal. Require at least 3.40 mm on the print and check for a smooth stroke without coil bind. If the button feels unusually stiff or fails to return, stop and inspect the seats and guide.
+
+The single sample checks local fit. Test both sides together with a dummy tablet before trusting a device to the rail.
 
 ## Small shoulder test
 
@@ -13,7 +26,7 @@
 
 ## Grip board fit
 
-Use the A5.4 decks and tubs together. Check gauge thickness at the bare edges with calipers. The nominal PCB thickness is **1.2 mm**. Six deck posts set the front plane. Nine ledges per tub set the rear plane. The ledges have zero nominal gap to the PCB. Check the actual board again after fabrication.
+Use the A5.5 decks and A5.4 tubs together. Check gauge thickness at the bare edges with calipers. The nominal PCB thickness is **1.2 mm**. Six deck posts set the front plane. Nine ledges per tub set the rear plane. The ledges have zero nominal gap to the PCB. Check the actual board again after fabrication.
 
 1. Slip the board over the six smooth pins. Hold it against the deck and close the tub without wiring. Look for rocking, a seam that needs force, or a bowed board. Correct support residue and high spots first.
 2. To find a low ledge, use a narrow strip of thin paper as a feeler on one ledge at a time. Close gently and compare drag at the other ledges. Alternatively check contact with a small removable witness mark on a dummy board. Verify all seats, including the two beside each stick. Recheck after the normal case and rail fasteners are fitted.

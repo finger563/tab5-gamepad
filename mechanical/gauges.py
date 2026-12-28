@@ -1,4 +1,4 @@
-"""A5.4 passive harness gauges, in mm. Run in Blender background mode or bpy."""
+"""A5.5 harness and latch gauges, in mm. Run in Blender background mode or bpy."""
 from pathlib import Path
 import bpy as b
 import bmesh
@@ -95,3 +95,23 @@ for part in dst.objects:
         part.rotation_euler.x=math.pi
     b.context.view_layer.update()
     export('Capture deck' if deck else 'Guide section')
+
+# One working latch. Crop the actual cover and receiver. Give the test
+# cover an integral threaded base so the sample needs no Grip tub.
+with b.data.libraries.load(str(root/'Tab5.blend')) as (_,dst):
+    dst.objects=['Right deck','North']
+for part in dst.objects:
+    b.context.scene.collection.objects.link(part)
+    b.context.view_layer.update()
+    deck=part.name.startswith('Right deck')
+    if deck:
+        boolean(part,block(83,32,1.3,13,26,3.4),'INTERSECT')
+        boolean(part,block(82,32,-5.15,11,25,9.7),'UNION')
+        b.ops.mesh.primitive_cylinder_add(vertices=64,radius=1.06,depth=13,location=(82,39,-4))
+        boolean(part,b.context.object,'DIFFERENCE')
+        part.location.x-=82;part.location.y-=32;part.location.z+=10
+    else:
+        boolean(part,block(82.2,33.5,7.36,19.1,26,10),'INTERSECT')
+        part.location.x-=82;part.location.y-=32;part.location.z-=2.36
+    b.context.view_layer.update()
+    export('Latch base' if deck else 'Receiver sample')

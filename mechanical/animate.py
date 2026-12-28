@@ -39,6 +39,9 @@ if 'gpu' in args:
 def classify(o):
     n=o.name
     x,y,z=o.location
+    if n.startswith('Dovetail'):return 'shoe'
+    if n.startswith('Latch spring'):return 'spring'
+    if n.startswith('Latch button'):return 'catch'
     if n.startswith(('North','South','Edge stripe')):return 'top' if y>0 else 'bottom'
     if n.startswith(('M2.','Drive')):
         return 'outer' if abs(x+7)>110 else ('upper' if y>0 else 'lower')
@@ -173,6 +176,8 @@ def rig(x,y,z,tilt,yaw,width):
 def angle(t,y,w):return (-7,-10,-6,t,y,w)
 allparts={key:O for key,side in groups}
 base=dict.fromkeys('shell caps switches cpu retention loom modules deckplug carrierplug deck boards keys outer bottom lower tape'.split(),O)
+unlatched=base.copy()
+base.update(shoe=O,spring=O,upper=O,catch=O)
 seated=dict(base,tablet=O,plug=O,tail=along(12),film=O)
 closed=dict(seated,top=O,upper=O)
 ready=dict(base,top=O,upper=O)
@@ -196,6 +201,14 @@ def shot(seconds,title,description,start,end,parts,moves=None,spacing=0,bend=(0,
         for t,xyz in [(0,path[0][1] if path else fixed),*path,(1,path[-1][1] if path else fixed)]:
             pivot.location=Vector(xyz)+Vector((spacing*side,0,0))
             pivot.keyframe_insert('location',frame=frame+round((count-1)*t))
+    for spring in [o for o in s.objects if o.name.startswith('Latch spring')]:
+        free=spring.data.shape_keys.key_blocks['Free']
+        pressed=spring.data.shape_keys.key_blocks['Released']
+        path=(moves or {}).get('catch',[])
+        for t,pos in [(0,path[0][1] if path else O),*path,(1,path[-1][1] if path else O)]:
+            free.value=1 if title in ('Seat both springs','Load the buttons') else max(0,min(1,pos[2]/.85))
+            pressed.value=max(0,min(1,-pos[2]/2))
+            for key in (free,pressed):key.keyframe_insert('value',frame=frame+round((count-1)*t))
     for tag,key in wire_keys:
         if tag=='saddle':
             for t,v in [(0,1),(.62,1),(.94,0),(1,0)]:
@@ -259,21 +272,35 @@ if film=='assembly':
     shot(3.2,'Inspect the rear supports','Nine ledges support each Grip PCB. Clear all wiring and check the stick supports.',
          (-118,-5,-7,20,-9,170),(-118,-4,-8,4,3,166),open_case)
     shot(3.6,'Close both grips','Hold the boards on their pins. Align the shoulder tabs. Close both seams by hand.',
-         (-7,-6,9,51,5,406),(-7,-8,0,32,-7,417),dict(base,outer=H,lower=H,bottom=H,tape=H),
+         (-7,-6,9,51,5,406),(-7,-8,0,32,-7,417),dict(unlatched,outer=H,lower=H,bottom=H,tape=H),
          {key:move(up(11)) for key in ('deck','boards','keys','modules','deckplug')})
     shot(2.4,'Fasten the outer corners','Install four M2.5 × 8 mm screws. Leave the inner holes free.',
-         angle(28,-9,436),angle(13,0,402),dict(base,lower=H,bottom=H,tape=H),
+         angle(28,-9,436),angle(13,0,402),dict(unlatched,lower=H,bottom=H,tape=H),
          {'outer':move(up(47))})
+    bare=dict(unlatched,bottom=H,lower=H,tape=H)
+    shot(2.8,'Seat both springs','Fit one LC016A01S into each deep round pocket. Keep the grips face up.',
+         (-96,30,6,39,17,87),(-96,30,3,25,8,62),bare,{'spring':move(up(16))})
+    shot(2.6,'Load the buttons','Cup down over the spring. Keep the orange nose facing up.',
+         (-96,30,6,36,10,77),(-96,30,6,24,4,62),dict(bare,spring=O),
+         {'catch':move(up(15),up(.85))})
+    shot(3.2,'Fit the dovetails','Seat each locating stud in the small recess. Hold the blocks down against the springs.',
+         (-96,31,9,33,-12,90),(-96,32,4,19,6,70),dict(bare,spring=O),
+         {'shoe':[(.1,up(19)),(.64,up(.85)),(.85,O)],'catch':[(.64,up(.85)),(.85,O)]})
+    shot(3.3,'Secure the fixed blocks','One M2.5 × 12 mm screw per block. Leave these installed when removing the tablet.',
+         (-96,33,9,27,7,105),(-96,34,4,12,0,78),dict(bare,spring=O,shoe=O,catch=O),
+         {'upper':move(up(21))})
     shot(2.9,'Attach the lower rail','Hold wires clear of the guides. Slide the rail home. Fit two M2.5 × 12 mm screws.',
          (-7,-33,0,36,4,399),(-7,-25,0,22,-4,389),dict(base,tape=H),
          {'bottom':[(.08,along(-39)),(.6,O)],'lower':[(.08,(0,-39,31)),(.6,up(31)),(.9,O)]})
     shot(4.0,'Secure the bus','Seat 3 wires near the rail and 2 above. Tape across each saddle. Check for pinching.',
          (0,-42,-18,156,-4,111),(0,-42,-18,139,4,78),base,{'tape':move(up(-9))})
 else:
-    shot(2.5,'Release the upper rail','Power off the Tab5. Remove the two inner screws nearest the shoulders.',
-         angle(26,12,427),(-7,12,2,33,0,403),ready,{'upper':move(O,up(40))})
-    shot(2.1,'Slide the rail away','Support the grips on a flat surface. Leave the lower rail attached.',
-         (-7,3,0,22,-6,415),(-7,21,0,9,1,446),dict(base,top=O),{'top':move(O,along(70))})
+    shot(3.1,'Press both releases','Power off and unplug USB-C. Press both orange buttons below the slot roof.',
+         (-7,29,7,28,2,310),(-96,30,7,19,0,79),ready,{'catch':move(O,up(-2))})
+    shot(3.4,'Slide the rail away','Slide toward the shoulders. Let go once clear. Leave both dovetails in place.',
+         (-7,29,5,25,0,315),(-7,23,0,12,0,397),ready,
+         {'top':[(.1,O),(.55,along(13)),(.92,along(48))],
+          'catch':[(.55,up(-2)),(.65,O)]})
 
 # Insertion. Both adapters travel together until the last part of the slide.
 raised=(0,12,46)
@@ -288,10 +315,14 @@ shot(2.7,'Lower the Tab5','Keep the battery toward the back and leave the USB-C 
 shot(2.6,'Seat the lower edge','Slide the frame into the channel. Check that the USB plug carries no load.',
      (-7,-4,0,19,-8,391),(-7,-5,0,9,0,380),seated,
      {key:move(along(12)) for key in ('tablet','plug','film')},bend=(0,1))
-shot(2.6,'Refit the upper rail','Slide the channel over the frame. Align the power and lock openings.',
-     (-7,15,0,22,6,429),(-7,5,0,13,-4,405),seated,{'top':move(along(48))},bend=(1,1))
-shot(2.5,'Secure both tabs','Gently snug the two M2.5 × 12 mm screws. Check that the frame stays flat.',
-     (-7,8,7,46,-8,400),(-7,2,2,27,2,398),closed,{'upper':move(up(40))},bend=(1,1))
+shot(3.1,'Refit the upper rail','Start both channels together. Slide the rail onto the dovetails without twisting.',
+     (-7,31,5,24,2,368),(-7,32,6,18,0,290),seated,{'top':move(along(48),along(13))},bend=(1,1))
+shot(3.2,'Engage the latches','Slide to the stops. The entry ramps depress the buttons until the holes line up.',
+     (-96,36,7,34,-16,95),(-96,32,5,14,-4,77),seated,
+     {'top':[(.08,along(13)),(.26,along(10.1)),(.52,along(6.5)),(.8,O)],
+      'catch':[(.26,O),(.52,up(-1.65)),(.8,up(-1.65)),(.9,O)]},bend=(1,1))
+shot(2.5,'Verify both locks','Both orange buttons must rise. Tug the rail gently before lifting the controller.',
+     (-7,29,4,13,0,256),(-7,10,4,22,0,375),closed,bend=(1,1))
 shot(2.9,'Connect USB-C','Plug into the left grip. Leave slack in the ribbon and check for pinching.',
      (-104,40,-15,-119,-9,154),(-104,43,-16,-138,4,158),closed,
      {'tail':move(along(12))},bend=(1,0))
@@ -300,7 +331,7 @@ shot(2.7,'Check the battery bay','Confirm the pack clears the rail and the ribbo
 shot(2.8,'Ready for a fit check','Power on the Tab5 and start your USB host app.',
      angle(32,-13,451),angle(17,5,408),allparts)
 # Stop the outgoing camera velocity at cuts, including the 180 degree flips.
-for obj in [cam,cam.data,*groups.values(),ffc.data.shape_keys,*set(k.id_data for _,k in wire_keys)]:
+for obj in [cam,cam.data,*groups.values(),ffc.data.shape_keys,*[o.data.shape_keys for o in s.objects if o.name.startswith('Latch spring')],*set(k.id_data for _,k in wire_keys)]:
     anim=obj.animation_data
     bag=anim.action.layers[0].strips[0].channelbag(anim.action_slot)
     for curve in bag.fcurves:
@@ -317,7 +348,26 @@ if 'check' in args:
     from itertools import combinations
     names=['Tab5','NP-F550','North','South','Left tub','Right tub','USB A 4109','USB C 4108','Power','Lock','FFC USB 3560']
     contacts=[]
+    springs=[o for o in s.objects if o.name.startswith('Latch spring')]
+    buttons=[o for o in s.objects if o.name.startswith('Latch button')]
+    assert len(springs)==len(buttons)==2
     for first,last,title,_ in timeline:
+        if title in ('Seat both springs','Load the buttons','Fit the dovetails','Secure the fixed blocks',
+                     'Press both releases','Slide the rail away','Engage the latches','Verify both locks'):
+            # Check the animated pitch against the moving cup, including the
+            # transition from free length to preload as the blocks go on.
+            for f in range(first,last+1):
+                s.frame_set(f)
+                for spring in springs:
+                    keys=spring.data.shape_keys.key_blocks
+                    length=5.5+.85*keys['Free'].value-2*keys['Released'].value
+                    if title in ('Seat both springs','Load the buttons'):
+                        assert abs(length-6.35)<.001,(title,f,length)
+                        continue
+                    button,=[o for o in buttons if abs(o.matrix_world.translation.x-spring.matrix_world.translation.x)<.01]
+                    span=button.matrix_world.translation.z+.25-spring.matrix_world.translation.z
+                    assert abs(length-span)<.01,(title,f,length,span)
+                    assert 3.49<=length<=6.36,(title,f,length)
         if title in ('Mount the carrier','Fasten the carrier'):
             # Intentional contacts at the boss seat and tapped threads are checked
             # separately against the blind pilot depths in clearance.py.
@@ -342,7 +392,7 @@ if 'check' in args:
                         if c.name=='Left tub' and 'shank' in a.name:continue
                         if mesh[a.name].overlap(mesh[c.name]):contacts.append((title,f,a.name,c.name))
             continue
-        if title not in ['Connect USB-A','Lower the Tab5','Seat the lower edge','Refit the upper rail','Connect USB-C','Slide the rail away','Attach the lower rail']:continue
+        if title not in ['Press both releases','Engage the latches','Verify both locks','Connect USB-A','Lower the Tab5','Seat the lower edge','Refit the upper rail','Connect USB-C','Slide the rail away','Attach the lower rail']:continue
         print('Checking',title,flush=True)
         for f in range(first,last+1):
             s.frame_set(f)
@@ -352,6 +402,14 @@ if 'check' in args:
                 o=b.data.objects[n].evaluated_get(deps)
                 if o.matrix_world.translation.z < -500:continue
                 trees[n]=BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[p.vertices[:] for p in o.data.polygons])
+            # The fixed blocks stay installed while the rail or tablet moves.
+            for o in s.objects:
+                if not o.name.startswith(('Dovetail','Latch button','Latch spring')):continue
+                obj=o.evaluated_get(deps)
+                tree=BVHTree.FromPolygons([obj.matrix_world@v.co for v in obj.data.vertices],
+                                            [p.vertices[:] for p in obj.data.polygons])
+                for n in ('North','Tab5','USB A 4109','USB C 4108','FFC USB 3560','NP-F550'):
+                    if n in trees and tree.overlap(trees[n]):contacts.append((title,f,o.name,n))
             # The cross-grip bundle moves away from the saddles until the rail is seated.
             if title=='Attach the lower rail':
                 bus={}

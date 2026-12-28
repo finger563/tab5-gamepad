@@ -70,14 +70,20 @@ def archive(dest, files, parent):
                 z.write(path,path.relative_to(parent).as_posix())
 
 stls=list((root/'mechanical/print').glob('*.stl'))
-assert len(stls)==7
+assert len(stls)==9
 archive(site/'print.zip',stls,root/'mechanical/print')
 quick = root/'mechanical/quick'
 mockup = list(quick.glob('*.stl'))
-assert len(mockup)==6 and (quick/'PRINT.md').is_file()
+assert len(mockup)==8 and (quick/'PRINT.md').is_file()
 archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
 gauges=root/'mechanical/gauges'
-assert len(list(gauges.glob('*.stl')))==5
+assert len(list(gauges.glob('*.stl')))==7
+latch_files=[gauges/name for name in ['Latch base.stl','Receiver sample.stl','FIT.md']]
+latch_files+=[root/'mechanical/print'/name for name in ('Dovetail.stl','Latch button.stl')]
+archive(site/'latch-fit.zip',latch_files,root/'mechanical')
+shutil.copyfile(root/'build/latches.csv',site/'latches.csv')
+with (site/'latches.csv').open(newline='') as f:
+    assert len(list(csv.DictReader(f)))==4
 archive(site/'shoulder-fit.zip',[gauges/name for name in ('Shoulder gauge.stl','Guide section.stl',
     'Capture deck.stl','FIT.md')]+[root/'mechanical/print/Plunger.stl'],root/'mechanical')
 archive(site/'gauges.zip',list(gauges.glob('*.stl'))+[gauges/'FIT.md'],gauges)
@@ -98,7 +104,7 @@ for film in ('assembly','docking'):
     for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
         shutil.copyfile(src,site/src.name)
 for source in ('electrical/wiring.svg','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',
-               'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','renders/locators.png','renders/supports.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
+               'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','renders/locators.png','renders/supports.png','renders/dovetail.png','renders/latch.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
     .replace('@@SHA@@',commit[:8]).replace('@@SOURCE@@',repo+'/blob/'+commit),encoding='utf8')

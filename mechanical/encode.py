@@ -35,7 +35,7 @@ for x in list(range(40,160,24))+list(range(1784,1900,24)):
         draw.ellipse((x,y,x+2,y+2),fill='#ced6df')
 draw.rectangle((0,904,width,height),fill=ink)
 draw.rounded_rectangle((60,37,85,62),radius=7,fill=accent)
-draw.text((105,48),'TAB5   /   A5.4',font=header,anchor='lm',fill=ink)
+draw.text((105,48),'TAB5   /   A5.5',font=header,anchor='lm',fill=ink)
 draw.text((1860,48),titles[film],font=header,anchor='rm',fill=ink)
 
 def caption(idx):
@@ -52,10 +52,10 @@ def caption(idx):
 
 def composite(idx,f,canvas):
     first,last,label,note=shots[idx]
-    # The last eight shots use the identical stage, timing, and cameras.
+    # The last nine shots use the identical stage, timing, and cameras.
     if film=='docking' and 'reuse' in sys.argv and idx>=2:
         assembly=root/'build/assembly'
-        shared=json.loads((assembly/'shots.json').read_text(encoding='utf8'))[idx-10]
+        shared=json.loads((assembly/'shots.json').read_text(encoding='utf8'))[idx-len(shots)]
         assert shared[1]-shared[0]==last-first and shared[2:]==[label,note]
         path=assembly/f'{shared[0]+f-first:04}.png'
     else:
@@ -74,7 +74,9 @@ def composite(idx,f,canvas):
         frame.paste(base.crop((0,0,1920,88)),(0,0))
     else:
         frame.paste(im,(160,3),im)
-        if label=='Inspect the deck tabs':
+        if label in ('Inspect the deck tabs','Seat both springs','Load the buttons',
+                     'Fit the dovetails','Secure the fixed blocks','Press both releases',
+                     'Engage the latches'):
             frame.paste(base.crop((0,0,1920,88)),(0,0))
     d=ImageDraw.Draw(frame)
     d.rectangle((0,904,1920,911),fill='#354358')
@@ -83,7 +85,8 @@ def composite(idx,f,canvas):
 
 if film=='assembly' and 'sample' not in sys.argv:
     for label,name in [('Check the stops','guide'),('Inspect the deck tabs','capture'),
-                       ('Check the locating pins','locators'),('Inspect the rear supports','supports')]:
+                       ('Check the locating pins','locators'),('Inspect the rear supports','supports'),
+                       ('Fit the dovetails','dovetail'),('Engage the latches','latch')]:
         idx,=[i for i,shot in enumerate(shots) if shot[2]==label]
         frame=shots[idx][0 if name=='locators' else 1]
         still=composite(idx,frame,caption(idx))
@@ -97,7 +100,7 @@ else:
     cmd=[imageio_ffmpeg.get_ffmpeg_exe(),'-nostdin','-loglevel','error','-y','-f','rawvideo',
          '-pixel_format','rgb24','-video_size','1920x1080','-framerate',str(fps),'-i','-',
          '-an','-c:v','libx264','-threads','6','-preset','fast','-crf','16','-pix_fmt','yuv420p',
-         '-movflags','+faststart','-metadata','title=Tab5 A5.4 / '+titles[film],str(out)]
+         '-movflags','+faststart','-metadata','title=Tab5 A5.5 / '+titles[film],str(out)]
     flags=getattr(subprocess,'CREATE_NO_WINDOW',0)
     with subprocess.Popen(cmd,stdin=subprocess.PIPE,creationflags=flags) as p:
         for idx,(first,last,label,note) in enumerate(shots):
