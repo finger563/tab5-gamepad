@@ -1302,6 +1302,90 @@
 				(justify mirror)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "e388b6a7-6f17-4915-9622-0f28dfbe5fc3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "RC0805FR-074K7L"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ab532cef-2dc1-437e-9119-c8bf6ff96cfc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Package" "0805"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c516a511-2665-4d43-81af-137db4a5e389")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Part #" "C60816"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "83fb7657-8886-4f98-aedd-d15f9f544a80")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic Manufacturer" "UNI-ROYAL"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "477a7776-9dfe-424e-805e-683b73cc834a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic MPN" "0805W8F4701T5E"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "897fd2ba-6c87-48a5-8cb7-5d9bfdf2c481")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic JLCPCB Part #" "C17673"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0e832272-5800-4552-9a44-f6afdbccfcc8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
 		(property "Datasheet" ""
 			(at 0 0 0)
 			(layer "B.Fab")
@@ -1459,6 +1543,90 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "5e502b81-de1e-4ec0-91d8-48d0f928d209")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "KEMET"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "4e4cc85b-b9b5-4725-8087-a7d0c9bfc20f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "C0805C104K5RACTU"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "5243bf0f-86d9-4238-b1ca-23fb9da265c7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Package" "0805"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "cfd1cb5c-6cc4-4be2-ac3d-c41e0bf3616a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Part #" "C3018562"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "cf4a1629-5206-41dc-bc66-59ff9930952c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "43b5b3f1-c1cd-4ed4-aac3-1938766bd9b4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic MPN" "CC0805KRX7R9BB104"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "97ebd3df-d007-4e96-815e-1717b3b53d42")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic JLCPCB Part #" "C49678"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "f84d573d-d7ae-41e6-9889-13b41cf1ea86")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1726,6 +1894,54 @@
 				(justify mirror)
 			)
 		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1f54e04b-80be-4756-8c8f-c2b3e4747c9c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "ADS1015IDGSR"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "26a01fd4-d1de-4a0b-8643-abc790a312d1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Package" "VSSOP-10-0.5mm"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a70bfae0-3bc0-4f4c-82de-1b648d424ee0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Part #" "C193969"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "028a784a-f345-4621-b959-276185385faf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
 		(property "Datasheet" ""
 			(at 0 0 0)
 			(layer "B.Fab")
@@ -1947,6 +2163,54 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "2f2034d5-909d-40cb-a559-d252319e1c87")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "79ddefc2-db90-4e3b-9dce-1c97ee3aa8aa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "PCF8574DWR"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "17b0a630-3b4c-46cb-937b-7838fa4d179a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Package" "SOIC-16-300mil"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "64145546-9f1e-4d3e-bf16-ea30fa15b7b9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Part #" "C2652271"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "5bc82092-6033-4440-aa8a-94e2dd89537b")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2230,6 +2494,90 @@
 				(justify mirror)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "be7b0a19-2593-4296-a019-dd9709de0d07")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "RC0805FR-074K7L"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0d3c5e49-d3be-42b9-b2fc-cce127a043c1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Package" "0805"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d9a29b32-91e6-4609-928e-980e09a25c31")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Part #" "C60816"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "f110adda-4631-4f3c-a1c3-157e4a32855b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic Manufacturer" "UNI-ROYAL"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "52a0ed64-f3f5-4a6a-9a55-141601d83be7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic MPN" "0805W8F4701T5E"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "3da27b24-444d-4bdc-af4d-8b586657d96c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic JLCPCB Part #" "C17673"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9669141c-987f-4787-9426-874c8dc76fa4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
 		(property "Datasheet" ""
 			(at 0 0 0)
 			(layer "B.Fab")
@@ -2387,6 +2735,90 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "d32997a6-5628-4d7c-bfcc-448919638797")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "KEMET"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "5b9de205-62af-4c93-b292-4fdef757ce57")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "C0805C104K5RACTU"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a9b1833a-f40e-482f-8d0a-db82727416e1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Package" "0805"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "fc04cc22-5344-43f0-93ad-82fa7c28f105")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "JLCPCB Part #" "C3018562"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "3b702785-4684-4f35-9e87-83a3a6b87f45")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "e2bdb4af-f458-4b88-acbe-2dac8505eba1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic MPN" "CC0805KRX7R9BB104"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "6ab91944-72e1-456b-bd99-9648b10fe60c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Basic JLCPCB Part #" "C49678"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "59a41377-9159-4e78-a5a0-88a1340fccb5")
 			(effects
 				(font
 					(size 1.27 1.27)

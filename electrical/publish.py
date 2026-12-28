@@ -54,14 +54,13 @@ for name, title, thickness, dimensions, qty, count in [
     links = [(target,'Gerbers + drills'),('placement.csv','Placement CSV'),('bom.csv','Board BOM'),
              ('schematic.pdf','Schematic'),('layers.pdf','1:1 layers'),('board.step','Bare STEP'),('test.d356','IPC-D-356')]
     if name=='Grip':
-        check_grip_smd(pcb)
+        fitted=check_grip_smd(pcb)
         run('pcb','export','gerbers','--layers','B.Paste','--no-protel-ext','-o',folder,pcb)
         paste=(folder/'Grip-B_Paste.gbr').read_text()
         assert 'FileFunction,Paste,Bot' in paste and paste.count('D03*')==34
         (folder/'Grip-job.gbrjob').unlink(missing_ok=True)
-        smt=jlcpcb.parts
-
-        fitted={r for group in smt for r in group.split()}
+        variants=jlcpcb.selections(jlcpcb.read_fields(sch,fitted))
+        smt=variants['exact']
         with (folder/'smt-bom.csv').open('w',newline='') as f:
             writer=csv.writer(f)
             writer.writerow(['References','Manufacturer','MPN','Qty per PCB','Qty per controller'])
@@ -74,9 +73,9 @@ for name, title, thickness, dimensions, qty, count in [
             subset=[p for p in positions if p['Ref'] in fitted]
             assert len(subset)==6 and all(p['Side']=='bottom' for p in subset)
             writer.writerows(subset)
-        jlcpcb.export(folder,folder/target,subset)
+        jlcpcb.export(folder,folder/target,subset,variants)
         links.extend([('Grip-A6-JLCPCB.zip','JLCPCB order kit'),('JLC-Gerbers.zip','JLC Gerbers + paste'),
-                      ('JLC-CPL.csv','JLC CPL'),('JLC-BOM-basic-passives.csv','JLC BOM · Basic passives'),
+                      ('JLC-parts.html','JLC parts by variant'),('JLC-CPL.csv','JLC CPL'),('JLC-BOM-basic-passives.csv','JLC BOM · Basic passives'),
                       ('JLC-BOM-exact.csv','JLC BOM · original'),('Grip-B_Paste.gbr','Rear paste'),('smt-bom.csv','SMT BOM'),
                       ('smt-placement.csv','SMT placement')])
     downloads=''.join(f'<a href="{name}/{file}">{label}</a>' for file,label in links)

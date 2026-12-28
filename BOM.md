@@ -8,12 +8,9 @@ US estimates for the integrated Grip. For through-hole Grip boards use the [comp
 
 Budget **$28–31 for two assembled Grips** or **$41–44 for five** with Basic passives, before shipping and tax. For the original parts allow $35–38 or $49–52 respectively. Replace the Grip bare board cost and the $11.76 of rear SMT parts in the hand-build estimate. Keep the other two PCB orders and all through-hole parts.
 
-| Rear positions per board | Original JLC part | Lower-cost JLC option |
-|---|---|---|
-| U3 | [C2652271](https://jlcpcb.com/partdetail/PCF8574DWR/C2652271) | Same TI PCF8574DWR |
-| U4 | [C193969](https://jlcpcb.com/partdetail/TexasInstruments-ADS1015IDGSR/C193969) | Same TI ADS1015IDGSR |
-| C7, C8 | [C3018562](https://jlcpcb.com/partdetail/KEMET-C0805C104K5RACTU/C3018562) | [C49678](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678) |
-| R4, R5 | [C60816](https://jlcpcb.com/partdetail/YAGEO-RC0805FR074K7L/C60816) | [C17673](https://jlcpcb.com/partdetail/C17673) |
+[Compare both variants and open JLCPCB part listings](https://finger563.github.io/tab5-gamepad/Grip/JLC-parts.html) · [Original BOM](https://finger563.github.io/tab5-gamepad/Grip/JLC-BOM-exact.csv) · [Basic-passive BOM](https://finger563.github.io/tab5-gamepad/Grip/JLC-BOM-basic-passives.csv)
+
+CI reads the sourcing fields from the [Grip schematic](https://github.com/finger563/tab5-gamepad/blob/main/electrical/Grip/Grip.kicad_sch). Both BOMs use the same TI chips. The Basic option changes only C7/C8 and R4/R5.
 
 ## Estimated cost for one A6 build
 

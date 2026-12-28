@@ -125,6 +125,7 @@ def check_grip_smd(path):
                     d=via.GetPosition()-pad.GetPosition()
                     assert abs(pcb.ToMM(d.x))>w/2+.35 or abs(pcb.ToMM(d.y))>h/2+.35
     print('A6 rear SMD pin order, lands, paste, vias and ground pours passed')
+    return set(parts)
 
 def check_filters(grip_archive):
     # TDK FG18: 2.50 mm lead pitch, leads up to 0.60 mm. At the pitch

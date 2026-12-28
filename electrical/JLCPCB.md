@@ -8,18 +8,27 @@
 4. Enable **Confirm Parts Placement**. Compare against back.png with J1 upper right and J2 lower left. Both U3 and U4 have **pin 1 upper left** in that rear view. C7 sits above U3, C8 right of U4, R4 above R5. The reference shows the final hand-installed connectors too. The CPL preserves KiCad's Gerber origin, mm coordinates and bottom rotations. JLC library zero angles can differ. Resolve any offsets or rotations before approving production.
 5. Inspect the 0.50 mm pitch U4 joints for bridges. Hand-fit the remaining parts and set JP1 left 1–2 and right 2–3 per the [assembly instructions](https://github.com/finger563/tab5-gamepad/blob/main/ASSEMBLY.md). Leave carrier R1/R2 empty.
 
+## Maintaining the order files
+
+Edit the six symbol instances in [Grip.kicad_sch](https://github.com/finger563/tab5-gamepad/blob/main/electrical/Grip/Grip.kicad_sch) with KiCad’s Symbol Fields Table. The [generated parts list](https://finger563.github.io/tab5-gamepad/Grip/JLC-parts.html) links to both sets of catalog entries and is included as JLC-parts.html in the kit.
+
+* Set `Manufacturer`, `MPN`, `JLCPCB Package` and `JLCPCB Part #` on U3, U4, C7, C8, R4 and R5.
+* On each passive also set `Basic Manufacturer`, `Basic MPN` and `Basic JLCPCB Part #`. Keep C7/C8 identical and R4/R5 identical. Both options share the same package. The Basic BOM inherits both ICs.
+* Save the schematic, use **Update PCB from Schematic** (F8) and save the board to synchronize the hidden footprint fields. Commit both files. The PCB copies serve KiCad’s parity check. CI reads sourcing only from `kicad-cli sch export bom`, and takes placements and the fitted SMT reference set from the board.
+* The optional `python electrical/build.py Grip` rebuild reads the saved schematic before replacing generated files. Keep the checked-in schematic available. Missing fields, invalid C-numbers and inconsistent pairs fail the build. Recheck live stock, pricing and package compatibility after edits.
+
 ## Parts and cost
 
 JLCPCB public catalog snapshot, 2026-12-28. Each listing indicated Economic and Standard SMT. Inventory is shared and unreserved. Check the matched parts and final quote at checkout.
 
-| Position | Part | JLC code | Class | Stock | USD each, small quantity |
-|---|---|---|---|---:|---:|
-| U3 | TI PCF8574DWR | [C2652271](https://jlcpcb.com/partdetail/PCF8574DWR/C2652271) | Extended | 3,849 | 2.2143 |
-| U4 | TI ADS1015IDGSR | [C193969](https://jlcpcb.com/partdetail/TexasInstruments-ADS1015IDGSR/C193969) | Extended | 2,668 | 2.3336 |
-| C7, C8 original | KEMET C0805C104K5RACTU | [C3018562](https://jlcpcb.com/partdetail/KEMET-C0805C104K5RACTU/C3018562) | Extended | 5,062 | 0.0994 |
-| R4, R5 original | Yageo RC0805FR-074K7L | [C60816](https://jlcpcb.com/partdetail/YAGEO-RC0805FR074K7L/C60816) | Extended | 597,761 | 0.0029 |
-| C7, C8 alternate | Yageo CC0805KRX7R9BB104 | [C49678](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678) | Basic | 12,862,545 | 0.0201 |
-| R4, R5 alternate | UNI-ROYAL 0805W8F4701T5E | [C17673](https://jlcpcb.com/partdetail/C17673) | Basic | 4,473,582 | 0.0024 |
+| Position | Part | Class | Stock | USD each, small quantity |
+|---|---|---|---:|---:|
+| U3 | TI PCF8574DWR | Extended | 3,849 | 2.2143 |
+| U4 | TI ADS1015IDGSR | Extended | 2,668 | 2.3336 |
+| C7, C8 original | KEMET C0805C104K5RACTU | Extended | 5,062 | 0.0994 |
+| R4, R5 original | Yageo RC0805FR-074K7L | Extended | 597,761 | 0.0029 |
+| C7, C8 alternate | Yageo CC0805KRX7R9BB104 | Basic | 12,862,545 | 0.0201 |
+| R4, R5 alternate | UNI-ROYAL 0805W8F4701T5E | Basic | 4,473,582 | 0.0024 |
 
 Both options use 0805 imperial, 100 nF ±10% X7R 50 V and 4.7 kΩ ±1% 125 mW. No layout or firmware change.
 

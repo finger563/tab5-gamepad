@@ -1,6 +1,7 @@
 """Generate the carrier in KiCad 10's Python. Units for placement: half a tenth inch."""
 import itertools, sys, pcbnew as p, uuid, os, heapq, math, collections, json
 from models import model
+import jlcpcb
 base=os.path.dirname(os.path.abspath(__file__))
 os.chdir(base)
 # Optional argument selects Tab5, Grip or Shoulder.
@@ -77,6 +78,9 @@ if custom:
         add("J1","SHOULDER","GND ONE TWO",[(17.5,3.46+2.54*j) for j in range(3)])
     for i,(x,y,signal) in enumerate(keys,1):
         add("SW"+str(i),"B3F-1000",signal+" "+signal+" GND GND",[(x+u,y+v) for v in (-2.25,2.25) for u in (-3.25,3.25)],"A1 A2 B1 B2")
+    if grips:
+        sourcing=jlcpcb.read_fields('Grip.kicad_sch',smd)
+        jlcpcb.selections(sourcing)  # Validate before rewriting any project files.
     sequence='JS1 J1 J2 U3 U4 C7 C8 R4 R5 JP1 C5 C6 RN2 SW1 SW2 SW3 SW4 SW5'.split()
     for i,ref in enumerate(parts):
         if grips:
@@ -212,6 +216,9 @@ for ref,(name,signals,pos,pins) in parts.items():
         return prop('Reference',ref,xx,yy-h-5.08)+prop('Value',name,xx,yy-h-2.54)+prop('Footprint',nameplate+':'+ref,xx,yy,'(hide yes)')
     symbol=f'(symbol "{nameplate}:{ref}" (pin_names (offset 1.016)) (in_bom yes)(on_board yes) '+props(0,0)+f'(symbol "{ref}_0_1" (rectangle (start {-w} {h})(end {w} {-h})(stroke(width 0.254)(type default))(fill(type background)))) (symbol "{ref}_1_1" '
     inst=f'(symbol (lib_id "{nameplate}:{ref}")(at {X} {Y} 0)(unit 1)(in_bom yes)(on_board yes)(uuid {uid(ref)})'+props(X,Y)
+    if ref in smd:
+        for key,value in sourcing[ref].items():
+            inst+=prop(key,value.replace('\\','\\\\').replace('"','\\"'),X,Y,'(hide yes)')
     if name.endswith('_DNP'):inst+='(dnp yes)'
     for j,((px,py),net,pin) in enumerate(zip(pos,signals,pins),1):
         pad=p.PAD(fp);pad.SetNumber(str(j));pad.SetShape(p.PAD_SHAPE_CIRCLE if j>1 else p.PAD_SHAPE_ROUNDRECT)
@@ -370,11 +377,14 @@ if grips:
         board.Add(plane)
     board.BuildConnectivity()
     p.ZONE_FILLER(board).Fill(board.Zones())
-p.SaveBoard(os.path.abspath(nameplate+'.kicad_pcb'),board)
+
 
 os.makedirs(nameplate+'.pretty',exist_ok=True)
 for fp in board.GetFootprints():
     p.PCB_IO_MGR.FindPlugin(p.PCB_IO_MGR.KICAD_SEXP).FootprintSave(os.path.abspath(nameplate+'.pretty'),fp)
+if grips:
+    jlcpcb.sync_board(board,sourcing)
+p.SaveBoard(os.path.abspath(nameplate+'.kicad_pcb'),board)
 open(nameplate+'.kicad_sym','w').write('(kicad_symbol_lib(version 20231120)(generator "kicad_symbol_editor")\n'+'\n'.join(lib).replace('(symbol "'+nameplate+':', '(symbol "')+')')
 for prefix,suffix in [('sym','kicad_sym'),('fp','pretty')]:
     open(prefix+'-lib-table','w').write('('+prefix+'_lib_table\n (version 7)\n (lib (name "'+nameplate+'")(type "KiCad")(uri "${KIPRJMOD}/'+nameplate+'.'+suffix+'")(options "")(descr "Tab5 carrier")))\n')

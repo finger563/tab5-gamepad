@@ -95,6 +95,8 @@ python electrical/fabricate.py
 
 Blender 5.3 and KiCad 10 were used for A6. [Harness CI](mechanical/clearance.py) checks 16 paths against one another, the printed gauges, the ICs, pads and passives per grip, lug and screw geometry, estimated solder tails and the enclosure. It tests four lead-length cases, shoulder insertion, locator and shelf geometry, populated Grip closure and M2 driver access, then writes nominal and variant CSVs. [The animation check](mechanical/animate.py) also tests the rail installation sweep. Each exported mesh passed a welded-edge and connected-component check. The shell test also checks the inner and outer palm radii at the midsection. KiCad returned zero ERC, DRC, unconnected pad and schematic parity findings. The custom symbols use passive pins and only the six new surface-mount footprints include courtyards. The checks cannot validate pin functions, body interference or cable fit.
 
+The [Grip schematic](electrical/Grip/Grip.kicad_sch) owns the original and Basic-passive JLCPCB sourcing fields. [Editing and ordering instructions](electrical/JLCPCB.md) cover syncing the PCB and generating both BOMs in CI. The optional Grip generator requires the existing schematic and KiCad CLI to preserve these fields.
+
 ## Design references and license
 
 The [M5Stack specifications](https://docs.m5stack.com/en/core/Tab5) and [official body mesh](https://github.com/m5stack/M5_Hardware/tree/master/Products/C145_Tab5/Structures) informed the clearances. The tablet, battery, switches and electronic parts in Blender are simplified reference geometries. This is an independent project.
