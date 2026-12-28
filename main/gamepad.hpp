@@ -17,7 +17,7 @@ inline espp::UsbDevice::Config usb_config() {
   // Shared pid.codes private test pair only. Replace before distributing hardware.
   cfg.vid = 0x1209;
   cfg.pid = 0x0001;
-  cfg.product = "Tab5 Gamepad A4";
+  cfg.product = "Tab5 Gamepad A5";
   cfg.max_power_ma = 250;
   auto &function = cfg.hid.emplace();
   function.poll_interval_ms = 4;
@@ -25,7 +25,7 @@ inline espp::UsbDevice::Config usb_config() {
   return cfg;
 }
 
-// Active-high, debounced samples ordered P0 through P7 on each PCF8574.
+// Active-high, debounced samples after left_keys() normalization.
 inline void set_keys(Report &report, uint8_t left, uint8_t right) {
   const bool up = left & 1, east = left & 2, down = left & 4, west = left & 8;
   report.set_hat(up && !down, down && !up, west && !east, east && !west);

@@ -26,24 +26,36 @@ extern "C" void app_main(void) {
       .task_config = {.name = "Button INT", .stack_size_bytes = 4096, .priority = 5},
   });
   std::error_code ec;
-  auto device = bus.add_device<uint8_t>(
-      {.device_address = espp::Ads1x15::DEFAULT_ADDRESS,
-       .timeout_ms = static_cast<int>(bus.config().timeout_ms),
-       .scl_speed_hz = bus.config().clk_speed,
-       .log_level = espp::Logger::Verbosity::WARN},
-      ec);
-  if (!device) {
-    logger.error("ADS1015 device setup failed: {}", ec.message());
+  auto attach = [&](uint8_t address) {
+    return bus.add_device<uint8_t>(
+        {.device_address = address,
+         .timeout_ms = static_cast<int>(bus.config().timeout_ms),
+         .scl_speed_hz = bus.config().clk_speed,
+         .log_level = espp::Logger::Verbosity::WARN},
+        ec);
+  };
+  const auto left_device = attach(0x48);
+  if (!left_device) {
+    logger.error("Left ADS1015 setup failed: {}", ec.message());
     return;
   }
-  espp::Ads1x15 right_adc(espp::Ads1x15::Ads1015Config{
-      .device_address = espp::Ads1x15::DEFAULT_ADDRESS,
-      .write = espp::make_i2c_addressed_write(device),
-      .read = espp::make_i2c_addressed_read(device),
-      .gain = espp::Ads1x15::Gain::ONE,
-      .sample_rate = espp::Ads1x15::Ads1015Rate::SPS3300,
-  });
-  pad::Sticks sticks(right_adc);
+  const auto right_device = attach(0x49);
+  if (!right_device) {
+    logger.error("Right ADS1015 setup failed: {}", ec.message());
+    return;
+  }
+  auto adc_config = [](uint8_t address, const auto &device) {
+    return espp::Ads1x15::Ads1015Config{
+        .device_address = address,
+        .write = espp::make_i2c_addressed_write(device),
+        .read = espp::make_i2c_addressed_read(device),
+        .gain = espp::Ads1x15::Gain::ONE,
+        .sample_rate = espp::Ads1x15::Ads1015Rate::SPS3300,
+    };
+  };
+  pad::StickAdc left_adc(adc_config(0x48, left_device));
+  pad::StickAdc right_adc(adc_config(0x49, right_device));
+  pad::Sticks sticks(left_adc, right_adc);
   logger.info("Calibrating sticks");
   sticks.calibrate();
   espp::Joystick left(sticks.config(0)), right(sticks.config(1));
@@ -63,9 +75,9 @@ extern "C" void app_main(void) {
         left.update(axes[0], axes[1]);
         right.update(axes[2], axes[3]);
         report.set_left_joystick(left.x(), left.y());
-        // RightGrip is installed with the stick rotated 180 degrees.
+        // The right Grip is installed with the stick rotated 180 degrees.
         report.set_right_joystick(-right.x(), -right.y());
-        pad::set_keys(report, keys[0], keys[1]);
+        pad::set_keys(report, pad::left_keys(keys[0]), keys[1]);
         if (usb.is_hid_ready()) {
           // ESPP stores the report ID and alignment padding before the wire payload.
           std::span<const uint8_t> data(report.data() + pad::Report::data_offset,

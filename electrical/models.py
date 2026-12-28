@@ -55,14 +55,6 @@ def model(name):
         solid(0,-3,3.74,12,12,1.8,steel)
         solid(0,8.2,3.74,9,7.3,3.2,steel)
         solid(0,11.87,4.15,7.8,.1,2.3)
-    elif name=='PCF8574N':
-        solid(0,0,.8,6.5,19.5,3.6)
-        solid(-2,8,4.4,1,1,.1,steel,12)
-        for side in (-1,1):
-            for i in range(8):
-                y=2.54*(i-3.5)
-                solid(side*3.81,y,-1.9,.35,.55,4,steel)
-                solid(side*3.5,y,1.9,.8,.55,.3,steel)
     elif name=='4609X-101-222LF':
         solid(0,0,.3,2.49,22.8,4.78,(.22,.35,.63))
         solid(0,10.16,5.08,.8,.8,.06,steel,12)

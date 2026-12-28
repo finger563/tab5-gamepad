@@ -1,7 +1,6 @@
 dependencies:
   idf: ">=6.1"
   espp/ads1x15: "^1.6.0"
-  espp/adc: "^1.6.0"
   espp/hid-rp: "^1.6.0"
   espp/interrupt: "^1.6.0"
   espp/i2c: "^1.6.0"

@@ -21,7 +21,7 @@ s.render.resolution_x=1600
 s.render.resolution_y=900
 s.render.resolution_percentage=100
 s.render.use_persistent_data=True
-s.cycles.samples=8
+s.cycles.samples=6
 s.render.image_settings.color_mode='RGBA'
 s.render.image_settings.compression=12
 s.render.filepath='//'+film+'/'
@@ -50,7 +50,7 @@ def classify(o):
     if n.startswith('Plug carrier'):return 'carrierplug'
     if n.startswith('Plug '):return 'deckplug'
     if n.startswith('Module '):return 'modules'
-    if n.startswith(('Socket row','Right RN','Right filter','PH ')):return 'boards'
+    if n.startswith(('Selector','Socket row','Grip RN','Grip filter','PH ')):return 'boards'
     if abs(x)<70:
         return 'screen' if z>.18 and n!='Camera' else 'tablet'
     if n.endswith(' tub'):return 'shell'
@@ -60,7 +60,7 @@ def classify(o):
     if 'Shoulder' in n:return 'switches'
     if n.startswith('Grip screw'):return 'mounts'
     if n.startswith(('Key','Plunger')) or o.type=='FONT':return 'keys'
-    if n.startswith(('XIAO','Carrier','PCF','4k7','SIP','100 nF')):return 'cpu'
+    if n.startswith(('XIAO','Carrier','4k7')):return 'cpu'
     assert n.startswith(('JP19','Socket','Stem','Thumb','Grip','Knurl','B3F','Actuator')) or 'Grip PCB' in n,n
     return 'boards'
 
@@ -68,7 +68,7 @@ groups={}
 for o in list(s.objects):
     if o.type in ('CAMERA','LIGHT'):continue
     tag=classify(o)
-    side=0 if tag not in ('deck','keys','boards','mounts','caps','bolts','switches','shell') else (1 if o.location.x<0 else -1)
+    side=0 if tag not in ('modules','deck','keys','boards','mounts','caps','bolts','switches','shell') else (1 if o.location.x<0 else -1)
     if (tag,side) not in groups:
         pivot=b.data.objects.new(tag+{1:' L',-1:' R',0:''}[side],None)
         s.collection.objects.link(pivot)
@@ -135,11 +135,11 @@ wire_keys=[]
 for wire in [o for o in s.objects if o.name.startswith(('Bus ','Local '))]:
     wire.shape_key_add(name='Rest')
     for tag in ('carrierplug','deckplug'):
-        if wire.name.startswith('Local shoulder '+('L' if tag=='deckplug' else 'R')):continue
+        if wire.name.startswith('Local shoulder') and tag=='carrierplug':continue
         key=wire.shape_key_add(name=tag)
         key.slider_min=-1
         points=list(key.data)
-        if tag=='deckplug' or wire.name.startswith('Local shoulder L'):points.reverse()
+        if tag=='deckplug':points.reverse()
         for j,point in enumerate(points[:2]):
             for co in (point.co,point.handle_left,point.handle_right):
                 co.z+=40 if j==0 else 32
@@ -191,7 +191,7 @@ def shot(seconds,title,description,start,end,parts,moves=None,spacing=0,bend=(0,
 
 def move(p,q=O):return [(.14,p),(.84,q)]
 if film=='assembly':
-    shot(2.2,'Tab5 gamepad','Five main boards, two plug-in modules and one five-wire link.',
+    shot(2.2,'Tab5 gamepad','Two identical Grip boards, four modules and a shared five-wire bus.',
          angle(35,21,454),angle(26,7,414),allparts)
     shot(2.7,'Fit the shoulder buttons','Feed the four plungers through the shells from inside.',
          (-7,31,3,34,-9,252),(-7,30,0,23,0,230),{'shell':O},
@@ -207,19 +207,19 @@ if film=='assembly':
     shot(2.6,'Load the face buttons','Underside view. Fit five captive plungers in each deck.',
          (-7,-10,-9,147,-7,344),(-7,-10,-6,167,0,328),{'deck':O},
          {'keys':move(up(-38))},68)
-    shot(3.2,'Fit the Grip boards','Guide both sticks through the decks. Secure each PCB with six M2.5 × 6 mm screws.',
+    shot(3.2,'Fit the Grip boards','Bridge JP1 left 1–2, right 2–3. Rotate the right PCB. Fit six M2.5 × 6 screws per side.',
          (-7,-9,-13,145,12,348),(-7,-9,-9,160,0,329),dict(deck=O,keys=O),
          {'boards':[(.07,up(-37)),(.57,O)],'mounts':[(.07,up(-56)),(.54,up(-22)),(.9,O)]},68)
     decks=dict(deck=O,keys=O,boards=O,mounts=O)
-    shot(3.6,'Socket the right modules','Fit the green PCF8574 at U3 and blue ADS1015 at U4. Align VIN with pin 1.',
-         (104,8,-18,141,-9,174),(104,8,-14,170,0,154),decks,
-         {'modules':move(up(-36))})
-    shot(3.2,'Plug in the grip leads','Right J1 takes five wires. J2 takes the shoulder lead. Use ten wires on the left.',
-         (104,-4,-15,161,6,201),(104,-4,-15,154,-4,213),dict(decks,modules=O,loom=O),
+    shot(3.6,'Socket both pairs','Fit the green PCF8574 at U3 and blue ADS1015 at U4. Align VIN with pin 1.',
+         (-7,-9,-18,146,-6,352),(-7,-9,-14,168,0,332),decks,
+         {'modules':move(up(-36))},68)
+    shot(3.2,'Plug in the grip leads','On each grip, connect the five-wire bus to J1 and the shoulder pigtail to J2.',
+         (-7,-4,-15,161,6,399),(-7,-4,-15,154,-4,382),dict(decks,modules=O,loom=O),
          {'deckplug':move(up(-13))})
     open_case=dict(shell=O,caps=O,switches=O,bolts=O,cpu=O,loom=O,deckplug=O,carrierplug=O)
-    shot(3.4,'Connect the carrier','J1 goes to the left grip, J2 to the right grip and J3 to the left shoulder.',
-         (-117,-4,-10,31,-12,213),(-117,-6,-14,12,0,213),open_case,
+    shot(3.4,'Connect the carrier','Connect the short left lead to J1 and the long right lead to J2.',
+         (-117,15,-10,31,-12,184),(-117,13,-14,12,0,162),open_case,
          {'carrierplug':move(up(14))})
     shot(3.3,'Route the five wires','Seat 3.3 V, SCL, SDA, ground and INT in the open slots behind the lower rail.',
          (-7,-21,-9,31,5,371),(-7,-24,-12,9,0,356),open_case)

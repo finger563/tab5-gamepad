@@ -2,7 +2,7 @@
 
 The [assembly guide](https://finger563.github.io/tab5-gamepad/#videos) includes two 24 fps videos with numbered steps and direct links to their editable Blender projects. Scrub between named timeline markers in Blender. Each moving part group has a parent empty. The cable has a shape key for the last part of the slide.
 
-* **System assembly** starts with the five populated boards. It shows shoulder installation, the controller carrier, both decks from underneath, installing the PCF8574 and ADS1015, connecting JST PH plugs and routing the five-wire link, closing the grips, the lower rail and docking.
+* **System assembly** starts with the five populated boards. It shows shoulder installation, the controller carrier, both decks from underneath, the two JP1 settings, installing both PCF8574 and ADS1015 pairs, connecting both five-pin buses and local shoulder plugs and routing the five-wire link, closing the grips, the lower rail and docking.
 * **Docking** starts with both rails attached to an empty controller. Release the top rail, connect the tablet end of the cable while powered off, lower the tablet, slide it into the bottom channel, secure the top rail and connect the grip end last.
 
 Use the [assembly notes](../ASSEMBLY.md) for soldering, the harness map and bench checks. The battery is already fitted. Internal wiring, screw engagement and the flexible cable are simplified. The model does not simulate strain, torque, hand clearance or actual loads. The display is a mockup.
@@ -31,4 +31,4 @@ python mechanical/encode.py docking
 
 The encoder places transparent 1600 × 900 frames on a 1920 × 1080 canvas, adds instructions and holds each final pose for 16 frames. The chapter files use the encoded timing. To reuse the eight common shots after rendering the entire assembly, use docking render intro with Blender and docking reuse with the encoder.
 
-CI rebuilds and checks both editable projects. It publishes the committed MP4 and WebVTT files with them. Regenerate the videos when the model, instructions or choreography change.
+CI rebuilds and checks both editable projects. It checks the chapter labels against the Blender timeline and publishes the committed MP4 and WebVTT files with them. Regenerate the videos when the model, instructions or choreography change.

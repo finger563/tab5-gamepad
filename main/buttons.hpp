@@ -6,6 +6,13 @@
 #include <cstdint>
 
 namespace pad {
+// Physical left P0..7 are Up, Left, Right, Down, L2, L1, click, Back.
+// Normalize to clockwise D-pad order followed by bumper, trigger, click, Back.
+constexpr uint8_t left_keys(uint8_t p) {
+  return (p & 0xc1) | ((p & 0x0c) >> 1) | ((p & 0x02) << 2) |
+         ((p & 0x10) << 1) | ((p & 0x20) >> 1);
+}
+
 // Both PCF8574 INT outputs share one active-low, open-drain line.
 // Only notify() runs on the ESPP interrupt task. The input task owns the bus.
 class Buttons {

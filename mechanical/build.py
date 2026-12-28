@@ -1,5 +1,5 @@
 """Run in Blender background mode. Millimetres, glass at Z=0."""
-import bpy as b, math as m, bmesh
+import bpy as b, math as m, bmesh, json
 from pathlib import Path
 from mathutils import Vector
 root=Path(__file__).resolve().parents[1]
@@ -208,27 +208,19 @@ for k,n in [(-1,'Left'),(1,'Right')]:
     if k<0:
         boolean(tub,box('USB',(-118,44,-19.9),(19,12,9)))
         # Four insulated landing pads, with 0.4 mm left for adhesive.
-        for px,py in [(-121,28),(-106,27),(-128,-15),(-108,-15)]:
+        for px,py in [(-121,28),(-106,27),(-130,14.35),(-110,14.35)]:
             boolean(tub,box('island',(px,py,-27.7),(5,5,1.0)),'UNION')
-        box('Carrier',(-118,8,-26),(38.1,55.88,1.6),green,.45)
+        box('Carrier',(-118,20.7,-26),(38.1,30.48,1.6),green,.45)
         box('XIAO S3',(-118,25.78,-22.06),(17.8,21,1.2),green,.35)
         box('XIAO shield',(-118,22.78,-20.56),(12,12,1.8),metal,.25)
         box('XIAO port',(-118,33.98,-19.86),(9,7.3,3.2),metal,.45)
         for a in (-125.62,-110.38):
             box('XIAO header',(a,25.78,-23.93),(2.54,17.78,2.54),black,.2)
-        for a in (-125.62,):
-            box('PCF8574',(a,-.89,-22.6),(6.5,19.5,4.4),black,.45)
-        for a in (-131.97,):
-            box('SIP pullups',(a,-.89,-22.66),(2.49,22.81,5.08),face,.35)
-        for col,row in [(11,19),(23,19),(5,3),(5,7)]:
-            box('100 nF',(-137.05+col*1.27,35.94-row*1.27,-22.8),(4.6,2.6,4.8),orange,.4)
-        box('4k7 INT',(-131.97,18.16,-23.8),(2.3,6.3,2.3),light,.55)
-        for col in (24,26):
-            box('4k7',(-137.05+col*1.27,35.94-7*1.27,-23.8),(2.3,6.3,2.3),light,.55)
-    # Distinct A4 boards share the controls. Rotate the right assembly 180 degrees.
+        box('4k7 INT',(-134.51,27.05,-23.8),(2.3,6.3,2.3),light,.55)
+    # Universal PCB, rotated on the right.
     rot=-k
     pcb=box(n+' Grip PCB',(x,-5,-7.9),(42,74,1.2),green)
-    mounts=[(u,v) for u in (-17,17) for v in (-33,33)]+([(-13,4),(14,4)] if k<0 else [(-17,9),(17,9)])
+    mounts=[(u,v) for u in (-17,17) for v in (-33,33)]+[(-17,9),(17,9)]
     for mx,my in mounts:
         u,v=x+rot*mx,-5+rot*my
         boolean(lid,cyl('standoff',(u,v,-4),3.05,6.6,face),'UNION')
@@ -328,9 +320,10 @@ def ribbon():
     finish(o,o.name,black)
     o.modifiers.new('Film','SOLIDIFY').thickness=.18
 ribbon()
-# A4. Coordinates follow the switch-side KiCad datum, right board rotated 180 degrees.
+# A5. Coordinates follow the switch-side KiCad datum, right board rotated 180 degrees.
 blue=mat('ADC blue','126c97')
 gold=mat('Contact gold','eda341',.3,.35)
+before=set(s.objects)
 for ref,cy,topcount,col in [('U3',19.35,10,green),('U4',-3.65,6,blue)]:
     for d,count in [(-1,6),(1,topcount)]:
         box('Socket row '+ref,(104,cy+d*6.35,-12.75),(count*2.54,2.54,8.5),black,.2)
@@ -345,35 +338,41 @@ for ref,cy,topcount,col in [('U3',19.35,10,green),('U4',-3.65,6,blue)]:
         box('Module '+ref+' QT',(104+u,cy,-22.64),(5,6,3),black,.35)
     for j in range(4):
         box('Module '+ref+' passive',(99,cy-3+j*2,-21.55),(1.5,.85,.8),light,.1)
-box('Right RN2',(123.2,1.16,-4.76),(2.49,22.81,5.08),blue,.24)
-for v in (-29,-24):box('Right filter',(120.73,v,-4.9),(4.6,2.6,4.8),orange,.3)
+box('Grip RN2',(123.2,1.16,-4.76),(2.49,22.81,5.08),blue,.24)
+for v in (-29,-24):box('Grip filter',(120.73,v,-4.9),(4.6,2.6,4.8),orange,.3)
+for src in [o for o in s.objects if o not in before]:
+    o=src.copy();o.data=src.data.copy();s.collection.objects.link(o)
+    o.location=(-14-src.location.x,-10-src.location.y,src.location.z)
+    o.rotation_euler.z+=m.pi
+for x,y in [(-101,11),(87,-21)]:
+    for d in (-2,0,2):cyl('Selector pad',(x,y+d,-8.58),.77,.15,gold,.03)
+    box('Selector bridge',(x,y+1,-8.85),(.8,2.45,.58),metal,.2)
 # Top-entry PH mating pairs. Wire colors identify conductors in the drawings.
 def header(name,x,y,z,count,vertical,d):
     w=(count-1)*2+3.9
     a,c=(4.5,w) if vertical else (w,4.5)
     box('PH '+name,(x,y,z+d*2.6),(a,c,5.2),light,.32)
     box('Plug '+name,(x,y,z+d*6.6),(a-.4,c-.5,2.8),face,.3)
-header('carrier 10',-114.19,.27,-25.2,10,True,1)
-header('carrier 5',-104.03,.19,-25.2,5,True,1)
-header('carrier 3',-104.03,12.35,-25.2,3,True,1)
-header('left 10',-118,-35.5,-8.5,10,False,-1)
-header('right 5',107,-38.5,-8.5,5,False,-1)
+header('carrier J1',-124.16,9.27,-25.2,5,False,1)
+header('carrier J2',-108.92,9.27,-25.2,5,False,1)
+header('left 5',-130.5,20,-8.5,5,True,-1)
+header('right 5',116.5,-30,-8.5,5,True,-1)
+header('left 3',-101,-27.5,-8.5,3,True,-1)
 header('right 3',87,17.5,-8.5,3,True,-1)
 colors=(orange,mint,gold,black)
 for i,col in enumerate((*colors,mat('Interrupt','ad72ef'))):
     dx=4-2*i
     v=-42.7+dx*.73
-    lead('Bus '+['V33','SCL','SDA','GND','INT'][i],[(-104.03,.19+dx,-17.4),(-104+dx*.8,-5,-13.6),
-        (-104+dx*.8,-27,-19),(-100,v,-19),(-92,v,-19),(-80,v,-19),(0,v,-19),(70,v,-19),
-        (84,v,-19),(98,v,-21),(107+dx,v,-22),(107+dx,-38.5,-16.4)],.63,col)
-for i in range(10):
-    delta=9-2*i
-    lead('Local left',[(-114.19,.27+delta,-17.4),(-118-delta*.73,-6+delta*.58,-14),
-        (-118-delta,-22,-18),(-118-delta,-32,-23),(-118-delta,-35.5,-16.4)],.59,colors[i%4])
+    x=-100-dx*.69
+    lead('Bus '+['V33','SCL','SDA','GND','INT'][i],[(-108.92-dx,9.27,-17.4),(-108.92-dx,7,-13),
+        (x,1,-13),(x,-27,-18),(x+2,v,-19),(-92,v,-19),(-80,v,-19),(0,v,-19),(70,v,-19),
+        (84,v,-19),(107,v,-21),(116.5,v,-22),(116.5,-30-dx,-16.4)],.63,col)
+    lead('Local left',[(-124.16-dx,9.27,-17.4),(-124.16-dx,12,-13),
+        (-126.5,20+dx,-13.5),(-130.5,20+dx,-16.4)],.59,col)
 for i in range(3):
     delta=2-i*2
     lead('Local shoulder L',[(-118,35,-9.5+delta),(-112+delta,33.5,-13.7),
-        (-104+delta,24,-14),(-104,12.35+delta,-17.4)],.6,colors[3-i])
+        (-101+delta,24,-13),(-101+delta,-15,-11),(-101,-27.5+delta,-16.4)],.6,colors[3-i])
     lead('Local shoulder R',[(104,35,-9.5+delta),(99,33.5,-14+delta),
         (89,29,-17+delta),(87,22+delta,-22),(87,17.5-delta,-16.4)],.6,colors[3-i])
 def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
@@ -404,7 +403,7 @@ for obstacle in ('North','South','Left tub','Right tub','Tab5'):
 for obstacle in ('Left tub','Left Grip PCB','Left Shoulder PCB'):
     clear('Carrier',obstacle)
     for o in trees:
-        if o.name.startswith(('XIAO','PCF8574','SIP pullups','100 nF','4k7')):
+        if o.name.startswith(('XIAO','4k7')):
             clear(o.name,obstacle)
 for obstacle in ('Left tub','Left Shoulder PCB','North','Tab5','Left Grip PCB'):
     clear('FFC USB 3560',obstacle)
@@ -416,15 +415,41 @@ for hand in ('Left','Right'):
 for obstacle in ('Lock','Power','Tab5'):
     clear('North',obstacle)
 clear('South','Tab5')
+# Export measured assembly datums for comparison with KiCad's placement and drill exports.
+def near(prefix,side):
+    return [o for o in trees if o.name.split('.')[0]==prefix and o.location.x*side>0]
+def datum(o,side):
+    return [round(21-side*(o.location.x-(-118 if side<0 else 104)),3),
+            round(37+side*(o.location.y+5),3)]
+fit={}
+for hand,side in [('left',-1),('right',1)]:
+    fit[hand]={}
+    for ref,tag in [('J1','PH '+hand+' 5'),('J2','PH '+hand+' 3'),
+                    ('U3','Module U3'),('U4','Module U4'),('JS1','Stem')]:
+        obj,=near(tag,side)
+        fit[hand][ref]=datum(obj,side)
+    fit[hand]['mounts']=sorted(datum(o,side) for o in near('Grip screw',side))
+carrier=bpy_objects['Carrier']
+fit['carrier']={ref:[round(19.05+o.location.x-carrier.location.x,3),
+                     round(15.24+carrier.location.y-o.location.y,3)]
+                for ref in ('J1','J2') for o in near('PH carrier '+ref,-1)}
+(root/'build').mkdir(exist_ok=True)
+(root/'build/grip-fit.json').write_text(json.dumps(fit))
 # Preserve the mounting axes and keep the cross-grip loom outside the rear lip.
 assert (bpy_objects['NP-F550'].location-Vector((36.3,2.4,-16.35))).length<.001
 for o in trees:
-    if o.name.startswith(('Module ','PH right','Right RN','Right filter','Socket row','Plug right')):
-        for obstacle in ('Right tub','Right deck','Right Shoulder PCB'):clear(o.name,obstacle)
+    if o.name.startswith(('Selector','Module ','PH right','Grip RN','Grip filter','Socket row','Plug right')):
+        hand='Left' if o.location.x<0 else 'Right'
+        for part in (' tub',' deck',' Shoulder PCB'):clear(o.name,hand+part)
+        if hand=='Left':
+            clear(o.name,'Carrier')
+            for q in trees:
+                if q.name.startswith(('PH carrier','Plug carrier','XIAO')):clear(o.name,q.name)
     if o.name.startswith(('PH carrier','Plug carrier','Plug left','PH left')):
         for obstacle in ('Left tub','Left Grip PCB' if 'carrier' in o.name else 'Carrier'):clear(o.name,obstacle)
 for o in s.objects:
     if o.name.startswith('Bus '):
+        print(o.name,o.data.splines[0].calc_length())
         assert all(p.co.z < -16 for p in o.data.splines[0].bezier_points if abs(p.co.x)<91)
 
 for name in ['01 Printed parts','02 Tablet and display','03 Left controls','04 Right controls','05 Wiring and carrier','06 Studio']:
@@ -433,7 +458,7 @@ for o in list(s.collection.objects):
     x,y,z=o.location
     if o.type in ('CAMERA','LIGHT'):idx=5
     elif o.name in ['North','South'] or o.name.endswith((' tub',' deck')):idx=0
-    elif o.type=='CURVE' or o.name.startswith(('XIAO','PCF8574','SIP pullups','100 nF','4k7','FFC','Carrier','USB A','USB C')):idx=4
+    elif o.type=='CURVE' or o.name.startswith(('XIAO','4k7','FFC','Carrier','USB A','USB C')):idx=4
     elif abs(x)<76:idx=1
     else:idx=2 if x<0 else 3
     s.collection.children[idx].objects.link(o)
@@ -463,7 +488,7 @@ for o in s.objects:
     if abs(o.location.x)<76:
         if o.name.startswith('USB A'):o.hide_render=True
         continue
-    if o.name.startswith(('Module ','Socket row','Right filter','Right RN','PH right','PH left')):o.location.z+=10
+    if o.name.startswith(('Selector','Module ','Socket row','Grip filter','Grip RN','PH right','PH left')):o.location.z+=10
     elif o.name.startswith('Plug '):o.hide_render=True
     elif 'tub' in o.name or 'Shoulder' in o.name or o.name=='USB C 4108':o.location.z-=39
     elif 'Grip PCB' in o.name or 'Grip screw' in o.name or o.name.startswith(('B3F','Actuator','JP19')):o.location.z+=10

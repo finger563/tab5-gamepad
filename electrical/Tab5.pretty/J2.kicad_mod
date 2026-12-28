@@ -4,9 +4,9 @@
 	(generator_version "10.0")
 	(layer "F.Cu")
 	(property "Reference" "J2"
-		(at 0 -5.8415 0)
+		(at -4 -1.8415 0)
 		(layer "F.SilkS")
-		(uuid "dd8452ed-7c98-4f48-8975-7b507636cb4e")
+		(uuid "e7532aca-0c07-4bdd-9664-95b9c064d8d4")
 		(effects
 			(font
 				(size 0.85 0.85)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "10dd83e5-1d0d-4696-8c9d-a8d76e429ab6")
+		(uuid "72c4777b-9abd-430b-8775-a1a2c7133a59")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "4b37b46d-ac71-477f-b923-ce1cfbecf6d0")
+		(uuid "a6a13937-f19a-4951-8b7a-e68fc1c69fbe")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "c201a223-5603-44e9-a2df-4132d1fdf317")
+		(uuid "ff847891-961b-4deb-9376-8082329402d2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -49,22 +49,22 @@
 	)
 	(duplicate_pad_numbers_are_jumpers no)
 	(pad "1" thru_hole roundrect
-		(at 0 -4)
+		(at -4 0)
 		(size 1.35 1.35)
 		(drill 0.75)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(roundrect_rratio 0.32)
 		(thermal_bridge_angle 45)
-		(uuid "0cb246ef-e0a0-4f09-982b-11fcadf07dd8")
+		(uuid "eecbf385-7906-499c-8cd0-23df5bc89574")
 	)
 	(pad "2" thru_hole circle
-		(at 0 -2)
+		(at -2 0)
 		(size 1.35 1.35)
 		(drill 0.75)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "a0ffa0f8-7e16-418f-96dc-dabba4ed215a")
+		(uuid "60d3f85a-a827-4a4d-aec2-11b645a1074e")
 	)
 	(pad "3" thru_hole circle
 		(at 0 0)
@@ -72,23 +72,23 @@
 		(drill 0.75)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "0320bb0d-50d6-42f2-a002-2dc021d051de")
+		(uuid "b4081c43-f816-4484-af82-d9c023cfd142")
 	)
 	(pad "4" thru_hole circle
-		(at 0 2)
+		(at 2 0)
 		(size 1.35 1.35)
 		(drill 0.75)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "1aeaed6b-2090-4564-a0ab-554c093aee2c")
+		(uuid "144ddba9-c73a-404c-bc99-8a2866a08e10")
 	)
 	(pad "5" thru_hole circle
-		(at 0 4)
+		(at 4 0)
 		(size 1.35 1.35)
 		(drill 0.75)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "1319c495-1986-40d7-b5a3-efc34f96acfe")
+		(uuid "a6e5992b-912f-4dc6-b258-b092b2fe0207")
 	)
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/models/B5B-PH-K-S.wrl"
@@ -99,7 +99,7 @@
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz 0 0 -90)
+			(xyz 0 0 0)
 		)
 	)
 )

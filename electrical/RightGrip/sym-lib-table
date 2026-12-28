@@ -1,3 +1,0 @@
-(sym_lib_table
- (version 7)
- (lib (name "RightGrip")(type "KiCad")(uri "${KIPRJMOD}/RightGrip.kicad_sym")(options "")(descr "Tab5 carrier")))

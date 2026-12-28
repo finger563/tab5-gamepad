@@ -1,34 +1,34 @@
-# A4 right-grip electronics
+# A5 universal Grip
 
-The A3.1 design sent 12 wires across the lower rail. Moving both digital and analog conversion into the right grip reduces this to five, including a shared button interrupt. The left stick still uses GPIO1 and GPIO2. The right stick now feeds A0 and A1 of an ADS1015. D3/GPIO4 now reads INT. GPIO7 is unused. Use A4 hardware and firmware as a set.
+Both grips use one PCB design. This replaces the A4 left stick wiring, discrete carrier expander and 10-pin connector. The carrier shrinks from 38.10 × 55.88 to 38.10 × 30.48 mm, leaving room for the left module stack. The tradeoffs are two additional breakouts, more bus traffic and an address selection step. Use A5 firmware and hardware together.
 
-| Function | Left / carrier | RightGrip |
+| Connection | Left | Right |
 |---|---|---|
-| Buttons | U2 PCF8574N at 0x20 | U3 Adafruit 5545 at 0x21 |
-| Joystick | XIAO ADC1, C3 and C4 | U4 Adafruit 1083, 0x48, C5 and C6 |
-| Digital pull-ups | RN1 | RN2 |
-| Shoulder plug | Carrier J3 | RightGrip J2 |
-| Cross-grip cable | Carrier J2 | RightGrip J1 |
+| Grip JP1 | 1–2 to ground | 2–3 to 3.3 V |
+| U3 Adafruit 5545 | 0x20 | 0x21 |
+| U4 Adafruit 1083 | 0x48 | 0x49 |
+| Shoulder | Grip J2, GND/L1/L2 | Grip J2, GND/R2/R1 |
+| Grip J1 | Carrier J1 | Carrier J2 |
 
 ### Why the breakouts fit
 
-The button side only has 6.3 mm of headroom. Behind the Grip board, the flat inner floor is about 19.5 mm away. With 8.51 mm sockets, a 2.54 mm header spacer and a 4.6 mm module envelope, nominal clearance there is about 3.85 mm. Two right deck bosses moved from board coordinates (8,33) and (35,33) to (4,28) and (38,28). The grip contours, buttons, sticks and quick-print fit kit remain unchanged.
+The button side only has 6.3 mm of headroom. Behind the Grip board, the flat inner floor is about 19.5 mm away. With 8.51 mm sockets, a 2.54 mm header spacer and a 4.6 mm module envelope, nominal clearance there is about 3.85 mm. The left deck now matches the A4 right mounting pattern. Two intermediate bosses moved from board coordinates (8,33) and (35,33) to (4,28) and (38,28). The grip contours, buttons, sticks and quick-print fit kit remain unchanged.
 
 [Adafruit PCF8574 PCB](https://github.com/adafruit/Adafruit-PCF8574-PCB) and [ADS1015 QT PCB](https://github.com/adafruit/ADS1X15-Breakout-Board-PCBs) header locations inform the custom footprints. Both use 12.7 mm row spacing. Module centers are at (21,61.35) and (21,38.35) in mm from the unrotated board's top left, viewed from the switch side. These boards mount on the opposite face. Check the [pin map](ASSEMBLY.md) before fitting either module. The ADC sockets are symmetric and electrically sensitive to reversal.
 
 ### Button interrupts
 
-Both [PCF8574 open-drain outputs](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) share one line. U2 pin 13 and carrier J2 pin 5 join R3 (4.7 kΩ to 3.3 V) and XIAO D3/GPIO4. RightGrip J1 pin 5 goes to the U3 INT header pin. The [5545 board layout](https://github.com/adafruit/Adafruit-PCF8574-PCB) includes another 10 kΩ pull-up, giving about 3.2 kΩ combined. The ADS1015 ALERT output is separate and unused.
+Both [PCF8574 open-drain outputs](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) share one line. Pin 5 on carrier J1 and J2 join R3 (4.7 kΩ to 3.3 V) and XIAO D3/GPIO4. On each grip J1 pin 5 goes to U3 INT. The [5545 board layout](https://github.com/adafruit/Adafruit-PCF8574-PCB) includes a 10 kΩ pull-up on each module, giving about 2.42 kΩ combined. The ADS1015 ALERT output is separate and unused.
 
 The ESPP falling-edge callback posts a flag. On the next input iteration, the task reads both expanders to acknowledge changes. It repeats while the line stays low or debounce is pending. It also resynchronizes every eight idle reports (nominally 32 ms). An interrupt can clear if the inputs revert before the read. Very short taps may be lost. Button events do not wake the Tab5 from USB suspend.
 
 ### Check on the bench
 
-* With power off, confirm the five-wire link is straight through, the socket VIN marks align, and neither 3.3 V nor ground is swapped. The [PCF8574 A0 pin](https://learn.adafruit.com/adafruit-pcf8574/pinouts) is driven high by the PCB. The [ADS1015 ADDR pin](https://learn.adafruit.com/adafruit-4-channel-adc-breakouts/pinouts) is grounded.
-* The carrier's 4.7 kΩ pull-ups in parallel with two nominal 10 kΩ module pull-ups give roughly 2.42 kΩ per line. Scope both ends at 100 kHz with the 305 mm cable fitted. Check rise time, low voltage and intermittent reads while exercising the controls.
-* The ADS1015 uses gain 1, nominal ±4.096 V full scale with a 3.3 V supply. The firmware normalizes 0–3300 mV into the existing calibration range. Right X and Y are sampled on alternate 4 ms task iterations. Measure the actual update interval and test diagonals and centering. Unplug only with power off.
+* With power off, confirm the five-wire link is straight through, the socket VIN marks align, and neither 3.3 V nor ground is swapped. The [PCF8574 A0 pin](https://learn.adafruit.com/adafruit-pcf8574/pinouts) and the [ADS1015 ADDR pin](https://learn.adafruit.com/adafruit-4-channel-adc-breakouts/pinouts) both follow JP1. Check each board separately to detect duplicate address settings.
+* Leave carrier R1 and R2 empty. Four nominal 10 kΩ pull-ups in parallel give roughly 2.5 kΩ per bus line. Scope both ends at 100 kHz with the 305 mm cable fitted. Check rise time, low voltage and intermittent reads while exercising the controls.
+* The ADS1015 uses gain 1, nominal ±4.096 V full scale with a 3.3 V supply. The firmware normalizes 0–3300 mV into the existing calibration range. The [ADS1015 timing](https://www.ti.com/lit/ds/symlink/ads1015.pdf) allows overlapping single shots at 3300 SPS. The ESPP subclass splits start and read, disables ALERT and waits at least 400 µs from the configuration write. Four configuration writes and four register reads use 324 clocks, about 3.24 ms at 100 kHz. Two button reads add 0.36 ms. The nominal 4 ms budget leaves little time for driver overhead and scheduling. Measure the actual update interval and test diagonals and centering. Unplug only with power off.
 * Measure stack height, test socket retention and check for header tails under switches. The PH shells and flexible paths are estimates. Check bend clearance and slack with the real leads. The shoulder PCBs retain short, soldered leads due to their tight internal gap. The connectors at the other ends let the decks and shoulders separate.
-* Recheck battery-powered USB current with both extra module LEDs active. A successful CAD or firmware build does not establish physical fit or timing.
+* Recheck battery-powered USB current with all four modules active. A successful CAD or firmware build does not establish physical fit or timing.
 
 ## A3.1 fit history
 
@@ -59,8 +59,8 @@ Both rails now screw to the grips. The south rail no longer relies on adhesive. 
 
 ## Electrical findings
 
-* The [PCF8574](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) sources only tens to hundreds of microamps on a released input subsequently pulled low. That is below the normal 1 mA lower rating of the [B3F-1000](https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf), though above its minimum reference load. RN1 and RN2 add 2.2 kΩ pull-ups. Budget an extra 1.5 mA per closed contact at 3.3 V, up to 24 mA for all 16.
-* The long analog leads can pick up noise. C3–C6 add 100 nF per ADC input following [Espressif guidance](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/adc/adc_calibration.html#minimize-noise). A nominal 10 kΩ pot gives at most 2.5 kΩ source resistance and a 0.25 ms RC time constant. C1 and C2 remain supply bypass parts.
+* The [PCF8574](https://www.ti.com/lit/ds/symlink/pcf8574.pdf) sources only tens to hundreds of microamps on a released input subsequently pulled low. That is below the normal 1 mA lower rating of the [B3F-1000](https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf), though above its minimum reference load. Both RN2 networks add 2.2 kΩ pull-ups. Budget an extra 1.5 mA per closed contact at 3.3 V, up to 24 mA for all 16.
+* Each Grip has local C5 and C6 filters of 100 nF. A nominal 10 kΩ pot gives at most 2.5 kΩ source resistance and a 0.25 ms RC time constant.
 * The USB ribbon spans 85.7 mm in the model. Verify seating, bend radius, strain relief and insulation. The 100 mm cable leaves about 14 mm total for insertion and slack. Secure the cross-grip wires behind the south rail, clear of the screw tabs.
 
 ## What to verify on the first build

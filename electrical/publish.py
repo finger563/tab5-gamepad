@@ -1,5 +1,7 @@
 """Build a standalone static manufacturing guide from the checked-in KiCad projects."""
 import csv
+import json
+from interface_checks import check_fit
 import hashlib
 import os
 from pathlib import Path
@@ -21,9 +23,8 @@ assert re.fullmatch('main|[a-f0-9]{40}',commit)
 repo = 'https://github.com/finger563/tab5-gamepad'
 cards = []
 for name, title, thickness, dimensions, qty, count in [
-        ('Tab5','Controller','1.6','38.1 × 55.88',1,12),
-        ('Grip','Left grip','1.2','42 × 74',1,7),
-        ('RightGrip','Right grip','1.2','42 × 74',1,13),
+        ('Tab5','Controller','1.6','38.1 × 30.48',1,6),
+        ('Grip','Universal grip','1.2','42 × 74',2,14),
         ('Shoulder','Shoulder','1.6','35 × 12',2,3)]:
     folder = site/name
     folder.mkdir(exist_ok=True)
@@ -54,9 +55,11 @@ for name, title, thickness, dimensions, qty, count in [
     downloads=''.join(f'<a href="{name}/{file}">{label}</a>' for file,label in links)
     views=''.join(f'<a href="{name}/{v}.png">{v.title()}</a>' for v in ['front','back','angle'])
     cards.append(f"""<article><h2>{title} <small>× {qty}</small></h2><p>{dimensions} mm · {thickness} mm FR-4</p>
-    <a class="board" href="{name}/ibom.html"><img src="{name}/{'back' if name=='RightGrip' else 'angle'}.png" alt="{title} board"></a>
+    <a class="board" href="{name}/ibom.html"><img src="{name}/{'back' if name=='Grip' else 'angle'}.png" alt="{title} board"></a>
     <nav>{views}</nav><a class="action" href="{name}/ibom.html">Interactive BOM ↗</a>
     <div class="files">{downloads}</div></article>""")
+
+check_fit(root/'build',out/archive_name('Grip','1.2'))
 
 def archive(dest, files, parent):
     with ZipFile(dest,'w',ZIP_DEFLATED) as z:
@@ -72,6 +75,9 @@ mockup = list(quick.glob('*.stl'))
 assert len(mockup)==6 and (quick/'PRINT.md').is_file()
 archive(site/'quick.zip',mockup+[quick/'PRINT.md'],quick)
 for film in ('assembly','docking'):
+    shots=json.loads((root/'build'/film/'shots.json').read_text(encoding='utf8'))
+    cues=(root/'renders'/f'{film}.vtt').read_text(encoding='utf8').strip().split('\n\n')
+    assert [c.splitlines()[-1] for c in cues[1:]]==[shot[2] for shot in shots], film
     for src in [root/'build'/f'{film}.blend',root/'renders'/f'{film}.mp4',root/'renders'/f'{film}.vtt']:
         shutil.copyfile(src,site/src.name)
 for source in ('electrical/wiring.svg','BOM.md','HARDWARE_REVIEW.md','ASSEMBLY.md','mechanical/Tab5.blend','renders/assembled.png','renders/front.png',

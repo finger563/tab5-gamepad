@@ -1,5 +1,8 @@
-"""A4 independent interface tests against KiCad exports. Coordinates are in mm."""
+"""A5 independent interface tests against KiCad exports. Coordinates are in mm."""
 import csv
+import json
+import re
+from zipfile import ZipFile
 from xml.etree import ElementTree
 
 def check(name, directory):
@@ -19,41 +22,33 @@ def check(name, directory):
     with (directory/'pos.csv').open(encoding='utf-8-sig',newline='') as f:
         # KiCad Y is positive up, PCB datum is the upper left of Edge.Cuts.
         rows=list(csv.DictReader(f))
-        expected={'Grip':{'J1'},'RightGrip':{'J1','J2','U3','U4'}}.get(name,set())
+        expected={'Grip':{'J1','J2','U3','U4'}}.get(name,set())
         assert {r['Ref'] for r in rows if r['Side']=='bottom'}==expected,rows
         coord = {p['Ref']:(round(float(p['PosX'])-100,3),round(-float(p['PosY'])-70,3))
                  for p in rows}
 
     if name=='Tab5':
-        assert coord['J1']==(22.86,35.67)
-        assert coord['J2']==(33.02,35.75)
-        assert coord['J3']==(33.02,23.59)
-        expect('U1','LX LY - INT SDA SCL - - - - - V33 GND -')
-        expect('C3','LX GND')
-        expect('C4','LY GND')
-        expect('J1','V33 GND LX LY LS UP RIGHT DOWN LEFT BACK')
-        expect('J2','V33 SCL SDA GND INT')
-        expect('J3','GND L1 L2')
-        expect('RN1','V33 UP RIGHT DOWN LEFT L1 L2 LS BACK')
-        expect('U2','GND GND GND UP RIGHT DOWN LEFT GND L1 L2 LS BACK INT SCL SDA V33')
-        expect('C1','V33 GND')
+        assert coord['J1']==(12.89,26.67) and coord['J2']==(28.13,26.67)
+        dnp = {c.get('ref') for c in ElementTree.parse(directory/'net.xml').findall(
+            "components/comp[property]") if c.find("property[@name='dnp']") is not None}
+        assert dnp == {'R1','R2'}
+        expect('U1','- - - INT SDA SCL - - - - - V33 GND -')
+        for j in ('J1','J2'):expect(j,'V33 SCL SDA GND INT')
         expect('R1','V33 SDA')
         expect('R2','V33 SCL')
         expect('R3','V33 INT')
-    elif name in ('Grip','RightGrip'):
-        if name=='Grip':
-            assert coord['J1']==(21,67.5)
-            expect('J1','V33 GND AD1 AD2 CLICK N E S W AUX')
-        else:
-            assert coord['J1']==(18,3.5) and coord['J2']==(38,59.5)
-            expect('J1','V33 SCL SDA GND INT')
-            expect('J2','GND R2 R1')
-            expect('C5','AD1 GND')
-            expect('C6','AD2 GND')
-            expect('RN2','V33 N W E S R1 R2 CLICK AUX')
-            expect('U3','V33 GND SCL SDA INT V33 V33 AUX CLICK R2 R1 S E W N GND')
-            expect('U4','V33 GND SCL SDA GND - - - - AD2 AD1 -')
-            assert coord['U3']==(21,61.35) and coord['U4']==(21,38.35)
+    elif name=='Grip':
+        assert coord['J1']==(8.5,12) and coord['J2']==(38,59.5)
+        assert coord['JP1']==(38,21)
+        expect('J1','V33 SCL SDA GND INT')
+        expect('J2','GND SH1 SH2')
+        expect('JP1','GND SIDE V33')
+        expect('C5','AD1 GND')
+        expect('C6','AD2 GND')
+        expect('RN2','V33 N W E S SH2 SH1 CLICK AUX')
+        expect('U3','V33 GND SCL SDA INT SIDE V33 AUX CLICK SH1 SH2 S E W N GND')
+        expect('U4','V33 GND SCL SDA SIDE - - - - AD2 AD1 -')
+        assert coord['U3']==(21,61.35) and coord['U4']==(21,38.35)
         expect('JS1','AD1 GND CLICK AD2 GND V33')
         assert coord['JS1']==(21,18)
         for i,(key,xy) in enumerate(zip('N E S W AUX'.split(),[(26,39),(37,50),(26,61),(15,50),(7,58)]),1):
@@ -65,3 +60,33 @@ def check(name, directory):
         expect('SW2','TWO TWO GND GND')
         assert coord['SW1']==(10.5,6) and coord['SW2']==(24.5,6)
     print(name,'pin map and placement checks passed')
+
+def check_fit(build, grip_archive):
+    """Compare actual assembled part centers and screws with manufacturing data."""
+    fit = json.loads((build/'grip-fit.json').read_text())
+    with ZipFile(grip_archive) as archive:
+        drills, = (p for p in archive.namelist() if p.endswith('NPTH.drl'))
+        data = archive.read(drills).decode()
+        assert 'METRIC' in data
+        tool, = re.findall(r'(T\d+)C2\.900\b', data)
+        mounts = []
+        current = None
+        for line in data.splitlines():
+            if re.fullmatch(r'T\d+', line):
+                current = line
+            hole = re.fullmatch(r'X([\d.]+)Y-([\d.]+)',line)
+            if hole and current == tool:
+                mounts.append([round(float(hole[1])-100,3),round(float(hole[2])-70,3)])
+        assert len(mounts)==6, mounts
+    for hand in ('left','right','carrier'):
+        name = 'Tab5' if hand=='carrier' else 'Grip'
+        with (build/'site'/name/'placement.csv').open(encoding='utf-8-sig',newline='') as file:
+            pos = {p['Ref']:[round(float(p['PosX'])-100,3),round(-float(p['PosY'])-70,3)]
+                   for p in csv.DictReader(file)}
+        refs = ['J1','J2']
+        if hand!='carrier':
+            refs += ['JS1','U3','U4','mounts']
+            pos['mounts'] = sorted(mounts)
+        for ref in refs:
+            assert fit[hand][ref]==pos[ref], (hand,ref,fit[hand][ref],pos[ref])
+    print('Both decks and carrier match placement coordinates and Grip mounting drills')
