@@ -45,6 +45,7 @@ def check(name, directory):
         expect('JP1','GND SIDE V33')
         expect('C5','AD1 GND')
         expect('C6','AD2 GND')
+        assert coord['C5']==(4.27,13) and coord['C6']==(4.27,18)
         expect('RN2','V33 N W E S SH2 SH1 CLICK AUX')
         expect('U3','V33 GND SCL SDA INT SIDE V33 AUX CLICK SH1 SH2 S E W N GND')
         expect('U4','V33 GND SCL SDA SIDE - - - - AD2 AD1 -')
@@ -61,9 +62,10 @@ def check(name, directory):
         assert coord['SW1']==(10.5,6) and coord['SW2']==(24.5,6)
     print(name,'pin map and placement checks passed')
 
-def _mounts(path, diameter, count):
+def _drills(path, diameter, plated=False):
     with ZipFile(path) as archive:
-        drills, = (p for p in archive.namelist() if p.endswith('NPTH.drl'))
+        suffix='-PTH.drl' if plated else '-NPTH.drl'
+        drills, = (p for p in archive.namelist() if p.endswith(suffix))
         data = archive.read(drills).decode()
         assert 'METRIC' in data
         tool, = re.findall(r'(T\d+)C'+re.escape(diameter)+r'\b', data)
@@ -75,11 +77,25 @@ def _mounts(path, diameter, count):
             hole = re.fullmatch(r'X([\d.]+)Y-([\d.]+)',line)
             if hole and current == tool:
                 mounts.append([round(float(hole[1])-100,3),round(float(hole[2])-70,3)])
-        assert len(mounts)==count, mounts
         return sorted(mounts)
+
+def _mounts(path, diameter, count):
+    holes=_drills(path,diameter)
+    assert len(holes)==count,holes
+    return holes
+
+def check_filters(grip_archive):
+    # TDK FG18: 2.50 mm lead pitch, leads up to 0.60 mm. At the pitch
+    # tolerance extremes pre-form the leads to 2.54 mm before insertion.
+    holes=_drills(grip_archive,'1.000',plated=True)
+    for y in (13,18):
+        for x in (3,5.54):
+            assert [x,y] in holes,('Missing Grip filter drill',x,y)
+    print('C5/C6 plated drills confirmed: 1.00 mm on 2.54 mm pitch')
 
 def check_fit(build, grip_archive, carrier_archive):
     """Compare actual assembled part centers and screws with manufacturing data."""
+    check_filters(grip_archive)
     fit = json.loads((build/'grip-fit.json').read_text())
     mounts = {'Grip':_mounts(grip_archive,'2.900',6),
               'Tab5':_mounts(carrier_archive,'2.400',3)}

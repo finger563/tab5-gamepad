@@ -2,7 +2,7 @@
 
 ## Test one latch
 
-[Download the four-part latch kit](https://finger563.github.io/tab5-gamepad/latch-fit.zip). The receiver and base reproduce the right grip. Both sides use identical dovetails and buttons. Use one [Lee Spring LC016A01S](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) and one M2.5 × 12 mm socket cap screw.
+[Download the four-part latch kit](https://finger563.github.io/tab5-gamepad/latch-fit.zip). The receiver and base reproduce the right grip. Both sides use identical dovetails and buttons. Use one [Lee Spring LC016A01S](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) ([four-pack](https://www.ebay.com/itm/273810640990)) and one M2.5 × 12 mm socket cap screw.
 
 1. Print one each of Latch base, Receiver sample, Dovetail and Latch button in PETG at 100%, 0.16 mm layers and four walls. Put the base flat on its bottom. Stand the receiver on its closed end so the track prints vertically, mouth up. Use this orientation for North as well. Put the broad dovetail crown down. Print the button cup down, bridging its small opening. Clear all bores, tracks and the ramp of strings and first-layer bulges.
 2. Tap the base pilot M2.5 × 0.45. Test the dovetail without spring or button first. Seat the stud in the small recess and tighten the screw gently. Slide the receiver on from the screw end toward the stud. Check that it runs to the stop and resists lifting off.

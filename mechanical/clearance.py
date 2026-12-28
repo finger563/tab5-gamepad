@@ -60,6 +60,28 @@ for obj in objects:
     register(obj.name,[o.matrix_world@v.co for v in mesh.vertices],[p.vertices[:] for p in mesh.polygons])
     o.to_mesh_clear()
 
+# The render uses generic radial capacitors. Check the TDK FG18X7R1H104KNT06
+# maximum envelope, allowing 0.15 mm lateral movement and 0.2 mm seating lift.
+if variant=='nominal':
+    for x,sign in ((-118,-1),(104,1)):
+        for row in (13,18):
+            cx,cy=x+sign*(21-4.27),-5+sign*(row-37)
+            part,=[o for o in objects if o.name.startswith('Grip filter')
+                   and abs(o.location.x-cx)<.01 and abs(o.location.y-cy)<.01]
+            pcb=objects['Left Grip PCB' if sign<0 else 'Right Grip PCB']
+            face=pcb.location.z+pcb.dimensions.z/2
+            bottom=face+.01  # Exclude intentional contact with the PCB.
+            top=face+5.5+.2
+            box('TDK envelope',(cx,cy,(top+bottom)/2),(4.3,2.8,top-bottom))
+            for name,tree in trees.items():
+                if name in ('TDK envelope',part.name):continue
+                assert not trees['TDK envelope'].overlap(tree),(part.name,name)
+            deck=trees['Left deck' if sign<0 else 'Right deck']
+            z=deck.ray_cast(Vector((cx,cy,face)),Vector((0,0,1)))[0].z
+            assert z-top>.59,(cx,cy,z)
+            print('TDK filter',cx,cy,'deck gap at maximum height',round(z-top+.2,2))
+            for table in (trees,verts,faces):del table['TDK envelope']
+
 # Additional envelopes for trimmed switch, stick, filter and RN tails.
 # The rear-mounted socket and PH tails project AWAY from the harness.
 for x,s in ((-118,-1),(104,1)):

@@ -2,6 +2,31 @@
 
 US sourcing, checked December 27, 2026. Links go to suppliers or fabrication files. Quantities are for one build. Buy only the supplies you lack. The two joystick clicks are integral, so there are 14 discrete switches and 16 digital inputs. This design is awaiting physical validation. Try the [printable wiring gauges](mechanical/gauges/FIT.md) before ordering boards. Use both A5.4 tubs with new A5.5 decks, North rail and latch parts. Keep the A5.2 carrier. The A5 Grip boards, A3 shoulders and A5.1 South rail still fit.
 
+## Estimated cost for one A5.5 build
+
+**Budget $123–163 delivered in the continental US before tax**, excluding the Tab5, battery, tools and consumables already on hand. This assumes home printing, hand assembly, socketed Adafruit modules and the spring four-pack below. Prices are estimates in USD. Check the seller at checkout, especially for surplus and PCB shipping.
+
+| Order | Estimate |
+|---|---:|
+| XIAO, two joysticks and fourteen switches | $20.68 |
+| Two PCF8574 and two ADS1015 Adafruit boards | $29.80 |
+| Both USB adapters and ribbon | $11.40 |
+| Sockets and headers | $5–7 |
+| JST PH headers, housings and leads | $7–9 |
+| Four TDK capacitors ($0.27 each) | $1.08 |
+| Two resistor networks and R3 | ~$1 |
+| Three minimum PCB batches | $6–15 |
+| One pack of four springs, two spare | $14 |
+| Screw packs and PETG used | $9–15 |
+| **Subtotal** | **$105–125** |
+| Other shipping allowance | $18–38 |
+
+### Spring and capacitor sourcing
+
+* Buy one [LC-016A-01-S four-pack](https://www.ebay.com/itm/273810640990) if available. The listing is for unused open-box stock with US standard shipping included. Verify the part number and delivered price. The [factory option](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) is $8.04 each plus [a $20 handling charge below $40](https://www.leespring.com/faq), or $36.08 for two before any further shipping. The four-pack saves $22.08 on the first order. Both sources specify the same spring. Check the 3.05 mm OD, 6.35 mm free length and return action in the [single-latch sample](mechanical/gauges/FIT.md) before installing.
+* Four [TDK FG18X7R1H104KNT06](https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT06/5811870) save $4.88 against four [KEMET C320C104K5R5TA](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA/818040) at $1.49 each. Order cut tape. Both are 100 nF ±10%, 50 V X7R. The [TDK dimensions](https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/info?part_no=FG18X7R1H104KNT06) give a maximum 4.00 × 2.50 mm body footprint and 5.50 mm seated height. The Grip has 6.30 mm of deck space here. The fit check uses the TDK envelope including 0.20 mm extra seating height and 0.15 mm lateral allowance per side. Renders show a generic capacitor.
+* **Dry-fit C5 and C6 on the switch side.** The 1.00 mm plated holes are 2.54 mm apart. Nominal lead spacing is 2.50 mm (2.30–3.00 mm range), with leads up to 0.60 mm diameter. If necessary, support the leads and gently adjust their spacing away from the ceramic before insertion. Avoid stressing the body. Aim for 5.50 mm or less above the PCB, reject anything above 5.70 mm, and trim rear solder tails to 1.20 mm or less. Check both decks close without pressure.
+
 ## Electronics
 
 | Install | Buy | Reference | Manufacturer and order link | Fit or ordering detail |
@@ -15,7 +40,7 @@ US sourcing, checked December 27, 2026. Links go to suppliers or fabrication fil
 | 6 | 6 | U3 and U4 sockets | [Sullins PPTC061LFBN-RC](https://www.digikey.com/en/products/detail/sullins-connector-solutions/PPTC061LFBN-RC/810145) | 1 × 6, 2.54 mm pitch, 8.51 mm height |
 | 2 | 2 | U3 socket | [Sullins PPTC101LFBN-RC](https://www.digikey.com/en/products/detail/sullins-connector-solutions/PPTC101LFBN-RC/810149) | 1 × 10, same mounting height |
 | 56 pins | 1 pack if needed | U3 and U4 male pins | [Adafruit 392](https://www.adafruit.com/product/392) | Per grip, break into three 6-pin rows and one 10-pin row. Use included pins if supplied |
-| 4 | 4 | Grip C5, C6 × 2 | [KEMET C320C104K5R5TA](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA/818040) | 100 nF X7R radial, 2.54 mm pitch |
+| 4 | 4 | Grip C5, C6 × 2 | [TDK FG18X7R1H104KNT06 · DigiKey 445-173265-1-ND](https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT06/5811870) | $1.08 for four. 100 nF X7R radial, 2.50 mm lead spacing. See fit notes above |
 | 2 | 2 | Grip RN2 × 2 | [Bourns 4609X-101-222LF](https://www.digikey.com/en/products/detail/bourns-inc/4609X-101-222LF/3593652) | Nine-pin SIP, eight bussed 2.2 kΩ resistors. Pin 1 common to 3.3 V |
 | 1 | 1 | Carrier R3 | [Stackpole CF14JT4K70](https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT4K70/1741428) | 4.7 kΩ, ¼ W, axial, form leads to 7.62 mm for INT. Leave R1 and R2 empty |
 | 2 | 0 | Grip JP1 × 2 | Short clipped component leads | Bridge 1–2 on left and 2–3 on right. Never join all three |
@@ -24,7 +49,7 @@ US sourcing, checked December 27, 2026. Links go to suppliers or fabrication fil
 | 1 | 1 | USB interconnect | [Adafruit 3560](https://www.adafruit.com/product/3560) | Matching 100 × 10 mm DIY ribbon for both adapters. The adapters alone do not include it |
 | 1 if needed | 1 | Host and battery | [M5Stack K145 kit](https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4) | Select **With NP-F550 Battery**. Omit if already owned. No additional controller cell |
 
-The 5628 was listed at $4.50 and DigiKey listed the B3F-1000 at $0.35 in single quantities. That puts the sticks and discrete switches at **$13.90** before volume breaks, tax or shipping. Supplier inventory and prices can change.
+The estimate uses $4.50 per 5628 and the ten-piece price break of $0.299 per B3F-1000, or **$13.19** for all controls. Supplier inventory and prices can change.
 
 ## Removable harnesses
 
@@ -62,7 +87,7 @@ Print in PETG or upload the linked files to [JLC3DP](https://jlc3dp.com/3d-print
 | 1 each | [Left deck](mechanical/print/Left%20deck.stl) · [Right deck](mechanical/print/Right%20deck.stl) | Faceplates with six Grip locator pins and two shoulder capture ribs each |
 | 1 each | [South](mechanical/print/South.stl) · [North](mechanical/print/North.stl) | Fixed A5.1 South with three wire saddles and sliding A5.5 North |
 | 2 each | [Dovetail](mechanical/print/Dovetail.stl) · [Latch button](mechanical/print/Latch%20button.stl) | Print identical pairs without mirroring. Use a contrasting button color to see engagement |
-| 2 | [Lee Spring LC 016A 01 S · order stainless LC016A01S](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) | One per button. Ground ends, 3.05 mm OD, 0.41 mm wire, 6.35 mm free length, 2.90 mm solid height, 2.56 N/mm |
+| 2 | [Lee Spring LC016A01S · $14 four-pack](https://www.ebay.com/itm/273810640990) · [Factory fallback](https://www.leespring.com/product/compression-spring-lc016a01s-stainless-steel) | One per button. Ground ends, 3.05 mm OD, 0.41 mm wire, 6.35 mm free length, 2.90 mm solid height, 2.56 N/mm |
 | 14 | [Plunger](mechanical/print/Plunger.stl) | 10 face, 4 shoulder. Print at least two extra to check fit. Legends are optional paint |
 | 4 | [M2.5 × 8 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Outer deck screws |
 | 4 | [M2.5 × 12 mm · buy one 10-pack](https://monsterbolts.com/products/m2-5-socket-head-cap-screws-stainless-steel-a2-18-8) | Two through South and one through each fixed dovetail. Leave installed when docking |
