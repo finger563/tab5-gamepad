@@ -1,6 +1,7 @@
 """Build a standalone static manufacturing guide from the checked-in KiCad projects."""
 import csv
 import jlcpcb
+import jlc_costs
 import json
 from interface_checks import check_fit, check_carrier_copper, check_shoulder_outline, check_grip_smd
 import hashlib
@@ -136,6 +137,7 @@ for source in ('electrical/wiring.svg','electrical/JLCPCB.md','BOM.md','HARDWARE
                'renders/rear.png','renders/exploded.png','renders/guide.png','renders/capture.png','renders/locators.png','renders/supports.png','renders/integrated.png','renders/dovetail.png','renders/latch.png','LICENSES/CERN-OHL-P-2.0.txt','LICENSES/MIT.txt'):
     shutil.copyfile(root/source,site/Path(source).name)
 (site/'index.html').write_text((here/'site.html').read_text(encoding='utf8').replace('@@CARDS@@',''.join(cards))
+    .replace('@@COSTS@@',jlc_costs.publish(site/'Grip'))
     .replace('@@SHA@@',commit[:8]).replace('@@SOURCE@@',repo+'/blob/'+commit),encoding='utf8')
 for name in re.findall(r'(?:href|src)="([^"]+)"',(site/'index.html').read_text(encoding='utf8')):
     if not name.startswith(('https://','#')) and name not in ('all.zip','SHA256SUMS'):

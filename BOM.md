@@ -4,6 +4,8 @@ US estimates for the integrated Grip. For through-hole Grip boards use the [comp
 
 ## JLCPCB assembly option
 
+[Compare current stock and estimates for 2, 5 and 10 Grips](https://finger563.github.io/tab5-gamepad/#costs). The table below is a planning estimate. CI checks the catalog daily and on hardware builds.
+
 [Order kit](https://finger563.github.io/tab5-gamepad/Grip/Grip-A6-JLCPCB.zip) · [Part numbers, inventory and ordering instructions](https://github.com/finger563/tab5-gamepad/blob/main/electrical/JLCPCB.md)
 
 Budget **$28–31 for two assembled Grips** or **$41–44 for five** with Basic passives, before shipping and tax. For the original parts allow $35–38 or $49–52 respectively. Replace the Grip bare board cost and the $11.76 of rear SMT parts in the hand-build estimate. Keep the other two PCB orders and all through-hole parts.

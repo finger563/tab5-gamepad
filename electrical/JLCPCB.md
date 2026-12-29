@@ -19,6 +19,10 @@ Edit the six symbol instances in [Grip.kicad_sch](https://github.com/finger563/t
 
 ## Parts and cost
 
+[Current assembly cost comparison](https://finger563.github.io/tab5-gamepad/#costs) · [Machine-readable breakdown](https://finger563.github.io/tab5-gamepad/Grip/JLC-costs.json)
+
+The hardware workflow runs daily at 06:23 UTC and on pushes, pull requests and manual runs. It reads both generated BOMs and checks each distinct code and manufacturer part number against the public USD catalog. Assembly rates and the bare board allowance in `electrical/jlc_costs.py` are maintained separately. Review these when JLCPCB changes its fees. A shortage produces a CI warning. Failed lookups show a dated cached estimate for up to seven days, then suppress affected totals. The historical example below does not refresh.
+
 JLCPCB public catalog snapshot, 2026-12-28. Each listing indicated Economic and Standard SMT. Inventory is shared and unreserved. Check the matched parts and final quote at checkout.
 
 | Position | Part | Class | Stock | USD each, small quantity |
